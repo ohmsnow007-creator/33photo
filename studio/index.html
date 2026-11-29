@@ -5486,9 +5486,10 @@
         (ios ? '<ol class="cp-steps"><li><span>กดปุ่ม <b>เพิ่มในปฏิทิน iPhone</b> ด้านล่าง แล้วกด <b>สมัครรับ</b></span></li>' +
             '<li><span>ให้งานใหม่ขึ้นเร็ว<small>ตั้งค่า → ปฏิทิน → บัญชี → ดึงข้อมูลใหม่ → ทุก 15 นาที</small></span></li></ol>'
           : '<ol class="cp-steps"><li><span>กด <b>คัดลอกลิงก์ปฏิทิน</b> ด้านล่าง</span></li>' +
+            '<li><span>หรือกดปุ่มบนสุด: แอปคัดลอกลิงก์ให้แล้วเปิดหน้า "เพิ่มจาก URL" ของ Google → <b>วางลิงก์</b> → กด <b>เพิ่มปฏิทิน</b><small>ถ้าเปิดแล้วไม่ใช่หน้าเพิ่มปฏิทิน: ใน Chrome กด ⋮ → ติ๊ก <b>เวอร์ชันเดสก์ท็อป</b> แล้วกดปุ่มอีกครั้ง</small></span></li>' +
             '<li><span>เปิด <b>calendar.google.com</b> ด้วย Gmail เดียวกับมือถือ<small>ไม่มีคอม: เปิดใน Chrome บนมือถือ แล้วกด ⋮ → ติ๊ก <b>เวอร์ชันเดสก์ท็อป</b></small><small>ด้านซ้าย "ปฏิทินอื่นๆ" → ＋ → <b>จาก URL</b> → วางลิงก์ → เพิ่มปฏิทิน</small></span></li>' +
             '<li><span>ในแอป Google Calendar → ☰ → การตั้งค่า → "📸 งาน 33PHOTO" → เปิด <b>ซิงค์</b><small>งานขึ้นภายในไม่กี่นาทีถึงหลายชั่วโมง (Google กำหนด)</small></span></li></ol>') +
-        '<div class="cp-acts">' + (ios ? iBtn + gBtn : gBtn + iBtn) + '<button class="btn" type="button" id="calCopy">' + cpSvg('copy', 18) + 'คัดลอกลิงก์ปฏิทิน</button></div>' +
+        '<div class="cp-acts">' + (ios ? iBtn + gBtn : '<a class="btn primary" id="calByUrl" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl">' + cpSvg('copy', 18) + 'คัดลอกลิงก์ + เปิดหน้าเพิ่มปฏิทิน Google</a>' + gBtn.replace(' primary', '') + iBtn) + '<button class="btn" type="button" id="calCopy">' + cpSvg('copy', 18) + 'คัดลอกลิงก์ปฏิทิน</button></div>' +
         '<p class="cp-note">' + cpSvg('lock', 15) + '<span>ลิงก์ลับ มีเบอร์และรายละเอียดลูกค้า ให้เฉพาะคนในร้าน</span></p>';
     } else {
       html += '<p class="cp-note">' + cpSvg('lock', 15) + '<span>เจ้าของร้านต้องตั้งค่าบน GitHub ก่อน ระหว่างนี้ใช้ปุ่ม "📅 ลงปฏิทินในมือถือ" ในหน้างานได้</span></p>';
@@ -5504,6 +5505,7 @@
   $('pageCal').addEventListener('click', function (e) {
     var dv = e.target.closest('[data-dev]');
     if (dv) { calDev = dv.getAttribute('data-dev'); renderCalPage(); var f = $('calPage').querySelector('[data-dev="' + calDev + '"]'); if (f) f.focus(); return; }
+    if (e.target.closest('#calByUrl')) { copyText(calFeed()).then(function (ok) { toast(ok ? '📋 คัดลอกลิงก์แล้ว วางในช่อง "URL ของปฏิทิน" แล้วกด เพิ่มปฏิทิน' : 'คัดลอกไม่ได้ ใช้ปุ่ม คัดลอกลิงก์ปฏิทิน แทน'); }); return; }
     if (e.target.closest('#avCopy')) { copyText(availPage()).then(function (ok) { toast(ok ? 'คัดลอกลิงก์เช็กคิวว่างแล้ว' : 'คัดลอกไม่ได้'); }); return; }
     if (e.target.closest('#avShare')) {
       var u = availPage(), tx = 'เช็กคิวว่าง ' + (S.company.name || '') + ' ดูวันว่างแล้วทักจองได้เลยครับ';
@@ -7077,7 +7079,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '423286196811';
+  var BUILD = '1f50f0531ab4';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
