@@ -4335,7 +4335,6 @@
       else if (m.paid > 0) c.push(jc('ค้าง ฿' + money(m.due), 'warn'));
       else if (m.total) c.push(jc('❌ ยังไม่รับเงิน', d != null && d <= 7 ? 'bad' : 'warn'));
     }
-    if (isMine(j)) c.unshift(jc('📌 งานของฉัน', 'wait'));
     return c.length ? '<div class="job-chips">' + c.slice(0, ROW_CHIPS).join('') + '</div>' : '';
   }
   function jobRow(j, opt) {
@@ -4426,7 +4425,7 @@
       : '<div class="list-empty"><span class="big">🌴</span>ยังไม่มีงานที่กำลังจะถึง<br><button class="btn" type="button" data-newjob="1" style="margin-top:8px">+ เพิ่มงานแรก</button></div>';
     dueList.sort(byDate);
     var mine = meRaw() ? up.filter(isMine) : [];
-    $('homeMine').hidden = !mine.length;
+    $('homeMine').hidden = true; // "my jobs" lives on the jobs page (filter button)
     $('homeMineList').innerHTML = mine.slice(0, 4).map(function (j) { return jobRow(j); }).join('') +
       (mine.length > 4 ? '<button class="btn dashed" type="button" data-gomine="1">ดูอีก ' + (mine.length - 4) + ' งาน</button>' : '');
     renderAlert(); renderInstall(); renderDay(all); renderPast(live);
@@ -7082,7 +7081,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '4e005291d2c4';
+  var BUILD = '6e81ddd318c2';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
