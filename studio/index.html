@@ -870,6 +870,8 @@
   .card .job-row { background: var(--field); }
   .job-row:hover { border-color: var(--muted); }
   .job-row.cancel { opacity: .55; }
+  .job-row.urgent { border-left: 5px solid #e5701a; border-radius: 0 12px 12px 0; }
+  .urg-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; line-height: 1; padding: 4px 9px; border-radius: 999px; background: #e5701a; color: #fff; margin-bottom: 2px; }
   .job-row.cancel .job-t { text-decoration: line-through; }
   .job-date { display: grid; justify-items: center; line-height: 1.1; border-radius: 10px; padding: 6px 0; background: var(--surface); border: 1px solid var(--border); }
   .job-date b { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; }
@@ -4318,7 +4320,7 @@
     return out;
   }
   // at most 2 chips per row, most important first; the rest is inside the job
-  var ROW_CHIPS = 2;
+  var ROW_CHIPS = 2, URGENT_DAYS = 2;
   function rowChips(j, m) {
     var c = [], d = dayDiff(j.evDate);
     var u = unseenChip(j.id); if (u) c.push(u);
@@ -4341,9 +4343,10 @@
     var dt = p ? new Date(p.y, p.m - 1, p.d) : null;
     var st = j.staff || [], sub = [eventTime(j), String(j.evVenue || '').split('\n')[0], st.length ? '👥 ' + st.join(', ') : ''].filter(Boolean).join(' · ');
     var amt = viewOnly() ? 0 : opt && opt.due ? m.due : m.total;
-    return '<button type="button" class="job-row' + (j.status === 'cancel' ? ' cancel' : '') + '" ' + (opt && opt.due ? 'data-payjob' : 'data-job') + '="' + esc(j.id) + '">' +
+    var urg = j.status !== 'cancel' && j.status !== 'done' && d != null && d >= 0 && d <= URGENT_DAYS;
+    return '<button type="button" class="job-row' + (j.status === 'cancel' ? ' cancel' : '') + (urg ? ' urgent' : '') + '" ' + (opt && opt.due ? 'data-payjob' : 'data-job') + '="' + esc(j.id) + '">' +
       '<div class="job-date' + (d === 0 ? ' today' : '') + (j.status === 'tentative' ? ' st-wait' : j.status === 'booked' || j.status === 'done' ? ' st-ok' : '') + '" title="' + (j.status === 'tentative' ? 'รอลูกค้ายืนยัน' : j.status === 'cancel' ? 'ยกเลิก' : 'จองแล้ว พร้อมทำงาน') + '">' + (p ? '<small>' + ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'][dt.getDay()] + '.</small><b>' + p.d + '</b><small>' + MSHORT[p.m - 1] + '</small>' : '<b>–</b><small>ไม่มีวัน</small>') + '</div>' +
-      '<div class="job-main"><div class="job-t">' + esc(jobName(j)) + (j.title && j.cName ? ' · ' + esc(j.cName) : '') + '</div>' +
+      '<div class="job-main">' + (urg ? '<div><span class="urg-pill">⚡ ด่วน · ' + (d === 0 ? 'วันนี้' : d === 1 ? 'พรุ่งนี้' : 'อีก ' + d + ' วัน') + '</span></div>' : '') + '<div class="job-t">' + esc(jobName(j)) + (j.title && j.cName ? ' · ' + esc(j.cName) : '') + '</div>' +
         (sub ? '<div class="job-sub">' + esc(sub) + '</div>' : '') +
         rowChips(j, m) + '</div>' +
       '<div class="job-amt">' + (amt ? '฿' + money(amt) : viewOnly() ? '' : '<span class="muted">–</span>') +
@@ -7079,7 +7082,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '1f50f0531ab4';
+  var BUILD = '4e005291d2c4';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
