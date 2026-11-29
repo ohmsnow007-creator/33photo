@@ -5127,9 +5127,9 @@
           s.notes = s.notes && s.notes.trim() ? s.notes + '\n' + ref : ref;
         }
       } else {
-        var sv = svcByName(j.title), pr = num(j.price) ? money(num(j.price)) : '';
-        s.items = [sv ? { service: sv.name, custom: '', hours: sv.hours || '', price: pr || (String(sv.price).trim() ? money(num(sv.price)) : '') }
-                      : { service: OTHER, custom: j.title || '', hours: '', price: pr }];
+        // the shop types the bill line itself (the job name is not a bill item); the agreed price is kept
+        var pr = num(j.price) ? money(num(j.price)) : '';
+        s.items = [{ service: OTHER, custom: '', hours: '', price: pr }];
       }
       ['cName', 'cAddr', 'cPhone', 'cTax', 'evDate', 'evStart', 'evEnd', 'evVenue'].forEach(function (k) { s[k] = j[k] || ''; });
       s.jobId = j.id;
@@ -7077,7 +7077,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '7a19ef56f165';
+  var BUILD = '42001ebe29ac';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
