@@ -5486,7 +5486,7 @@
         (ios ? '<ol class="cp-steps"><li><span>กดปุ่ม <b>เพิ่มในปฏิทิน iPhone</b> ด้านล่าง แล้วกด <b>สมัครรับ</b></span></li>' +
             '<li><span>ให้งานใหม่ขึ้นเร็ว<small>ตั้งค่า → ปฏิทิน → บัญชี → ดึงข้อมูลใหม่ → ทุก 15 นาที</small></span></li></ol>'
           : '<ol class="cp-steps"><li><span>กด <b>คัดลอกลิงก์ปฏิทิน</b> ด้านล่าง</span></li>' +
-            '<li><span>เปิด <b>calendar.google.com</b> (ในคอม หรือเบราว์เซอร์มือถือแบบเดสก์ท็อป) ด้วย Gmail เดียวกับมือถือ<small>ด้านซ้าย "ปฏิทินอื่นๆ" → ＋ → <b>จาก URL</b> → วางลิงก์ → เพิ่มปฏิทิน</small></span></li>' +
+            '<li><span>เปิด <b>calendar.google.com</b> ด้วย Gmail เดียวกับมือถือ<small>ไม่มีคอม: เปิดใน Chrome บนมือถือ แล้วกด ⋮ → ติ๊ก <b>เวอร์ชันเดสก์ท็อป</b></small><small>ด้านซ้าย "ปฏิทินอื่นๆ" → ＋ → <b>จาก URL</b> → วางลิงก์ → เพิ่มปฏิทิน</small></span></li>' +
             '<li><span>ในแอป Google Calendar → ☰ → การตั้งค่า → "📸 งาน 33PHOTO" → เปิด <b>ซิงค์</b><small>งานขึ้นภายในไม่กี่นาทีถึงหลายชั่วโมง (Google กำหนด)</small></span></li></ol>') +
         '<div class="cp-acts">' + (ios ? iBtn + gBtn : gBtn + iBtn) + '<button class="btn" type="button" id="calCopy">' + cpSvg('copy', 18) + 'คัดลอกลิงก์ปฏิทิน</button></div>' +
         '<p class="cp-note">' + cpSvg('lock', 15) + '<span>ลิงก์ลับ มีเบอร์และรายละเอียดลูกค้า ให้เฉพาะคนในร้าน</span></p>';
@@ -7077,7 +7077,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '42001ebe29ac';
+  var BUILD = '423286196811';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
