@@ -5963,7 +5963,7 @@
       var rec = { gen: meta.gen, exp: meta.exp, max: max == null ? 1 : max, used: [], full: b[0], view: b[1], tk: hstr(SY.cfg.token), at: Date.now(), by: meName() };
       return invGet().then(function (cur) { return invPut(rec, cur.sha, 'สร้างลิงก์เข้าร้านใหม่ (' + (rec.max ? rec.max + ' คน' : 'ไม่จำกัด') + ')'); }).then(function () {
         setINV(rec);
-        var dv = devInfo(); if (remember) dv.shopCode = code; rawSet(DKEY, dv);
+        var dv = devInfo(); if (remember) dv.shopCode = code; else delete dv.shopCode; rawSet(DKEY, dv);
       });
     });
   }
@@ -6008,11 +6008,13 @@
         (navigator.share ? '<button class="btn" type="button" id="devShare">📤 แชร์</button>' : '<span></span>') + '</div>' +
       '<input id="devLink" class="dev-link" type="hidden" value="' + esc(link) + '">' +
       '<div class="btnrow" style="margin:0"><button class="btn" type="button" id="devRenew">🔄 สร้างลิงก์ใหม่ตอนนี้ (ลิงก์เก่าใช้ไม่ได้ทันที)</button></div>' +
-      '<p class="set-note">คนที่เข้าร้านแล้วใช้งานต่อได้ปกติ · ลิงก์หมดอายุใน 24 ชม. หรือเมื่อมีคนเข้าครบ · รหัสร้านไม่ได้อยู่ในลิงก์ บอกพนักงานแยกต่างหาก · <button type="button" class="cust-link" id="devReset">เปลี่ยนรหัสร้าน</button></p>';
+      '<p class="set-note">คนที่เข้าร้านแล้วใช้งานต่อได้ปกติ · ลิงก์หมดอายุใน 24 ชม. หรือเมื่อมีคนเข้าครบ · รหัสไม่ได้อยู่ในลิงก์ บอกพนักงานแยกต่างหาก · QR ใหม่ทุกอันต้องตั้งรหัสใหม่</p>';
   }
   function renewInvite(force, max) {
+    // a new QR always asks for a code (the owner may pick a new one each time)
+    if (max != null) devMax = max;
+    renderInviteSetup(false); return;
     var code = shopCode();
-    if (!code) { renderInviteSetup(true); return; }
     $('devBody').innerHTML = '<p class="set-note center" style="padding:30px 0">⏳ กำลังสร้างลิงก์ใหม่…</p>';
     makeInvite(code, true, max == null ? (INV && INV.max != null ? INV.max : 1) : max).then(function () { renderInvite(); if (force) toast('สร้างลิงก์ใหม่แล้ว: ลิงก์และ QR เก่าใช้เข้าร้านไม่ได้แล้ว'); }, function () { renderInviteSetup(true); });
   }
@@ -6020,7 +6022,7 @@
     devAgain = !!again;
     $('devBody').innerHTML = roleSeg() +
       (again ? '<div class="sy-on" style="background:rgba(47,123,246,.08)"><b style="color:inherit">🔑 ใส่รหัสร้านเพื่อสร้างลิงก์ใหม่</b><span>เครื่องนี้ยังไม่ได้จำรหัสร้านไว้ ใส่ครั้งเดียว ครั้งต่อไประบบสร้างลิงก์ให้เองเมื่อลิงก์หมดอายุหรือมีคนเข้าครบ</span></div>'
-        : '<div class="sy-on" style="background:rgba(47,123,246,.08)"><b style="color:inherit">🔑 ตั้งรหัสร้าน (ทำครั้งเดียว)</b><span>พนักงานใช้รหัสนี้ตอนเชื่อมเครื่องครั้งแรก ตั้งให้จำง่าย อย่างน้อย 4 ตัว (แนะนำ 6 ตัวขึ้นไป) เช่น 33photo ลิงก์เข้าร้านจะหมดอายุใน 24 ชม. หรือเมื่อมีคนเข้าครบตามจำนวนที่ตั้ง</span></div>') +
+        : '<div class="sy-on" style="background:rgba(47,123,246,.08)"><b style="color:inherit">🔑 ตั้งรหัสสำหรับ QR นี้</b><span>คนที่สแกน QR นี้ต้องใส่รหัสนี้ ตั้งใหม่ได้ทุกครั้งที่สร้าง QR อย่างน้อย 4 ตัว (แนะนำ 6 ตัวขึ้นไป) เช่น 33photo บอกรหัสกับพนักงานต่อหน้าหรือทางโทร อย่าส่งไปพร้อมลิงก์ · QR ใช้ได้ 24 ชม. หรือจนมีคนเข้าครบ</span></div>') +
       limitSeg(devMax) +
       '<div class="field"><label for="devPass">รหัสร้าน</label><div class="pw-wrap"><input id="devPass" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"><button type="button" class="pw-eye" data-eye="devPass" aria-label="แสดงรหัส">👁</button></div></div>' +
       (again ? '' : '<div class="field"><label for="devPass2">พิมพ์อีกครั้ง</label><input id="devPass2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></div>') +
@@ -6055,8 +6057,7 @@
       devMax = INV && INV.max != null ? INV.max : 1;
       if (invValid(INV)) renderInvite();
       else if (INV && invFull(INV) && INV.exp > Date.now() && INV.tk === hstr(SY.cfg.token)) renderInvite();
-      else if (shopCode()) renewInvite(false);
-      else renderInviteSetup(!!(INV && INV.gen));
+      else renderInviteSetup(false);
       pollInvite();
     }, function () { $('devBody').innerHTML = '<p class="set-note center" style="padding:30px 0">โหลดไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่</p>'; });
   }
@@ -6073,9 +6074,9 @@
       return;
     }
     err.hidden = true; btn.disabled = true; btn.textContent = 'กำลังสร้าง…';
-    makeInvite(p, true, devMax).then(function () {
+    makeInvite(p, false, devMax).then(function () {
       renderInvite(); pollInvite();
-      toast('สร้าง QR แล้ว: ครั้งต่อไปกด "เพิ่มเครื่อง" แล้ว QR ขึ้นทันที');
+      toast('สร้าง QR แล้ว');
     }, function () { btn.disabled = false; btn.textContent = 'สร้าง QR'; fail('สร้างไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); });
   }
   function setLimit(max) {
@@ -7116,7 +7117,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '7c62353b4ffc';
+  var BUILD = '2e40bbc6c480';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
