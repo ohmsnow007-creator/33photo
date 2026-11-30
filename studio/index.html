@@ -940,6 +940,7 @@
   @media (max-width: 379px) { .sync-pill span { display: none; } .sync-pill { padding: 0 12px; min-height: 38px; } }
   @media (max-width: 640px) { .sync-pill { padding: 0 10px; } .sync-pill span { max-width: 92px; overflow: hidden; text-overflow: ellipsis; } }
   .sync-card { border-color: rgba(47,123,246,.45); background: rgba(47,123,246,.06); }
+  .bk-card { border-color: rgba(229,112,26,.45); background: rgba(229,112,26,.06); }
   .sync-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
   .sy-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 0.88rem; line-height: 1.6; }
   .sy-steps a { color: #2f7bf6; font-weight: 500; }
@@ -1713,6 +1714,11 @@
     <p>เชื่อมครั้งเดียว ข้อมูลงาน บิล และลูกค้าจะบันทึกขึ้น GitHub ส่วนตัวของคุณอัตโนมัติ เปิดจากคอมหรือมือถือก็เห็นข้อมูลเดียวกัน ไม่ต้องเก็บไฟล์ในเครื่อง</p>
     <div class="btnrow" style="margin:0"><button class="btn primary" type="button" id="homeSyncBtn">ตั้งค่าการเชื่อม</button><button class="btn" type="button" data-pastelink="1">มีลิงก์จากเจ้าของร้าน? วางลิงก์</button></div>
   </section>
+  <section class="card bk-card" id="homeBk" hidden>
+    <h2><span class="em">📁</span><span id="homeBkT">ถึงเวลาสำรองข้อมูลเป็นไฟล์</span></h2>
+    <p>เก็บไฟล์ไว้ในคอมหรือ Google Drive ถ้า GitHub มีปัญหาวันไหน ยังกู้คืนจากไฟล์นี้ได้</p>
+    <div class="btnrow" style="margin:0"><button class="btn primary" type="button" id="homeBkBtn">สำรองข้อมูลเป็นไฟล์</button></div>
+  </section>
   <section class="card import-card" id="homeImport" hidden>
     <h2>นำงานจากบิลเก่าเข้ารายการงาน</h2>
     <p id="homeImportTx"></p>
@@ -2338,6 +2344,7 @@
     ],
     offDays: [],
     calUrl: '', availPage: '', availMax: 2,
+    sys: { urgentDays: 2, calSoon: 3, calAlarm: '120', trashDays: 30, fileBackupDays: 30 },
     kit: ['กล้อง', 'คอมพิวเตอร์', 'จอคอมพิวเตอร์', 'เครื่องปริ้น', 'กระดาษสำรอง', 'ซองใส่รูป', 'ปลั๊กไฟ', 'สายไฟ', 'ผ้าปูโต๊ะ', 'ขาฉาก', 'ขาไฟ', 'ฉาก', 'ไฟ ซ้ายขวา', 'ไฟกลาง', 'ซอฟต์บ็อกซ์', 'กล่องแว่น', 'พร็อพ'],
     services: [
       { name: 'งานถ่ายภาพ', price: '', hours: '', details: [] },
@@ -3558,14 +3565,16 @@
     lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     linebot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><path d="M9 13h.01M15 13h.01"/><path d="M10 17h4"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
-    backup: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>'
+    backup: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>',
+    sys: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
   };
-  var SEC_COLOR = { sync: '#2f7bf6', company: '#2f7bf6', brand: '#8b5cf6', theme: '#e0558a', docs: '#0f9d8a', services: '#e08a16', pays: '#2f9e44', tax: '#e5484d', sheetL: '#2f7bf6', share: '#06c755', ui: '#7c8594', custs: '#8b5cf6', backup: '#7c8594', staff: '#0f9d8a', kit: '#e08a16', lock: '#e5484d', linebot: '#06c755', cal: '#2f7bf6' };
+  var SEC_COLOR = { sys: '#7c8594', sync: '#2f7bf6', company: '#2f7bf6', brand: '#8b5cf6', theme: '#e0558a', docs: '#0f9d8a', services: '#e08a16', pays: '#2f9e44', tax: '#e5484d', sheetL: '#2f7bf6', share: '#06c755', ui: '#7c8594', custs: '#8b5cf6', backup: '#7c8594', staff: '#0f9d8a', kit: '#e08a16', lock: '#e5484d', linebot: '#06c755', cal: '#2f7bf6' };
   var GROUPS = [
     ['🏪 ร้านของคุณ', ['company', 'brand', 'theme']],
     ['🧾 เอกสารและการคิดเงิน', ['docs', 'services', 'pays', 'tax']],
     ['💬 ข้อความและการส่ง', ['sheetL', 'share', 'linebot', 'ui']],
-    ['🗂️ ข้อมูลและทีมงาน', ['sync', 'staff', 'lock', 'custs', 'backup']]
+    ['🗂️ ข้อมูลและทีมงาน', ['sync', 'staff', 'lock', 'custs', 'backup']],
+    ['⚙️ ระบบ', ['sys']]
   ];
   var SL_GROUPS = [
     ['ข้อมูลลูกค้าและเอกสาร', ['customer', 'address', 'phone', 'tax', 'no', 'date', 'pay', 'contact', 'coTax']],
@@ -3760,6 +3769,18 @@
     sec('lock', 'ล็อกหน้าตั้งค่า (PIN เจ้าของ)', lockOn() ? 'ล็อกอยู่ · ต้องใส่ PIN ก่อนเข้า' : 'ยังไม่ล็อก · ทุกเครื่องเข้าได้', lockSectionHTML());
 
     sec('sync', 'เก็บข้อมูลออนไลน์ (GitHub)', syncOn() ? 'เชื่อมกับ ' + SY.cfg.owner + '/' + SY.cfg.repo : 'ยังไม่เชื่อม · ข้อมูลอยู่ในเครื่องนี้', syncSectionHTML());
+
+    var sy = S.sys || {};
+    sec('sys', 'ระบบอัตโนมัติ', 'งานด่วน ' + (urgentDays() ? urgentDays() + ' วัน' : 'วันนี้') + ' · ถังขยะ ' + trashDays() + ' วัน · เตือนสำรองไฟล์ ' + (sysN('fileBackupDays', 0, 365) ? sysN('fileBackupDays', 0, 365) + ' วัน' : 'ปิด'),
+      sub('หน้างาน') +
+      '<div class="grid2">' + fText('งานด่วน: นับวันนี้ถึงอีกกี่วัน', 'sys.urgentDays', { mode: 'numeric', note: '0 = เฉพาะวันนี้ · 2 = วันนี้ พรุ่งนี้ อีก 2 วัน (0–7)' }) + '<div></div></div>' +
+      sub('ปฏิทินในมือถือ') +
+      '<div class="grid2">' + fText('ถามให้ลงปฏิทินทันที: งานภายในกี่วัน', 'sys.calSoon', { mode: 'numeric', note: 'หลังบันทึกงานที่ใกล้ถึงวันนี้ (0–14)' }) +
+      fSelect('ปุ่มลงปฏิทิน: เตือนก่อนเริ่มงาน', 'sys.calAlarm', [['0', 'ไม่เตือน'], ['30', '30 นาที'], ['60', '1 ชั่วโมง'], ['120', '2 ชั่วโมง'], ['180', '3 ชั่วโมง'], ['1440', '1 วัน']], 'ใช้กับงานที่ลงด้วยปุ่ม "ลงปฏิทินในมือถือ" ครั้งถัดไป') + '</div>' +
+      sub('ข้อมูล') +
+      '<div class="grid2">' + fText('ถังขยะเก็บงาน/บิลที่ลบกี่วัน', 'sys.trashDays', { mode: 'numeric', note: '7–365 วัน แล้วลบถาวร' }) +
+      fText('เตือนสำรองข้อมูลเป็นไฟล์ทุกกี่วัน', 'sys.fileBackupDays', { mode: 'numeric', note: '0 = ไม่เตือน · ขึ้นที่หน้าแรกของเครื่องเจ้าของร้าน' }) + '</div>' +
+      '<p class="set-note">สำรองอัตโนมัติบน GitHub อยู่ใน GitHub เหมือนกัน ถ้าบัญชี GitHub มีปัญหา ไฟล์ที่เก็บไว้ในคอมหรือ Google Drive จะยังกู้คืนได้</p>');
 
     var last = lsGet(BKEY, 0), days = last ? Math.floor((Date.now() - last) / 86400000) : -1;
     sec('backup', 'สำรองและกู้คืนข้อมูล', last ? 'สำรองล่าสุด ' + thaiShort(isoOf(new Date(last))) : 'ยังไม่เคยสำรอง',
@@ -4320,7 +4341,10 @@
     return out;
   }
   // at most 2 chips per row, most important first; the rest is inside the job
-  var ROW_CHIPS = 2, URGENT_DAYS = 2;
+  var ROW_CHIPS = 2;
+  // numbers from Settings → ระบบอัตโนมัติ, kept inside a safe range (bad input falls back to the default)
+  function sysN(k, lo, hi) { var v = parseInt(S.sys && S.sys[k], 10); if (isNaN(v)) v = DEFAULTS.sys[k]; return Math.min(hi, Math.max(lo, v)); }
+  function urgentDays() { return sysN('urgentDays', 0, 7); }
   function rowChips(j, m) {
     var c = [], d = dayDiff(j.evDate);
     var u = unseenChip(j.id); if (u) c.push(u);
@@ -4342,7 +4366,7 @@
     var dt = p ? new Date(p.y, p.m - 1, p.d) : null;
     var st = j.staff || [], sub = [eventTime(j), String(j.evVenue || '').split('\n')[0], st.length ? '👥 ' + st.join(', ') : ''].filter(Boolean).join(' · ');
     var amt = viewOnly() ? 0 : opt && opt.due ? m.due : m.total;
-    var urg = j.status !== 'cancel' && j.status !== 'done' && d != null && d >= 0 && d <= URGENT_DAYS;
+    var urg = j.status !== 'cancel' && j.status !== 'done' && d != null && d >= 0 && d <= urgentDays();
     return '<button type="button" class="job-row' + (j.status === 'cancel' ? ' cancel' : '') + (urg ? ' urgent' : '') + '" ' + (opt && opt.due ? 'data-payjob' : 'data-job') + '="' + esc(j.id) + '">' +
       '<div class="job-date' + (d === 0 ? ' today' : '') + (j.status === 'tentative' ? ' st-wait' : j.status === 'booked' || j.status === 'done' ? ' st-ok' : '') + '" title="' + (j.status === 'tentative' ? 'รอลูกค้ายืนยัน' : j.status === 'cancel' ? 'ยกเลิก' : 'จองแล้ว พร้อมทำงาน') + '">' + (p ? '<small>' + ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'][dt.getDay()] + '.</small><b>' + p.d + '</b><small>' + MSHORT[p.m - 1] + '</small>' : '<b>–</b><small>ไม่มีวัน</small>') + '</div>' +
       '<div class="job-main">' + (urg ? '<div><span class="urg-pill">⚡ ด่วน · ' + (d === 0 ? 'วันนี้' : d === 1 ? 'พรุ่งนี้' : 'อีก ' + d + ' วัน') + '</span></div>' : '') + '<div class="job-t">' + esc(jobName(j)) + (j.title && j.cName ? ' · ' + esc(j.cName) : '') + '</div>' +
@@ -4392,8 +4416,16 @@
   }
 
   // ---------- home ----------
+  function bkDue() {
+    var every = sysN('fileBackupDays', 0, 365), dv = lsGet(DKEY, null);
+    if (!every || viewOnly() || (dv && dv.join) || !jobs().length) return -1;
+    var last = lsGet(BKEY, 0), days = last ? Math.floor((Date.now() - last) / 86400000) : 9999;
+    return days >= every ? days : -1;
+  }
   function renderHome() {
     renderNoti();
+    var bd = bkDue(); $('homeBk').hidden = bd < 0;
+    if (bd >= 0) $('homeBkT').textContent = bd >= 9999 ? 'ยังไม่เคยสำรองข้อมูลเป็นไฟล์' : 'สำรองข้อมูลเป็นไฟล์ล่าสุด ' + bd + ' วันที่แล้ว';
     var all = jobs(), today = todayISO(), ym = today.slice(0, 7);
     var live = all.filter(function (j) { return j.status !== 'cancel'; });
     var month = live.filter(function (j) { return String(j.evDate || '').slice(0, 7) === ym; }).length;
@@ -4474,6 +4506,7 @@
       if (extra > 0 && !el.querySelector('.list-empty')) el.insertAdjacentHTML('afterend', '<button class="mini todo-more" type="button" data-more="' + id + '" aria-expanded="' + !!todoOpen[id] + '">' + (todoOpen[id] ? 'ย่อ' : 'ดูอีก ' + extra + ' งาน') + '</button>');
     });
   }
+  $('homeBkBtn').addEventListener('click', function () { backup(); renderHome(); });
   $('homeTodo').addEventListener('click', function (e) {
     var b = e.target.closest('[data-more]');
     if (b) { var id = b.getAttribute('data-more'); todoOpen[id] = !todoOpen[id]; todoMore(); }
@@ -4785,7 +4818,8 @@
   function depPct() { var dp = 50; for (var i = 0; i < S.pays.length; i++) if (num(S.pays[i].dep)) { dp = num(S.pays[i].dep); break; } return dp; }
 
   // ---------- trash bin: deleted jobs/bills kept 30 days (synced as data/trash.json) ----------
-  var TRKEY = 'bill33suite.trash', TRASH_DAYS = 30, trBuf = null;
+  var TRKEY = 'bill33suite.trash', trBuf = null;
+  function trashDays() { return sysN('trashDays', 7, 365); }
   function trash() { return trBuf || lsGet(TRKEY, []); }
   function trashSave(arr) { if (arr) trBuf = arr; if (trBuf) { lsSet(TRKEY, trBuf); trBuf = null; } paintTrashBtns(); }
   function billLabel(h) { var d = docById(h.docType) || { th: h.docType || 'บิล' }; return d.th + ' ' + (h.no || '') + (h.cName || (h.state && h.state.cName) ? ' · ' + (h.cName || h.state.cName) : ''); }
@@ -4797,7 +4831,7 @@
     arr.unshift(e);
     if (batch) trBuf = arr; else trashSave(arr);
   }
-  function trashLeft(e) { return Math.max(0, Math.ceil((e.at + TRASH_DAYS * 86400000 - Date.now()) / 86400000)); }
+  function trashLeft(e) { return Math.max(0, Math.ceil((e.at + trashDays() * 86400000 - Date.now()) / 86400000)); }
   function trashPurge() {
     var arr = lsGet(TRKEY, []);
     if (!Array.isArray(arr)) return;
@@ -4822,7 +4856,7 @@
     paintTrashBtns();
   }
   function renderTrash() {
-    var t = trash(), html = '<p class="set-note">งานและบิลที่ลบไป เก็บไว้ ' + TRASH_DAYS + ' วัน แล้วระบบลบถาวรให้เอง กด "↩️ กู้คืน" เพื่อเอากลับมา ใช้ได้ทุกเครื่องในร้าน</p>';
+    var t = trash(), html = '<p class="set-note">งานและบิลที่ลบไป เก็บไว้ ' + trashDays() + ' วัน แล้วระบบลบถาวรให้เอง กด "↩️ กู้คืน" เพื่อเอากลับมา ใช้ได้ทุกเครื่องในร้าน</p>';
     if (!t.length) html += '<div class="list-empty"><span class="big">✨</span>ถังขยะว่าง ไม่มีอะไรที่ถูกลบ</div>';
     else {
       html += '<div class="pay-list">' + t.map(function (e) {
@@ -5292,8 +5326,8 @@
 
   // ================= phone calendar =================
   // every job goes to the shop calendar feed (built on GitHub, .github/calendar/ics.mjs) that phones subscribe to;
-  // a job starting within CAL_SOON days is offered right after saving, because Google refreshes subscribed calendars slowly
-  var CAL_SOON = 3;
+  // a job starting within calSoon() days (Settings → ระบบอัตโนมัติ) is offered right after saving, because Google refreshes subscribed calendars slowly
+  function calSoon() { return sysN('calSoon', 0, 14); }
   function calFeed() { var u = String(S.calUrl || '').trim(); return /^https:\/\/[^\s"'<>]+\.ics$/i.test(u) ? u : ''; }
   function calReady() { return !!calFeed(); }
   function calP2(n) { return String(n).padStart(2, '0'); }
@@ -5377,14 +5411,15 @@
     if (calOne(j.evVenue)) L.push('LOCATION:' + icsEsc(calOne(j.evVenue)));
     L.push('DESCRIPTION:' + icsEsc(calDesc(j)));
     // remind 2 hours before (Apple Calendar keeps alarms from an imported event)
-    if (!sp[2]) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(calTitle(j)), 'TRIGGER:-PT2H', 'END:VALARM');
+    var alarm = sysN('calAlarm', 0, 1440);
+    if (!sp[2] && alarm) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(calTitle(j)), 'TRIGGER:-PT' + (alarm % 60 ? alarm + 'M' : alarm / 60 + 'H'), 'END:VALARM');
     L.push('END:VEVENT', 'END:VCALENDAR');
     return L.map(icsFold).join('\r\n') + '\r\n';
   }
   function calShouldAsk(j, old) {
     if (!j || !calAskOn() || viewOnly() || j.status === 'cancel') return false;
     var d = dayDiff(j.evDate);
-    if (d == null || d < 0 || d > CAL_SOON) return false;
+    if (d == null || d < 0 || d > calSoon()) return false;
     if (!old || !old.id || old.status === 'cancel') return true;
     return (old.evDate || '') !== (j.evDate || '') || (old.evStart || '') !== (j.evStart || '') || (old.evEnd || '') !== (j.evEnd || '');
   }
@@ -5500,7 +5535,7 @@
       '<div class="cal-legend"><span>🟠 ยังไม่ถึง / ยังไม่เสร็จ</span><span>🟢 เสร็จแล้ว</span><span>⏳ รอยืนยัน</span><span>🚫 ร้านปิดรับงาน</span></div>' +
       '<p class="cp-note">' + cpSvg('clock', 15) + '<span>กดที่งานเห็นลูกค้า เบอร์ เวลา สถานที่ แผนที่ ทีม และหมายเหตุ · ปฏิทินมือถือดูอย่างเดียว ลบผิดไม่ได้ · Google อัปเดตเองทุก 6–24 ชม.</span></p></section></div>';
     html += '<section class="card">' + cpHead('bolt', '#e08a16', 'งานด่วน · ตั้งเฉพาะเครื่องนี้') +
-      '<label class="toggle"><input type="checkbox" role="switch" id="calAskTg"' + (calAskOn() ? ' checked' : '') + '><span class="tg-tx">ถามให้ลงปฏิทินทันที เมื่อลงงานที่จะถึงภายใน ' + CAL_SOON + ' วัน<small>กดครั้งเดียวงานขึ้นทันที ไม่ต้องรอ แต่จะเห็นซ้ำ 2 อันเมื่อปฏิทินอัตโนมัติอัปเดต ลบอันที่ใส่เองได้' + (isIOS() ? ' · iPhone ที่ตั้งดึงข้อมูลทุก 15 นาที ปิดได้เลย' : '') + '</small></span></label>' +
+      '<label class="toggle"><input type="checkbox" role="switch" id="calAskTg"' + (calAskOn() ? ' checked' : '') + '><span class="tg-tx">ถามให้ลงปฏิทินทันที เมื่อลงงานที่จะถึงภายใน ' + calSoon() + ' วัน<small>กดครั้งเดียวงานขึ้นทันที ไม่ต้องรอ แต่จะเห็นซ้ำ 2 อันเมื่อปฏิทินอัตโนมัติอัปเดต ลบอันที่ใส่เองได้' + (isIOS() ? ' · iPhone ที่ตั้งดึงข้อมูลทุก 15 นาที ปิดได้เลย' : '') + '</small></span></label>' +
       '<p class="cp-note">' + cpSvg('cal', 15) + '<span>ทุกงานมีปุ่ม "📅 ลงปฏิทินในมือถือ" ในหน้างานด้วย</span></p></section>';
     box.innerHTML = html;
   }
@@ -6311,7 +6346,7 @@
   // The bot itself runs on GitHub (repo .github/line-bot/notify.mjs) and reads S.lineBot from settings.json.
   // The LINE token is a GitHub secret only; the app just asks GitHub to run the bot and reads the result.
   var LB_WF = '/actions/workflows/line-notify.yml', lbBusy = null, lbLast = lsGet('bill33suite.lbLast', null);
-  function lineCfg() { var c = merge(DEFAULTS.lineBot, S.lineBot); c.hour = [7, 8, 9].indexOf(+c.hour) >= 0 ? +c.hour : 8; return c; }
+  function lineCfg() { var c = merge(DEFAULTS.lineBot, S.lineBot); c.hour = [7, 8, 9, 10, 11].indexOf(+c.hour) >= 0 ? +c.hour : 8; return c; }
   function lbFriendUrl() { return 'https://line.me/R/ti/p/' + encodeURIComponent(lineCfg().oaId || '@155foeqj').replace('%40', '@'); }
   function lbActionsUrl() { return syncOn() ? 'https://github.com/' + esc(SY.cfg.owner) + '/' + esc(SY.cfg.repo) + '/actions/workflows/line-notify.yml' : ''; }
   function lineSectionHTML() {
@@ -6323,7 +6358,7 @@
       fCheck('🔁 แจ้งเมื่องานถูกยกเลิกหรือเลื่อนวัน/เวลา', 'lineBot.change', 'รวมถึงงานที่ถูกลบ เฉพาะงานที่ยังไม่ผ่านไป') +
       fCheck('☀️ สรุปงานตอนเช้า', 'lineBot.morning', 'รายละเอียดเต็มของงานวันนี้ พรุ่งนี้ มะรืนนี้ และรายการงาน 7 วันข้างหน้า') +
       '<div class="field"><label>เวลาส่งสรุปเช้า</label><div class="seg" id="lbHour" role="group" aria-label="เวลาส่งสรุปเช้า" style="--n:3">' +
-        [7, 8, 9].map(function (h) { return '<button type="button" data-h="' + h + '" aria-pressed="' + (c.hour === h) + '">' + h + ' โมง</button>'; }).join('') +
+        [7, 8, 9, 10, 11].map(function (h) { return '<button type="button" data-h="' + h + '" aria-pressed="' + (c.hour === h) + '">' + h + ' โมง</button>'; }).join('') +
       '</div><div class="hint">GitHub อาจเริ่มช้าได้ 5–30 นาที</div></div>' +
       fCheck('ส่งสรุปแม้วันนั้นไม่มีงาน', 'lineBot.empty', 'ปิดไว้จะประหยัดโควตาข้อความ') +
       fCheck('📷 เตือนส่งรูปลูกค้าในสรุปเช้า', 'lineBot.deliv', 'งานที่ใกล้ถึงหรือเลยกำหนดส่งรูป') +
@@ -7081,7 +7116,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '6e81ddd318c2';
+  var BUILD = '7c62353b4ffc';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
@@ -7702,7 +7737,7 @@
   } else if (syncOn()) syncNow({ pull: true });
   if (window.__fromPro) setTimeout(function () { toast('นำข้อมูลจากบิล Pro ในเครื่องนี้มาให้แล้ว'); }, 400);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreview);
-  window.__billPro = { forgetLastJobs: function () { lastJobs = null; }, lbLoadStatus: function (f) { return lbLoadStatus(f); }, saveS: function () { saveS(); }, renderCanvas: renderCanvas, S: function () { return S; }, state: function () { return state; },
+  window.__billPro = { icsOf: function (j) { return icsOf(j); }, renderHome: function () { renderHome(); }, renderSettings: function () { renderSettings(); }, forgetLastJobs: function () { lastJobs = null; }, lbLoadStatus: function (f) { return lbLoadStatus(f); }, saveS: function () { saveS(); }, renderCanvas: renderCanvas, S: function () { return S; }, state: function () { return state; },
     sheetHTML: sheetHTML, applySheetVars: applySheetVars, fitA4: fitA4,
     goPage: goPage, jobs: jobs, jobMoney: jobMoney, openJob: openJob, openPay: openPay,
     mergeSettings: mergeSettings, invite: function () { return INV; }, teamRaw: teamRaw, openDevice: openDevice, BUILD: function () { return BUILD; }, teamNames: teamNames, staffNames: staffNames, syncNow: syncNow, sync: function () { return { state: syncState, err: syncErr, SY: SY }; },
