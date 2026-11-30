@@ -798,6 +798,7 @@
   .cal-legend span { display: flex; gap: 8px; align-items: center; }
   .av-max { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.9rem; color: var(--muted); }
   .av-step { display: inline-flex; align-items: center; gap: 8px; }
+  .av-kinds { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.9rem; color: var(--muted); }
   .av-step .btn { width: 44px; min-height: 44px; padding: 0; justify-content: center; font-size: 1.2rem; }
   .av-step b { min-width: 24px; text-align: center; color: var(--fg); font-size: 1.1rem; }
   .cp-urgent { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -5551,7 +5552,7 @@
       '<p class="cp-note" style="margin:0">' + cpSvg('lock', 15) + '<span>ลูกค้าเห็นแค่วันว่างและเวลาที่มีงาน ไม่เห็นชื่อ เบอร์ หรือสถานที่</span></p>' +
       '<div class="cp-acts"><button class="btn primary" type="button" id="avCopy">' + cpSvg('copy', 18) + 'คัดลอกลิงก์เช็กคิวว่าง</button>' +
       '<button class="btn" type="button" id="avShare">' + cpSvg('share', 18) + 'ส่งลิงก์ให้ลูกค้า</button><a class="btn" href="' + esc(ap) + '" target="_blank" rel="noopener">' + cpSvg('eye', 18) + 'เปิดดูหน้าที่ลูกค้าเห็น</a></div>' +
-      (viewOnly() ? '' : '<div class="av-max"><span>ขึ้นว่า <b>เต็ม</b> เมื่อวันนั้นมีงาน</span><div class="av-step"><button class="btn" type="button" data-avmax="-1" aria-label="ลด"' + (mx <= 1 ? ' disabled' : '') + '>−</button><b id="avMaxN">' + mx + '</b><button class="btn" type="button" data-avmax="1" aria-label="เพิ่ม"' + (mx >= 10 ? ' disabled' : '') + '>+</button><span>งาน</span></div></div>') +
+      (viewOnly() ? '' : teamKinds().length ? '<div class="av-kinds"><span>ลูกค้าเห็นว่างหรือเต็ม <b>แยกตามบริการ</b> · วันเต็มเมื่อทุกบริการเต็ม</span><button class="btn" type="button" id="avTeams">ตั้งจำนวนทีม</button></div>' : '<div class="av-max"><span>ขึ้นว่า <b>เต็ม</b> เมื่อวันนั้นมีงาน</span><div class="av-step"><button class="btn" type="button" data-avmax="-1" aria-label="ลด"' + (mx <= 1 ? ' disabled' : '') + '>−</button><b id="avMaxN">' + mx + '</b><button class="btn" type="button" data-avmax="1" aria-label="เพิ่ม"' + (mx >= 10 ? ' disabled' : '') + '>+</button><span>งาน</span></div></div>') +
       '</section>';
     html += '<div class="cp-grid"><section class="card">' + cpHead('phone', 'var(--hl)', 'เพิ่มปฏิทินเข้ามือถือ');
     if (u) {
@@ -5589,6 +5590,7 @@
       else copyText(tx + '\n' + u).then(function (ok) { toast(ok ? 'คัดลอกข้อความพร้อมลิงก์แล้ว วางในแชตลูกค้าได้เลย' : 'คัดลอกไม่ได้'); });
       return;
     }
+    if (e.target.closest('#avTeams')) { openSecs = { staff: true }; curSec = 'staff'; setJump = true; openSettings(); setTimeout(function () { var t = document.querySelector('.tk-list'); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'center' }); }, 350); return; }
     var am = e.target.closest('[data-avmax]');
     if (am && !viewOnly()) { S.availMax = Math.max(1, Math.min(10, availMaxN() + +am.getAttribute('data-avmax'))); saveS(); renderCalPage(); toast('เต็มเมื่อมีงาน ' + S.availMax + ' งาน/วัน · หน้าลูกค้าอัปเดตใน 1–5 นาที'); return; }
     if (e.target.closest('#calCopy')) copyText(calFeed()).then(function (ok) { toast(ok ? 'คัดลอกลิงก์ปฏิทินแล้ว' : 'คัดลอกไม่ได้'); });
@@ -7230,7 +7232,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '01f1efb6154e';
+  var BUILD = 'c8e791bb973d';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
