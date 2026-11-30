@@ -1174,6 +1174,9 @@
   .tf.none { color: var(--muted); }
   .staff-chip small { font-weight: 600; margin-left: 2px; }
   .kf-ok { color: #2f9e44; } .kf-full { color: #e5484d; }
+  .tk-list { display: grid; gap: 6px; }
+  .tk-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 10px; min-width: 0; }
+  .tk-row .grow { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
   .staff-chip { font: inherit; font-size: 0.85rem; min-height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--border); background: var(--field); color: var(--fg); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
   @media (max-width: 640px), (pointer: coarse) { .staff-chip { min-height: 40px; } }
   .staff-chip[aria-pressed="true"], .staff-chip.on { background: rgba(47,123,246,.12); border-color: rgba(47,123,246,.5); color: #1c64d6; }
@@ -2368,7 +2371,6 @@
     ],
     offDays: [],
     calUrl: '', availPage: '', availMax: 2,
-    teamKinds: [],
     sys: { urgentDays: 2, calSoon: 3, calAlarm: '120', trashDays: 30, fileBackupDays: 30 },
     kit: ['กล้อง', 'คอมพิวเตอร์', 'จอคอมพิวเตอร์', 'เครื่องปริ้น', 'กระดาษสำรอง', 'ซองใส่รูป', 'ปลั๊กไฟ', 'สายไฟ', 'ผ้าปูโต๊ะ', 'ขาฉาก', 'ขาไฟ', 'ฉาก', 'ไฟ ซ้ายขวา', 'ไฟกลาง', 'ซอฟต์บ็อกซ์', 'กล่องแว่น', 'พร็อพ'],
     services: [
@@ -3787,8 +3789,11 @@
       }).join('') + '</div>' : '') +
       '<p class="set-note">× = เอาชื่อออก · "นำเครื่องออก" = ตัดเครื่องออกจากร้าน และล้างข้อมูลร้านในเครื่องนั้น</p>' +
       '<div class="job-link"><input id="stNew" type="text" autocomplete="off" placeholder="เพิ่มชื่อ เช่น น้องเบล"><button class="btn" type="button" id="stAdd">เพิ่ม</button></div>' +
-      sub('ทีมแยกตามบริการ (ดูว่าวันไหนยังว่างกี่ทีม)') +
-      fText('บรรทัดละ 1 บริการ: ชื่อ + จำนวนทีม', 'teamKinds', { lines: true, rows: 3, ph: 'Photobooth 3\nช่างภาพ 2\nVDO 1', note: 'งานที่ชื่อหรือบิลมีคำนี้ จะนับให้เอง · เลือกเองได้ในหน้างาน' }) +
+      sub('จำนวนทีมแต่ละบริการ (ดูว่าวันไหนยังว่างกี่ทีม)') +
+      '<p class="set-note">รายการเดียวกับบริการในหน้าบิล · เพิ่มบริการในบิล แล้วขึ้นที่นี่เอง</p>' +
+      '<div class="tk-list">' + teamKinds().map(function (k) {
+        return '<div class="tk-row"><span class="grow">' + esc(k.name) + '</span><div class="av-step"><button class="btn" type="button" data-tk="' + k.i + '" data-tkd="-1" aria-label="ลดทีม ' + esc(k.name) + '"' + (k.n <= 1 ? ' disabled' : '') + '>−</button><b>' + k.n + '</b><button class="btn" type="button" data-tk="' + k.i + '" data-tkd="1" aria-label="เพิ่มทีม ' + esc(k.name) + '"' + (k.n >= 50 ? ' disabled' : '') + '>+</button><span>ทีม</span></div></div>';
+      }).join('') + '</div>' +
       sub('การส่งงานลูกค้า') +
       fText('ส่งรูปภายในกี่วันหลังวันงาน', 'delivDays', { mode: 'numeric', note: 'ใช้เป็นกำหนดส่งเริ่มต้นของทุกงาน แก้เป็นรายงานได้ในหน้ารายละเอียดงาน' }) +
       sub('เครื่องนี้') +
@@ -5060,7 +5065,6 @@
       return null;
     }
     if (String(j.price).trim()) j.price = money(num(j.price));
-    if (Array.isArray(j.kinds)) { if (!teamKinds().length) delete j.kinds; }
     tidyMap(j);
     if (j.deliv && j.deliv.stage === 'sent' && j.status === 'booked' && dayDiff(j.evDate) < 0) j.status = 'done';
     ['evDate'].forEach(function (k) { var p = isoParts(j[k]); if (p && p.y > 2400) j[k] = (p.y - 543) + j[k].slice(4); });
@@ -6742,25 +6746,36 @@
     var k = kitDone(j);
     return k >= n ? jc('🎒 ครบ ✓', 'ok') : jc('🎒 ' + k + '/' + n, 'warn');
   }
-  // ---- teams per service: "Photobooth 3" -> {name: 'Photobooth', n: 3}
+  // ---- teams per service = the bill's service list; the number is kept on each service (default 1, never 0)
   function teamKinds() {
     var out = [], seen = {};
-    (Array.isArray(S.teamKinds) ? S.teamKinds : String(S.teamKinds || '').split('\n')).forEach(function (line) {
-      var m = String(line || '').trim().match(/^(.*?)[\s:=x×]*(\d{1,2})?\s*(?:ทีม)?$/);
-      var name = m ? m[1].trim() : '', n = m && m[2] ? parseInt(m[2], 10) : 1;
+    (S.services || []).forEach(function (sv, i) {
+      var name = String(sv && sv.name || '').trim();
       if (!name || seen[name.toLowerCase()]) return;
       seen[name.toLowerCase()] = 1;
-      out.push({ name: name, n: Math.max(1, Math.min(50, n)) });
+      var n = parseInt(sv.teams, 10);
+      out.push({ name: name, n: isNaN(n) ? 1 : Math.max(1, Math.min(50, n)), i: i });
     });
     return out;
   }
+  setBody.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tk]'); if (!b) return;
+    var sv = S.services[+b.getAttribute('data-tk')]; if (!sv) return;
+    var n = parseInt(sv.teams, 10); if (isNaN(n)) n = 1;
+    sv.teams = Math.max(1, Math.min(50, n + (+b.getAttribute('data-tkd'))));
+    saveS(); renderSettings();
+  });
   // the services a job uses: chosen in the job, else guessed from its name and its bills
   function kindsOf(j) {
     var ks = teamKinds();
     if (!ks.length || !j) return [];
     if (Array.isArray(j.kinds)) return ks.filter(function (k) { return j.kinds.indexOf(k.name) >= 0; }).map(function (k) { return k.name; });
-    var tx = [j.title].concat(jobBills(j.id).map(function (h) { return ((h.state || {}).items || []).map(function (it) { return (it.service || '') + ' ' + (it.custom || ''); }).join(' '); })).join(' ').toLowerCase();
-    return ks.filter(function (k) { return tx.indexOf(k.name.toLowerCase()) >= 0; }).map(function (k) { return k.name; });
+    var billSvc = {};
+    jobBills(j.id).forEach(function (h) { ((h.state || {}).items || []).forEach(function (it) { if (it && it.service) billSvc[String(it.service).trim().toLowerCase()] = 1; }); });
+    var fromBills = ks.filter(function (k) { return billSvc[k.name.toLowerCase()]; }).map(function (k) { return k.name; });
+    if (fromBills.length) return fromBills;
+    var tx = String(j.title || '').toLowerCase(), hit = ks.filter(function (k) { return tx.indexOf(k.name.toLowerCase()) >= 0; });
+    return hit.filter(function (k) { return !hit.some(function (o) { return o !== k && o.name.length > k.name.length && o.name.toLowerCase().indexOf(k.name.toLowerCase()) >= 0; }); }).map(function (k) { return k.name; });
   }
   // free teams on a day; skip = a job id not to count (the one being edited)
   function teamsFree(iso, skip) {
@@ -7215,7 +7230,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'ece7185f7091';
+  var BUILD = '01f1efb6154e';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
