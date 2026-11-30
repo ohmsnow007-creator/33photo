@@ -1165,6 +1165,15 @@
   .inst-steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 0.9rem; line-height: 1.6; }
   .inst-steps svg { vertical-align: -3px; color: #2f7bf6; }
   .staff-chips, .staff-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tf-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tf { font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--field); }
+  .tf b { font-weight: 700; }
+  .tf.ok { color: #2f9e44; border-color: rgba(47,158,68,.4); background: rgba(47,158,68,.08); }
+  .tf.some { color: #b86a12; border-color: rgba(224,138,22,.45); background: rgba(224,138,22,.09); }
+  .tf.full { color: #e5484d; border-color: rgba(229,72,77,.45); background: rgba(229,72,77,.08); }
+  .tf.none { color: var(--muted); }
+  .staff-chip small { font-weight: 600; margin-left: 2px; }
+  .kf-ok { color: #2f9e44; } .kf-full { color: #e5484d; }
   .staff-chip { font: inherit; font-size: 0.85rem; min-height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--border); background: var(--field); color: var(--fg); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
   @media (max-width: 640px), (pointer: coarse) { .staff-chip { min-height: 40px; } }
   .staff-chip[aria-pressed="true"], .staff-chip.on { background: rgba(47,123,246,.12); border-color: rgba(47,123,246,.5); color: #1c64d6; }
@@ -2037,6 +2046,10 @@
     <div class="job-body" id="jobBody">
       <div class="field"><label for="j_title">ชื่องาน</label><input id="j_title" type="text" list="svcList" autocomplete="off" placeholder="เช่น งานแต่ง, รับปริญญา, Photobooth"></div>
       <datalist id="svcList"></datalist>
+      <div class="field" id="jKindsWrap" hidden>
+        <span class="lbl">บริการ (นับทีมว่าง)</span>
+        <div class="staff-chips" id="jKinds"></div>
+      </div>
       <div class="field">
         <span class="lbl">สถานะ</span>
         <div class="seg" id="jStatus" role="group" aria-label="สถานะงาน" style="--n:4"></div>
@@ -2355,6 +2368,7 @@
     ],
     offDays: [],
     calUrl: '', availPage: '', availMax: 2,
+    teamKinds: [],
     sys: { urgentDays: 2, calSoon: 3, calAlarm: '120', trashDays: 30, fileBackupDays: 30 },
     kit: ['กล้อง', 'คอมพิวเตอร์', 'จอคอมพิวเตอร์', 'เครื่องปริ้น', 'กระดาษสำรอง', 'ซองใส่รูป', 'ปลั๊กไฟ', 'สายไฟ', 'ผ้าปูโต๊ะ', 'ขาฉาก', 'ขาไฟ', 'ฉาก', 'ไฟ ซ้ายขวา', 'ไฟกลาง', 'ซอฟต์บ็อกซ์', 'กล่องแว่น', 'พร็อพ'],
     services: [
@@ -3773,6 +3787,8 @@
       }).join('') + '</div>' : '') +
       '<p class="set-note">× = เอาชื่อออก · "นำเครื่องออก" = ตัดเครื่องออกจากร้าน และล้างข้อมูลร้านในเครื่องนั้น</p>' +
       '<div class="job-link"><input id="stNew" type="text" autocomplete="off" placeholder="เพิ่มชื่อ เช่น น้องเบล"><button class="btn" type="button" id="stAdd">เพิ่ม</button></div>' +
+      sub('ทีมแยกตามบริการ (ดูว่าวันไหนยังว่างกี่ทีม)') +
+      fText('บรรทัดละ 1 บริการ: ชื่อ + จำนวนทีม', 'teamKinds', { lines: true, rows: 3, ph: 'Photobooth 3\nช่างภาพ 2\nVDO 1', note: 'งานที่ชื่อหรือบิลมีคำนี้ จะนับให้เอง · เลือกเองได้ในหน้างาน' }) +
       sub('การส่งงานลูกค้า') +
       fText('ส่งรูปภายในกี่วันหลังวันงาน', 'delivDays', { mode: 'numeric', note: 'ใช้เป็นกำหนดส่งเริ่มต้นของทุกงาน แก้เป็นรายงานได้ในหน้ารายละเอียดงาน' }) +
       sub('เครื่องนี้') +
@@ -4660,7 +4676,7 @@
         '<button class="btn" type="button" data-cal="prev" aria-label="เดือนก่อน">‹</button><button class="btn" type="button" data-cal="today">วันนี้</button><button class="btn" type="button" data-cal="next" aria-label="เดือนถัดไป">›</button></div>' +
       '<div class="cal-grid">' + ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map(function (d) { return '<div class="cal-dow">' + d + '</div>'; }).join('') + cells + '</div>' +
       '<div class="cal-legend"><span><i style="background:rgba(47,158,68,.5)"></i>จองแล้ว</span><span><i style="background:rgba(47,123,246,.5)"></i>รอยืนยัน</span><span><i style="background:rgba(124,92,214,.55)"></i>เสร็จแล้ว</span><span><i style="background:rgba(229,160,26,.6)"></i>กรอบส้ม = วันที่มีมากกว่า 1 งาน</span><span><i style="background:rgba(229,72,77,.75)"></i>🚫 แดง = ปิดรับงาน</span></div>' +
-      '<section class="card cal-daybox"><div class="card-h"><h2>' + esc(eventDate(calSel, false)) + '</h2><button class="btn" type="button" data-newday="' + calSel + '">+ เพิ่มงาน</button></div>' + offBox() +
+      '<section class="card cal-daybox"><div class="card-h"><h2>' + esc(eventDate(calSel, false)) + '</h2><button class="btn" type="button" data-newday="' + calSel + '">+ เพิ่มงาน</button></div>' + teamsFreeHTML(calSel) + offBox() +
         (sel.length ? '<div class="job-list">' + sel.map(function (j) { return jobRow(j); }).join('') + '</div>' : '<div class="list-empty">วันนี้ยังว่าง ไม่มีงาน</div>') + '</section>';
   }
   function offBox() {
@@ -4758,7 +4774,7 @@
     $('jCal').hidden = !j.id || j.status === 'cancel' || !isoParts(j.evDate);
     $('jLine').hidden = !j.id || ro || !syncOn(); $('jLine').disabled = false; $('jLine').textContent = '📤 ส่งงานนี้ให้ทีมทาง LINE';
     $('j_dvDue').value = (j.deliv && j.deliv.due) || ''; $('j_dvLink').value = (j.deliv && j.deliv.link) || '';
-    renderJStatus(); renderJStaff(); renderJDeliv(); updJobHint(); updCustHint(); renderJDocs();
+    renderJStatus(); renderJStaff(); renderJKinds(); renderJDeliv(); updJobHint(); updCustHint(); renderJDocs();
     jSnap = jobSnap();
     $('jobModal').hidden = false; document.body.style.overflow = 'hidden';
     $('jobBody').scrollTop = 0;
@@ -4793,6 +4809,8 @@
     }).join('<br>');
   }
   ['j_evDate', 'j_cName', 'j_evStart', 'j_evEnd'].forEach(function (id) { $(id).addEventListener('input', updJobHint); });
+  $('j_evDate').addEventListener('input', function () { if (jEdit) renderJKinds(); });
+  $('j_title').addEventListener('change', function () { if (jEdit && !jEdit.id && Array.isArray(jEdit.kinds) && !jEdit.kinds.length) { jEdit.title = $('j_title').value; delete jEdit.kinds; renderJKinds(); } });
   $('j_cName').addEventListener('input', updCustHint);
   ['j_evDate', 'j_dvDue', 'j_dvLink'].forEach(function (id) { $(id).addEventListener('input', function () { if (jEdit) renderJDeliv(); }); });
   $('j_cName').addEventListener('change', function () {
@@ -5042,6 +5060,7 @@
       return null;
     }
     if (String(j.price).trim()) j.price = money(num(j.price));
+    if (Array.isArray(j.kinds)) { if (!teamKinds().length) delete j.kinds; }
     tidyMap(j);
     if (j.deliv && j.deliv.stage === 'sent' && j.status === 'booked' && dayDiff(j.evDate) < 0) j.status = 'done';
     ['evDate'].forEach(function (k) { var p = isoParts(j[k]); if (p && p.y > 2400) j[k] = (p.y - 543) + j[k].slice(4); });
@@ -6723,6 +6742,66 @@
     var k = kitDone(j);
     return k >= n ? jc('🎒 ครบ ✓', 'ok') : jc('🎒 ' + k + '/' + n, 'warn');
   }
+  // ---- teams per service: "Photobooth 3" -> {name: 'Photobooth', n: 3}
+  function teamKinds() {
+    var out = [], seen = {};
+    (Array.isArray(S.teamKinds) ? S.teamKinds : String(S.teamKinds || '').split('\n')).forEach(function (line) {
+      var m = String(line || '').trim().match(/^(.*?)[\s:=x×]*(\d{1,2})?\s*(?:ทีม)?$/);
+      var name = m ? m[1].trim() : '', n = m && m[2] ? parseInt(m[2], 10) : 1;
+      if (!name || seen[name.toLowerCase()]) return;
+      seen[name.toLowerCase()] = 1;
+      out.push({ name: name, n: Math.max(1, Math.min(50, n)) });
+    });
+    return out;
+  }
+  // the services a job uses: chosen in the job, else guessed from its name and its bills
+  function kindsOf(j) {
+    var ks = teamKinds();
+    if (!ks.length || !j) return [];
+    if (Array.isArray(j.kinds)) return ks.filter(function (k) { return j.kinds.indexOf(k.name) >= 0; }).map(function (k) { return k.name; });
+    var tx = [j.title].concat(jobBills(j.id).map(function (h) { return ((h.state || {}).items || []).map(function (it) { return (it.service || '') + ' ' + (it.custom || ''); }).join(' '); })).join(' ').toLowerCase();
+    return ks.filter(function (k) { return tx.indexOf(k.name.toLowerCase()) >= 0; }).map(function (k) { return k.name; });
+  }
+  // free teams on a day; skip = a job id not to count (the one being edited)
+  function teamsFree(iso, skip) {
+    var ks = teamKinds(), busy = {}, none = 0;
+    if (!ks.length || !iso) return null;
+    jobs().forEach(function (j) {
+      if (j.status === 'cancel' || j.evDate !== iso || (skip && j.id === skip)) return;
+      var k = kindsOf(j);
+      if (!k.length) none++;
+      k.forEach(function (n) { busy[n] = (busy[n] || 0) + 1; });
+    });
+    return { list: ks.map(function (k) { return { name: k.name, n: k.n, free: k.n - (busy[k.name] || 0) }; }), none: none };
+  }
+  function teamsFreeHTML(iso, skip) {
+    var t = teamsFree(iso, skip);
+    if (!t) return '';
+    return '<div class="tf-row">' + t.list.map(function (k) {
+      var tone = k.free <= 0 ? 'full' : k.free < k.n ? 'some' : 'ok';
+      return '<span class="tf ' + tone + '"><b>' + esc(k.name) + '</b> ' + (k.free <= 0 ? 'เต็ม' : 'ว่าง ' + k.free + '/' + k.n) + '</span>';
+    }).join('') + (t.none ? '<span class="tf none">' + t.none + ' งานยังไม่ระบุบริการ</span>' : '') + '</div>';
+  }
+  function renderJKinds() {
+    var ks = teamKinds(), box = $('jKinds');
+    $('jKindsWrap').hidden = !ks.length;
+    if (!ks.length) return;
+    if (!Array.isArray(jEdit.kinds)) jEdit.kinds = kindsOf(jEdit);
+    var t = teamsFree($('j_evDate').value, jEdit.id), free = {};
+    if (t) t.list.forEach(function (k) { free[k.name] = k; });
+    box.innerHTML = ks.map(function (k) {
+      var on = jEdit.kinds.indexOf(k.name) >= 0, f = free[k.name];
+      return '<button type="button" class="staff-chip" data-kind="' + esc(k.name) + '" aria-pressed="' + on + '">' + esc(k.name) +
+        (f ? ' <small class="' + (f.free <= 0 ? 'kf-full' : 'kf-ok') + '">' + (f.free <= 0 ? 'เต็ม' : 'ว่าง ' + f.free + '/' + f.n) + '</small>' : '') + '</button>';
+    }).join('');
+  }
+  $('jKinds').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-kind]');
+    if (!b || viewOnly() || !jEdit) return;
+    var n = b.getAttribute('data-kind'), a = Array.isArray(jEdit.kinds) ? jEdit.kinds.slice() : kindsOf(jEdit), i = a.indexOf(n);
+    if (i >= 0) a.splice(i, 1); else a.push(n);
+    jEdit.kinds = a; renderJKinds();
+  });
   function renderJStaff() {
     var cur = jEdit.staff || [], names = staffNames().slice(), gone = {};
     // someone removed from the team but still on this job: shown (crossed out) only here, so it can be taken off
@@ -7136,7 +7215,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '3c1c3631feae';
+  var BUILD = 'ece7185f7091';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
