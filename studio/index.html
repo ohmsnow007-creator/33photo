@@ -4414,7 +4414,11 @@
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-go]');
-    if (b) { goPage(b.getAttribute('data-go')); return; }
+    if (b) {
+      // the bill tab starts "not linked to a job"; only "ออกบิลจากงาน" or opening a saved bill keeps a job
+      if (b.getAttribute('data-go') === 'bill' && state.jobId) { state.jobId = ''; persist(); }
+      goPage(b.getAttribute('data-go')); return;
+    }
     var r = e.target.closest('[data-job]');
     if (r && !e.target.closest('#jobModal') && !e.target.closest('#custModal')) openJob(r.getAttribute('data-job'));
   });
@@ -7132,7 +7136,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '41c77401a744';
+  var BUILD = '3c1c3631feae';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
