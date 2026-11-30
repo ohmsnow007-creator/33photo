@@ -63,6 +63,13 @@
   .slots ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .slots li { padding: 4px 10px; border-radius: 999px; background: var(--part-bg); color: var(--part); font-weight: 600; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
   .slots small { color: var(--muted); font-size: 0.82rem; }
+  .kinds { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--field); }
+  .kinds b.h { font-size: 0.9rem; }
+  .kind { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--surface); min-width: 0; }
+  .kind span { font-weight: 600; overflow-wrap: anywhere; }
+  .kind em { font-style: normal; font-weight: 700; font-size: 0.86rem; padding: 3px 10px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .kind em.free { color: var(--free); background: var(--free-bg); } .kind em.part { color: var(--part); background: var(--part-bg); } .kind em.full { color: var(--full); background: var(--full-bg); }
+  .kind small { color: var(--muted); font-weight: 500; margin-left: 4px; }
   .acts { display: grid; gap: 8px; }
   .btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; border-radius: 14px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid var(--border); background: var(--field); color: var(--fg); }
   .btn.line { background: var(--line); border-color: var(--line); color: #fff; }
@@ -113,7 +120,21 @@
     if (A.until && d > A.until) return 'past';
     if (offSet[d]) return 'off';
     var n = A.days[d] || 0;
+    if (kinds().length) {
+      var b = (A.byKind && A.byKind[d]) || {};
+      if (!n) return 'free';
+      return kinds().every(function (k) { return (b[k.name] || 0) >= k.n; }) ? 'full' : 'part';
+    }
     return !n ? 'free' : n >= A.max ? 'full' : 'part';
+  }
+  function kinds() { return A && Array.isArray(A.kinds) ? A.kinds.filter(function (k) { return k && k.name && k.n > 0; }) : []; }
+  function kindsHTML(d) {
+    var ks = kinds(); if (!ks.length) return '';
+    var b = (A.byKind && A.byKind[d]) || {}, other = (A.other && A.other[d]) || 0;
+    return '<div class="kinds"><b class="h">📋 บริการวันนี้</b>' + ks.map(function (k) {
+      var used = b[k.name] || 0, left = k.n - used, tone = left <= 0 ? 'full' : used ? 'part' : 'free';
+      return '<div class="kind"><span>' + esc(k.name) + (used ? '<small>จองแล้ว ' + used + ' งาน</small>' : '') + '</span><em class="' + tone + '">' + (left <= 0 ? 'เต็ม' : 'ว่าง ' + left + ' ทีม') + '</em></div>';
+    }).join('') + (other ? '<div class="kind"><span>งานอื่น<small>' + other + ' งาน</small></span></div>' : '') + '</div>';
   }
   var ST = { free: 'ว่าง ✅', part: 'มีงานแล้ว · ยังรับได้', full: 'เต็มแล้ว', off: 'ปิดรับงาน', past: '' };
   function render() {
@@ -138,8 +159,8 @@
     if ((s === 'part' || s === 'full') && sl.length) slotsH = '<div class="slots"><b>🕐 ช่วงเวลาที่มีงานแล้ว</b><ul>' +
       sl.map(function (x) { return '<li>' + (x ? esc(x.replace('-', '–')) + ' น.' : 'มีงาน (ยังไม่ระบุเวลา)') + '</li>'; }).join('') + '</ul>' +
       '</div>';
-    box.innerHTML = '<h3>' + esc(thai(d)) + '</h3><span class="st ' + s + '">' + esc(ST[s]) + '</span>' + slotsH +
-      '<p>' + (s === 'free' ? 'วันนี้ยังไม่มีงาน จองได้เลย' : s === 'part' ? 'มีงานอยู่แล้ว แต่ช่วงเวลาอื่นยังรับเพิ่มได้' : s === 'full' ? 'วันนี้คิวเต็มแล้ว ลองเลือกวันอื่น' : 'ร้านปิดรับงานวันนี้') + '</p>' +
+    box.innerHTML = '<h3>' + esc(thai(d)) + '</h3><span class="st ' + s + '">' + esc(ST[s]) + '</span>' + (s === 'off' ? '' : kindsHTML(d)) + slotsH +
+      '<p>' + (s === 'free' ? 'วันนี้ยังไม่มีงาน จองได้เลย' : s === 'part' ? (kinds().length ? 'บางบริการยังรับได้ ดูรายการด้านบน' : 'มีงานอยู่แล้ว แต่ช่วงเวลาอื่นยังรับเพิ่มได้') : s === 'full' ? 'วันนี้คิวเต็มแล้ว ลองเลือกวันอื่น' : 'ร้านปิดรับงานวันนี้') + '</p>' +
       (acts ? '<div class="acts">' + acts + '</div>' : '');
     box.hidden = false;
     if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
