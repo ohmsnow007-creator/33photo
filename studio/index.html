@@ -5534,13 +5534,13 @@
         return '<div class="cp-dv' + (id === here ? ' here' : '') + '"><a class="btn' + (id === here ? ' primary' : '') + '" ' + attrs + '>' + cpSvg(ic, 22) +
           '<span class="cp-dv-t"><b>' + title + '</b><small>' + sub + '</small></span>' + (id === here ? '<em>เครื่องนี้</em>' : '') + '</a><p>' + how + '</p></div>';
       };
-      html += '<p class="cp-lead">เลือกเครื่องที่ใช้ ทำครั้งเดียวต่อเครื่อง งานจะขึ้นและอัปเดตเอง</p><div class="cp-dvs">' +
-        dv('ios', 'apple', 'iPhone / iPad', 'ปฏิทินของ Apple', 'กดแล้วเลือก <b>สมัครรับ</b> · ให้งานใหม่ขึ้นเร็ว: ตั้งค่า → ปฏิทิน → บัญชี → ดึงข้อมูลใหม่ → <b>ทุก 15 นาที</b>', 'href="' + esc(web) + '"') +
-        dv('and', 'droid', 'Android', 'Samsung · Oppo · Vivo · Xiaomi · Realme ฯลฯ', 'แอปคัดลอกลิงก์ให้แล้วเปิดหน้าเพิ่มปฏิทินของ Google → <b>วางลิงก์</b> → <b>เพิ่มปฏิทิน</b> · แล้วในแอป Google Calendar: ☰ → การตั้งค่า → "' + esc(calName) + '" → เปิด <b>ซิงค์</b> · ถ้าไม่ขึ้นหน้าเพิ่มปฏิทิน: ใน Chrome กด ⋮ → ติ๊ก <b>เวอร์ชันเดสก์ท็อป</b> แล้วกดอีกครั้ง', 'id="calByUrl" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl"') +
-        dv('pc', 'pc', 'คอม (Google Calendar)', 'Windows · Mac · Chromebook', 'ล็อกอิน Gmail เดียวกับมือถือ แล้วกด <b>เพิ่ม</b> · งานจะขึ้นในมือถือ Android ที่ใช้ Gmail นี้ด้วย', 'target="_blank" rel="noopener" href="https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(web) + '"') +
-        dv('mac', 'apple', 'Mac (แอปปฏิทิน)', 'ปฏิทินของ Apple บนคอม', 'กดแล้วเลือก <b>สมัครรับ</b> → ตั้ง "รีเฟรชอัตโนมัติ" เป็น <b>ทุก 15 นาที</b> → ตกลง', 'href="' + esc(web) + '"') +
-        dv('ms', 'mail', 'Outlook', 'คอม · มือถือ · Huawei ที่ไม่มี Google', 'ล็อกอินบัญชี Microsoft แล้วกด <b>นำเข้า</b> · Huawei: ลงแอป <b>Outlook</b> ก่อน แล้วกดปุ่มนี้ งานจะขึ้นในแอป Outlook', 'id="calMs" target="_blank" rel="noopener" href="https://outlook.live.com/calendar/0/addfromweb?url=' + encodeURIComponent(u) + '&name=' + encodeURIComponent(calName) + '"') +
-        '<div class="cp-dv"><button class="btn" type="button" id="calCopy">' + cpSvg('copy', 22) + '<span class="cp-dv-t"><b>แอปปฏิทินอื่นๆ</b><small>คัดลอกลิงก์ปฏิทิน</small></span></button><p>เปิดแอปปฏิทินนั้น → เมนู <b>เพิ่มปฏิทินจาก URL</b> หรือ <b>สมัครรับปฏิทิน</b> → วางลิงก์</p></div>' +
+      html += '<p class="cp-lead">เลือกเครื่องที่ใช้ ทำครั้งเดียว งานขึ้นเอง</p><div class="cp-dvs">' +
+        dv('ios', 'apple', 'iPhone / iPad', 'ปฏิทินของ Apple', 'กด → <b>สมัครรับ</b> · ให้ขึ้นเร็ว: ตั้งค่า → ปฏิทิน → ดึงข้อมูลใหม่ <b>ทุก 15 นาที</b>', 'href="' + esc(web) + '"') +
+        dv('and', 'droid', 'Android', 'Samsung · Oppo · Vivo · Xiaomi · Realme ฯลฯ', '<b>วางลิงก์</b> → <b>เพิ่มปฏิทิน</b> → ในแอป Google Calendar เปิด <b>ซิงค์</b> · หน้าไม่ขึ้น: Chrome ⋮ → <b>เวอร์ชันเดสก์ท็อป</b>', 'id="calByUrl" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl"') +
+        dv('pc', 'pc', 'คอม (Google Calendar)', 'Windows · Mac · Chromebook', 'ใช้ Gmail เดียวกับมือถือ → กด <b>เพิ่ม</b>', 'target="_blank" rel="noopener" href="https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(web) + '"') +
+        dv('mac', 'apple', 'Mac (แอปปฏิทิน)', 'ปฏิทินของ Apple บนคอม', 'กด → <b>สมัครรับ</b> → รีเฟรช <b>ทุก 15 นาที</b>', 'href="' + esc(web) + '"') +
+        dv('ms', 'mail', 'Outlook', 'คอม · มือถือ · Huawei ที่ไม่มี Google', 'ล็อกอิน Microsoft → กด <b>นำเข้า</b> · Huawei: ลงแอป Outlook ก่อน', 'id="calMs" target="_blank" rel="noopener" href="https://outlook.live.com/calendar/0/addfromweb?url=' + encodeURIComponent(u) + '&name=' + encodeURIComponent(calName) + '"') +
+        '<div class="cp-dv"><button class="btn" type="button" id="calCopy">' + cpSvg('copy', 22) + '<span class="cp-dv-t"><b>แอปปฏิทินอื่นๆ</b><small>คัดลอกลิงก์ปฏิทิน</small></span></button><p>วางลิงก์ในเมนู <b>เพิ่มปฏิทินจาก URL</b></p></div>' +
         '</div><p class="cp-note">' + cpSvg('lock', 15) + '<span>ลิงก์ลับ มีเบอร์และรายละเอียดลูกค้า ให้เฉพาะคนในร้าน</span></p>';
     } else {
       html += '<p class="cp-note">' + cpSvg('lock', 15) + '<span>เจ้าของร้านต้องตั้งค่าบน GitHub ก่อน ระหว่างนี้ใช้ปุ่ม "📅 ลงปฏิทินในมือถือ" ในหน้างานได้</span></p>';
@@ -7132,7 +7132,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '330f58fec477';
+  var BUILD = '9d3073d0d0c1';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
