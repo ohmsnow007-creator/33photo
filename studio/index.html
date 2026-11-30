@@ -774,6 +774,16 @@
     font-size: 0.82rem; font-weight: 700; color: var(--hl); background: var(--hl-soft); }
   .cp-steps small { display: block; color: var(--muted); font-size: 0.82rem; }
   .cp-acts { display: grid; gap: 8px; }
+  .cp-lead { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .cp-dvs { display: grid; gap: 12px; }
+  .cp-dv { display: grid; gap: 6px; }
+  .cp-dv .btn { width: 100%; min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; text-decoration: none; text-align: left; justify-content: flex-start; }
+  .cp-dv .btn svg { flex: none; }
+  .cp-dv-t { display: grid; gap: 1px; min-width: 0; flex: 1; }
+  .cp-dv-t b { font-weight: 700; font-size: 1rem; }
+  .cp-dv-t small { font-size: 0.8rem; opacity: .75; font-weight: 500; }
+  .cp-dv .btn em { font-style: normal; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.2); flex: none; }
+  .cp-dv p { margin: 0 4px; font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
   .cp-acts .btn { width: 100%; min-height: 50px; justify-content: center; gap: 10px; text-decoration: none; display: inline-flex; align-items: center; font-weight: 600; }
   .cp-acts .btn svg { flex: none; }
   .cp-note { display: flex; gap: 8px; align-items: flex-start; font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
@@ -5461,7 +5471,6 @@
   // urgent-job popup is a choice per phone (an iPhone refreshing every 15 minutes doesn't need it)
   var CAL_ASK_KEY = 'bill33suite.calAsk';
   function calAskOn() { return lsGet(CAL_ASK_KEY, true) !== false; }
-  var calDev = null;
   var CP_IC = {
     cal: '<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/><path d="m9 15 2 2 4-4"/>',
     phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
@@ -5472,7 +5481,10 @@
     copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
     share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
     lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    droid: '<path d="M5 10h14v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 9a7 7 0 0 1 14 0"/><path d="m7 3 1.5 2.5M17 3l-1.5 2.5"/><circle cx="9.5" cy="7.2" r=".4"/><circle cx="14.5" cy="7.2" r=".4"/>',
+    pc: '<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/>',
+    mail: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 6.5 9 6.5 9-6.5"/>'
   };
   function availPage() { var u = String(S.availPage || '').trim(); return /^https:\/\/[^\s"'<>]+$/.test(u) ? u : ''; }
   function availMaxN() { var n = parseInt(S.availMax, 10); return n >= 1 && n <= 20 ? n : 2; }
@@ -5504,10 +5516,6 @@
     var box = $('calPage');
     if (!box) return;
     var u = calFeed(), web = u.replace(/^https:/i, 'webcal:');
-    if (calDev !== 'ios' && calDev !== 'and') calDev = isIOS() ? 'ios' : 'and';
-    var ios = calDev === 'ios';
-    var gBtn = '<a class="btn' + (ios ? '' : ' primary') + '" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(web) + '">' + cpSvg('g', 20) + 'เพิ่มใน Google Calendar</a>';
-    var iBtn = '<a class="btn' + (ios ? ' primary' : '') + '" href="' + esc(web) + '">' + cpSvg('apple', 20) + 'เพิ่มในปฏิทิน iPhone</a>';
     var html = '<section class="cp-hero"><span class="cp-hero-ic">' + cpSvg('cal', 30) + '</span><div><h1>ปฏิทินในมือถือ</h1>' +
       '<p>งานทุกงานขึ้นในปฏิทินมือถือของทุกคนในร้านเอง เพิ่ม แก้ เลื่อน หรือยกเลิกงานในแอปนี้ ปฏิทินเปลี่ยนตามอัตโนมัติ</p>' +
       (u ? '<span class="cp-pill ok" role="status"><i></i>พร้อมใช้ · อัปเดตอัตโนมัติ</span>' : '<span class="cp-pill warn" role="status"><i></i>ปฏิทินอัตโนมัติยังไม่พร้อม</span>') + '</div></section>';
@@ -5518,17 +5526,22 @@
       '<button class="btn" type="button" id="avShare">' + cpSvg('share', 18) + 'ส่งลิงก์ให้ลูกค้า</button><a class="btn" href="' + esc(ap) + '" target="_blank" rel="noopener">' + cpSvg('eye', 18) + 'เปิดดูหน้าที่ลูกค้าเห็น</a></div>' +
       (viewOnly() ? '' : '<div class="av-max"><span>ขึ้นว่า <b>เต็ม</b> เมื่อวันนั้นมีงาน</span><div class="av-step"><button class="btn" type="button" data-avmax="-1" aria-label="ลด"' + (mx <= 1 ? ' disabled' : '') + '>−</button><b id="avMaxN">' + mx + '</b><button class="btn" type="button" data-avmax="1" aria-label="เพิ่ม"' + (mx >= 10 ? ' disabled' : '') + '>+</button><span>งาน</span></div></div>') +
       '</section>';
-    html += '<div class="cp-grid"><section class="card">' + cpHead('phone', 'var(--hl)', 'เพิ่มเข้ามือถือ · ทำครั้งเดียวต่อเครื่อง');
+    html += '<div class="cp-grid"><section class="card">' + cpHead('phone', 'var(--hl)', 'เพิ่มปฏิทินเข้ามือถือ');
     if (u) {
-      html += '<div class="seg" id="cpDev" role="group" aria-label="เลือกมือถือ" style="--n:2"><button type="button" data-dev="ios" aria-pressed="' + ios + '">iPhone</button><button type="button" data-dev="and" aria-pressed="' + !ios + '">Android / คอม</button></div>' +
-        (ios ? '<ol class="cp-steps"><li><span>กดปุ่ม <b>เพิ่มในปฏิทิน iPhone</b> ด้านล่าง แล้วกด <b>สมัครรับ</b></span></li>' +
-            '<li><span>ให้งานใหม่ขึ้นเร็ว<small>ตั้งค่า → ปฏิทิน → บัญชี → ดึงข้อมูลใหม่ → ทุก 15 นาที</small></span></li></ol>'
-          : '<ol class="cp-steps"><li><span>กด <b>คัดลอกลิงก์ปฏิทิน</b> ด้านล่าง</span></li>' +
-            '<li><span>หรือกดปุ่มบนสุด: แอปคัดลอกลิงก์ให้แล้วเปิดหน้า "เพิ่มจาก URL" ของ Google → <b>วางลิงก์</b> → กด <b>เพิ่มปฏิทิน</b><small>ถ้าเปิดแล้วไม่ใช่หน้าเพิ่มปฏิทิน: ใน Chrome กด ⋮ → ติ๊ก <b>เวอร์ชันเดสก์ท็อป</b> แล้วกดปุ่มอีกครั้ง</small></span></li>' +
-            '<li><span>เปิด <b>calendar.google.com</b> ด้วย Gmail เดียวกับมือถือ<small>ไม่มีคอม: เปิดใน Chrome บนมือถือ แล้วกด ⋮ → ติ๊ก <b>เวอร์ชันเดสก์ท็อป</b></small><small>ด้านซ้าย "ปฏิทินอื่นๆ" → ＋ → <b>จาก URL</b> → วางลิงก์ → เพิ่มปฏิทิน</small></span></li>' +
-            '<li><span>ในแอป Google Calendar → ☰ → การตั้งค่า → "📸 งาน 33PHOTO" → เปิด <b>ซิงค์</b><small>งานขึ้นภายในไม่กี่นาทีถึงหลายชั่วโมง (Google กำหนด)</small></span></li></ol>') +
-        '<div class="cp-acts">' + (ios ? iBtn + gBtn : '<a class="btn primary" id="calByUrl" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl">' + cpSvg('copy', 18) + 'คัดลอกลิงก์ + เปิดหน้าเพิ่มปฏิทิน Google</a>' + gBtn.replace(' primary', '') + iBtn) + '<button class="btn" type="button" id="calCopy">' + cpSvg('copy', 18) + 'คัดลอกลิงก์ปฏิทิน</button></div>' +
-        '<p class="cp-note">' + cpSvg('lock', 15) + '<span>ลิงก์ลับ มีเบอร์และรายละเอียดลูกค้า ให้เฉพาะคนในร้าน</span></p>';
+      var calName = '📸 งาน ' + (S.company.name || 'ร้าน');
+      var here = isIOS() ? 'ios' : isAndroid() ? 'and' : /Macintosh/.test(navigator.userAgent || '') ? 'mac' : 'pc';
+      var dv = function (id, ic, title, sub, how, attrs) {
+        return '<div class="cp-dv' + (id === here ? ' here' : '') + '"><a class="btn' + (id === here ? ' primary' : '') + '" ' + attrs + '>' + cpSvg(ic, 22) +
+          '<span class="cp-dv-t"><b>' + title + '</b><small>' + sub + '</small></span>' + (id === here ? '<em>เครื่องนี้</em>' : '') + '</a><p>' + how + '</p></div>';
+      };
+      html += '<p class="cp-lead">เลือกเครื่องที่ใช้ ทำครั้งเดียวต่อเครื่อง งานจะขึ้นและอัปเดตเอง</p><div class="cp-dvs">' +
+        dv('ios', 'apple', 'iPhone / iPad', 'ปฏิทินของ Apple', 'กดแล้วเลือก <b>สมัครรับ</b> · ให้งานใหม่ขึ้นเร็ว: ตั้งค่า → ปฏิทิน → บัญชี → ดึงข้อมูลใหม่ → <b>ทุก 15 นาที</b>', 'href="' + esc(web) + '"') +
+        dv('and', 'droid', 'Android', 'Samsung · Oppo · Vivo · Xiaomi · Realme ฯลฯ', 'แอปคัดลอกลิงก์ให้แล้วเปิดหน้าเพิ่มปฏิทินของ Google → <b>วางลิงก์</b> → <b>เพิ่มปฏิทิน</b> · แล้วในแอป Google Calendar: ☰ → การตั้งค่า → "' + esc(calName) + '" → เปิด <b>ซิงค์</b> · ถ้าไม่ขึ้นหน้าเพิ่มปฏิทิน: ใน Chrome กด ⋮ → ติ๊ก <b>เวอร์ชันเดสก์ท็อป</b> แล้วกดอีกครั้ง', 'id="calByUrl" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl"') +
+        dv('pc', 'pc', 'คอม (Google Calendar)', 'Windows · Mac · Chromebook', 'ล็อกอิน Gmail เดียวกับมือถือ แล้วกด <b>เพิ่ม</b> · งานจะขึ้นในมือถือ Android ที่ใช้ Gmail นี้ด้วย', 'target="_blank" rel="noopener" href="https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(web) + '"') +
+        dv('mac', 'apple', 'Mac (แอปปฏิทิน)', 'ปฏิทินของ Apple บนคอม', 'กดแล้วเลือก <b>สมัครรับ</b> → ตั้ง "รีเฟรชอัตโนมัติ" เป็น <b>ทุก 15 นาที</b> → ตกลง', 'href="' + esc(web) + '"') +
+        dv('ms', 'mail', 'Outlook', 'คอม · มือถือ · Huawei ที่ไม่มี Google', 'ล็อกอินบัญชี Microsoft แล้วกด <b>นำเข้า</b> · Huawei: ลงแอป <b>Outlook</b> ก่อน แล้วกดปุ่มนี้ งานจะขึ้นในแอป Outlook', 'id="calMs" target="_blank" rel="noopener" href="https://outlook.live.com/calendar/0/addfromweb?url=' + encodeURIComponent(u) + '&name=' + encodeURIComponent(calName) + '"') +
+        '<div class="cp-dv"><button class="btn" type="button" id="calCopy">' + cpSvg('copy', 22) + '<span class="cp-dv-t"><b>แอปปฏิทินอื่นๆ</b><small>คัดลอกลิงก์ปฏิทิน</small></span></button><p>เปิดแอปปฏิทินนั้น → เมนู <b>เพิ่มปฏิทินจาก URL</b> หรือ <b>สมัครรับปฏิทิน</b> → วางลิงก์</p></div>' +
+        '</div><p class="cp-note">' + cpSvg('lock', 15) + '<span>ลิงก์ลับ มีเบอร์และรายละเอียดลูกค้า ให้เฉพาะคนในร้าน</span></p>';
     } else {
       html += '<p class="cp-note">' + cpSvg('lock', 15) + '<span>เจ้าของร้านต้องตั้งค่าบน GitHub ก่อน ระหว่างนี้ใช้ปุ่ม "📅 ลงปฏิทินในมือถือ" ในหน้างานได้</span></p>';
     }
@@ -5541,8 +5554,6 @@
     box.innerHTML = html;
   }
   $('pageCal').addEventListener('click', function (e) {
-    var dv = e.target.closest('[data-dev]');
-    if (dv) { calDev = dv.getAttribute('data-dev'); renderCalPage(); var f = $('calPage').querySelector('[data-dev="' + calDev + '"]'); if (f) f.focus(); return; }
     if (e.target.closest('#calByUrl')) { copyText(calFeed()).then(function (ok) { toast(ok ? '📋 คัดลอกลิงก์แล้ว วางในช่อง "URL ของปฏิทิน" แล้วกด เพิ่มปฏิทิน' : 'คัดลอกไม่ได้ ใช้ปุ่ม คัดลอกลิงก์ปฏิทิน แทน'); }); return; }
     if (e.target.closest('#avCopy')) { copyText(availPage()).then(function (ok) { toast(ok ? 'คัดลอกลิงก์เช็กคิวว่างแล้ว' : 'คัดลอกไม่ได้'); }); return; }
     if (e.target.closest('#avShare')) {
@@ -7121,7 +7132,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '8d13c3cb60c1';
+  var BUILD = '330f58fec477';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
