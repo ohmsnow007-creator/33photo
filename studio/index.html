@@ -516,7 +516,7 @@
   .share-status.err { color: var(--danger); }
   .share-att { display: grid; gap: 6px; }
   .att-chk { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
-  .att-chk input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: #06c755; }
+  .att-chk input[type="checkbox"] { -webkit-appearance: checkbox; appearance: auto; width: 22px; height: 22px; min-width: 22px; min-height: 0; flex: none; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; accent-color: #06c755; }
   .att-chk span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.9rem; }
   .att-chk small { flex: none; color: var(--muted); font-size: 0.75rem; }
   .att-chk.miss { opacity: .55; cursor: default; }
@@ -3422,8 +3422,9 @@
     var L = attList(), dl = docList();
     return '<p class="set-note">ส่งไปพร้อมบิลตอนกด "ส่งให้ลูกค้า" · PDF หรือรูป ไม่เกิน 8 MB</p>' +
       L.map(function (a, i) {
-        return listRow('attach', i, L.length, true, attName(a), chip(fmtSize(a.size)) + chip(a.local ? 'เฉพาะเครื่องนี้' : '', 'off'),
-          fText('ชื่อไฟล์ที่ลูกค้าเห็น', 'attach.' + i + '.name', { note: a.ext ? 'ต่อท้าย .' + a.ext + ' ให้เอง' : '' }) +
+        return listRow('attach', i, L.length, true, attName(a), '',
+          (a.local ? '<p class="set-note" style="color:var(--warn,#e08a16)">⚠️ เฉพาะเครื่องนี้ · เชื่อม GitHub แล้วเพิ่มใหม่ เพื่อให้ทุกเครื่องส่งได้</p>' : '') +
+          fText('ชื่อไฟล์ที่ลูกค้าเห็น', 'attach.' + i + '.name', { note: [a.ext ? 'ต่อท้าย .' + a.ext + ' ให้เอง' : '', fmtSize(a.size)].filter(Boolean).join(' · ') }) +
           '<div class="lbl">ติ๊กแนบให้เองเมื่อส่ง</div><div class="att-docs">' + dl.map(function (d) {
             var on = (a.docs || []).indexOf(d.id) >= 0;
             return '<button type="button" class="qchip' + (on ? ' on' : '') + '" data-attdoc="' + i + '" data-doc="' + esc(d.id) + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + esc(d.th) + '</button>';
@@ -7419,7 +7420,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'b1f170e558bf';
+  var BUILD = '6658caeba557';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
