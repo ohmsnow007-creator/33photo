@@ -485,10 +485,15 @@
   .seg { grid-template-columns: repeat(var(--n, 2), 1fr); }
   .item-tools { display: flex; gap: 6px; justify-content: flex-end; margin-top: -2px; }
   .mini {
-    font: inherit; font-size: 0.82rem; min-height: 38px; padding: 0 12px; border-radius: 9px;
+    font: inherit; font-size: 0.82rem; min-height: 38px; padding: 0 12px; border-radius: 9px; white-space: nowrap;
     border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;
   }
   .mini:hover { color: var(--fg); border-color: var(--muted); }
+  .hist-sheet-head { gap: 8px 10px; flex-wrap: wrap; }
+  .hist-sheet-head h3 { white-space: nowrap; }
+  .hist-sheet-head > div { flex-wrap: wrap; justify-content: flex-end; }
+  #msgKind button { white-space: nowrap; }
+  a[href^="tel:"] { display: inline-block; padding: 6px 0; }
   .mini.danger { color: var(--danger); }
   .star {
     flex: none; min-height: 46px; width: 46px; border-radius: 10px; border: 1px solid var(--border);
@@ -2006,7 +2011,7 @@
     <div class="hist-sheet-head">
       <h3 id="histTitle">ประวัติบิล</h3>
       <div style="display:flex;gap:6px">
-        <button class="mini" id="histCsv" type="button">ส่งออก Excel</button>
+        <button class="mini" id="histCsv" type="button">Excel</button>
         <button class="mini" id="histTrash" type="button" hidden>🗑️ ถังขยะ</button>
         <button class="mini danger" id="histClear" type="button">ล้าง</button>
         <button class="mini" id="histClose" type="button">ปิด</button>
@@ -2191,8 +2196,8 @@
     <div class="job-body" style="padding-bottom:16px">
       <div class="seg" id="msgKind" role="group" aria-label="แบบข้อความ" style="--n:5">
         <button type="button" data-k="accept">รับงาน</button>
-        <button type="button" data-k="confirm">ยืนยันนัด</button>
-        <button type="button" data-k="due">ยอดคงเหลือ</button>
+        <button type="button" data-k="confirm">ยืนยัน</button>
+        <button type="button" data-k="due">ยอดค้าง</button>
         <button type="button" data-k="photos">ลิงก์รูป</button>
         <button type="button" data-k="thanks">ขอบคุณ</button>
       </div>
@@ -7236,7 +7241,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'abd5dd2aedf7';
+  var BUILD = '778f1053b9ea';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
