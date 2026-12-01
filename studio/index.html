@@ -514,6 +514,13 @@
   .share-body textarea { min-height: 150px; font-size: 16px; }
   .share-status { font-size: 0.82rem; color: var(--muted); min-height: 1.3em; overflow-wrap: anywhere; }
   .share-status.err { color: var(--danger); }
+  .share-att { display: grid; gap: 6px; }
+  .att-chk { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+  .att-chk input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: #06c755; }
+  .att-chk span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.9rem; }
+  .att-chk small { flex: none; color: var(--muted); font-size: 0.75rem; }
+  .att-chk.miss { opacity: .55; cursor: default; }
+  .att-docs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 
   /* history extras */
   .hist-ev-lbl { font-size: 0.78rem; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2041,6 +2048,7 @@
       </div>
       <p class="set-note" id="shareFmtNote"></p>
       <div class="field"><label for="shareMsg">ข้อความถึงลูกค้า (แก้ได้ก่อนส่ง)</label><textarea id="shareMsg" rows="7"></textarea></div>
+      <div class="share-att" id="shareAtt" hidden></div>
       <div class="share-status" id="shareStatus"></div>
       <div class="dlg-actions">
         <button class="btn" id="shareCopy" type="button">คัดลอกข้อความ</button>
@@ -2382,6 +2390,7 @@
     offDays: [],
     calUrl: '', availPage: '', availMax: 2,
     sys: { urgentDays: 2, calSoon: 3, calAlarm: '120', trashDays: 30, fileBackupDays: 30 },
+    attach: [],
     kit: ['กล้อง', 'คอมพิวเตอร์', 'จอคอมพิวเตอร์', 'เครื่องปริ้น', 'กระดาษสำรอง', 'ซองใส่รูป', 'ปลั๊กไฟ', 'สายไฟ', 'ผ้าปูโต๊ะ', 'ขาฉาก', 'ขาไฟ', 'ฉาก', 'ไฟ ซ้ายขวา', 'ไฟกลาง', 'ซอฟต์บ็อกซ์', 'กล่องแว่น', 'พร็อพ'],
     services: [
       { name: 'งานถ่ายภาพ', price: '', hours: '', details: [] },
@@ -3303,8 +3312,156 @@
     }).catch(function () { toast('สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้ง'); })
       .then(function () { busy(btn, false, label()); });
   }
+  // ---------- documents sent with bills (Settings → เอกสารแนบ) ----------
+  // The list is part of the settings (synced). Each file is kept in this browser (IndexedDB) and, with GitHub, in the data repo
+  // under files/ so every device of the shop can send it.
+  var ATT_MAX = 8 * 1024 * 1024, attMem = {}, attDbP = null;
+  function attList() { if (!Array.isArray(S.attach)) S.attach = []; return S.attach; }
+  function attName(a) {
+    var n = String(a.name || '').trim() || 'เอกสาร', ext = a.ext ? '.' + a.ext : '';
+    return ext && n.toLowerCase().slice(-ext.length) !== ext ? n + ext : n;
+  }
+  function fmtSize(n) { n = +n || 0; return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+  function attDb() {
+    if (attDbP) return attDbP;
+    attDbP = new Promise(function (res) {
+      try {
+        if (!window.indexedDB) { res(null); return; }
+        var rq = indexedDB.open('bill33files', 1);
+        rq.onupgradeneeded = function () { rq.result.createObjectStore('f'); };
+        rq.onsuccess = function () { res(rq.result); };
+        rq.onerror = rq.onblocked = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+    return attDbP;
+  }
+  function attPutLocal(id, blob) {
+    attMem[id] = blob;
+    return attDb().then(function (db) {
+      if (!db) return;
+      return new Promise(function (res) {
+        try { var tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put(blob, id); tx.oncomplete = tx.onerror = tx.onabort = function () { res(); }; } catch (e) { res(); }
+      });
+    });
+  }
+  function attGetLocal(id) {
+    if (attMem[id]) return Promise.resolve(attMem[id]);
+    return attDb().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (res) {
+        try { var rq = db.transaction('f').objectStore('f').get(id); rq.onsuccess = function () { res(rq.result || null); }; rq.onerror = function () { res(null); }; } catch (e) { res(null); }
+      });
+    });
+  }
+  function attDelLocal(id) {
+    delete attMem[id];
+    attDb().then(function (db) { if (db) try { db.transaction('f', 'readwrite').objectStore('f').delete(id); } catch (e) {} });
+  }
+  function attPath(a) { return '/contents/files/' + encodeURIComponent(a.id + (a.ext ? '.' + a.ext : '')); }
+  function bufB64(buf) { var b = new Uint8Array(buf), out = ''; for (var i = 0; i < b.length; i += 0x8000) out += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(out); }
+  function blobBuf(blob) {
+    if (blob.arrayBuffer) return blob.arrayBuffer();
+    return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsArrayBuffer(blob); });
+  }
+  // this browser's copy, or the one on GitHub when the file was added on another device
+  function attGet(a) {
+    return attGetLocal(a.id).then(function (b) {
+      if (b || a.local || !syncOn()) return b || null;
+      var c = SY.cfg;
+      return fetch('https://api.github.com/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo) + attPath(a), {
+        cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json', Authorization: 'Bearer ' + c.token, 'X-GitHub-Api-Version': '2022-11-28' }
+      }).then(function (r) { return r.ok ? r.blob() : null; }).then(function (bl) {
+        if (!bl) return null;
+        bl = new Blob([bl], { type: a.type || bl.type });
+        attPutLocal(a.id, bl);
+        return bl;
+      }, function () { return null; });
+    });
+  }
+  function attFile(a, blob) { return new File([blob], attName(a), { type: a.type || blob.type || 'application/octet-stream' }); }
+  function attAddFile(f) {
+    if (!f) return Promise.resolve();
+    if (f.size > ATT_MAX) { toast('ไฟล์ใหญ่เกิน 8 MB ย่อไฟล์ก่อนแล้วลองใหม่'); return Promise.resolve(); }
+    var m = /^(.*?)(?:\.([a-z0-9]{1,5}))?$/i.exec(f.name || ''), ext = String(m[2] || (f.type === 'application/pdf' ? 'pdf' : '')).toLowerCase();
+    var on = docList().some(function (d) { return d.id === 'quote'; }) ? ['quote'] : docList().map(function (d) { return d.id; });
+    var a = { id: uid(), name: m[1] || 'เอกสาร', ext: ext, type: f.type || '', size: f.size, docs: on };
+    function add() { attList().push(a); openRows['attach:' + (attList().length - 1)] = true; saveS(); renderSettings(); }
+    return attPutLocal(a.id, f).then(function () {
+      if (!syncOn()) { a.local = 1; add(); toast('เพิ่ม ' + attName(a) + ' แล้ว · ใช้ได้เฉพาะเครื่องนี้'); return; }
+      toast('⏳ กำลังอัปโหลด ' + attName(a) + '…');
+      return blobBuf(f).then(function (buf) {
+        return ghReq('PUT', attPath(a), { message: 'เพิ่มเอกสารแนบ ' + attName(a) + ' จาก' + device(), content: bufB64(buf) });
+      }).then(function () { add(); toast('เพิ่ม ' + attName(a) + ' แล้ว · ทุกเครื่องใช้ได้'); }, function (e) {
+        attDelLocal(a.id);
+        toast('อัปโหลดไม่สำเร็จ ' + (e && e.message || '') + ' · ตรวจอินเทอร์เน็ตแล้วลองใหม่');
+      });
+    });
+  }
+  function attDel(i) {
+    var a = attList()[i];
+    if (!a) return;
+    confirmBox('ลบ "' + attName(a) + '"?', 'จะไม่แนบไปกับบิลอีก · บิลที่ส่งไปแล้วไม่เปลี่ยน', 'ลบ', function () {
+      attList().splice(i, 1);
+      Object.keys(openRows).forEach(function (k) { if (k.indexOf('attach:') === 0) delete openRows[k]; });
+      saveS(); renderSettings(); attDelLocal(a.id);
+      if (syncOn() && !a.local) ghReq('GET', attPath(a)).then(function (j) { return ghReq('DELETE', attPath(a), { message: 'ลบเอกสารแนบ ' + attName(a), sha: j.sha }); }).then(null, function () {});
+    });
+  }
+  function attOpen(i) {
+    var a = attList()[i];
+    if (!a) return;
+    var w = null;
+    try { w = window.open('', '_blank'); } catch (e) {}
+    attGet(a).then(function (b) {
+      if (!b) { if (w) w.close(); toast('เปิดไฟล์ไม่ได้ ' + (a.local ? 'ไฟล์อยู่ในเครื่องที่เพิ่มเท่านั้น' : 'ตรวจอินเทอร์เน็ตแล้วลองใหม่')); return; }
+      var url = URL.createObjectURL(attFile(a, b));
+      if (w) w.location.href = url; else download(b, attName(a));
+    });
+  }
+  function attSectionHTML() {
+    var L = attList(), dl = docList();
+    return '<p class="set-note">ส่งไปพร้อมบิลตอนกด "ส่งให้ลูกค้า" · PDF หรือรูป ไม่เกิน 8 MB</p>' +
+      L.map(function (a, i) {
+        return listRow('attach', i, L.length, true, attName(a), chip(fmtSize(a.size)) + chip(a.local ? 'เฉพาะเครื่องนี้' : '', 'off'),
+          fText('ชื่อไฟล์ที่ลูกค้าเห็น', 'attach.' + i + '.name', { note: a.ext ? 'ต่อท้าย .' + a.ext + ' ให้เอง' : '' }) +
+          '<div class="lbl">ติ๊กแนบให้เองเมื่อส่ง</div><div class="att-docs">' + dl.map(function (d) {
+            var on = (a.docs || []).indexOf(d.id) >= 0;
+            return '<button type="button" class="qchip' + (on ? ' on' : '') + '" data-attdoc="' + i + '" data-doc="' + esc(d.id) + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + esc(d.th) + '</button>';
+          }).join('') + '</div>' +
+          '<div class="btnrow" style="margin:0"><button class="btn" type="button" data-attopen="' + i + '">เปิดดูไฟล์</button></div>');
+      }).join('') + '<button class="btn dashed" type="button" id="attAdd">+ เพิ่มเอกสาร</button>';
+  }
+
   // ---------- send to customer (LINE etc.) ----------
-  var shareFile = null, shareJob = 0;
+  var shareFile = null, shareJob = 0, attJob = 0, shareAttF = {}, shareSel = {};
+  function attSel() { return attList().filter(function (a) { return shareSel[a.id] && shareAttF[a.id] !== null; }); }
+  function renderShareAtt() {
+    var box = $('shareAtt'), L = attList();
+    box.hidden = !L.length;
+    box.innerHTML = !L.length ? '' : '<div class="lbl">แนบไปด้วย</div>' + L.map(function (a) {
+      var st = shareAttF[a.id], miss = st === null;
+      return '<label class="att-chk' + (miss ? ' miss' : '') + '"><input type="checkbox" data-att="' + esc(a.id) + '"' + (shareSel[a.id] && !miss ? ' checked' : '') + (miss ? ' disabled' : '') + '>' +
+        '<span>' + esc(attName(a)) + '</span><small>' + (st === undefined ? 'กำลังโหลด…' : miss ? 'โหลดไม่ได้' : fmtSize(a.size)) + '</small></label>';
+    }).join('');
+  }
+  function shareStatusNow() {
+    if (!shareFile) return;
+    var sel = attSel(), wait = sel.some(function (a) { return shareAttF[a.id] === undefined; });
+    setShareStatus(wait ? 'กำลังโหลดเอกสารแนบ…' : 'พร้อมส่ง · ' + shareFile.name + (sel.length ? ' + เอกสาร ' + sel.length + ' ไฟล์' : ''), wait);
+  }
+  function loadShareAtt() {
+    var job = ++attJob;
+    shareAttF = {}; shareSel = {};
+    attList().forEach(function (a) { if ((a.docs || []).indexOf(state.docType) >= 0) shareSel[a.id] = true; });
+    renderShareAtt();
+    attList().forEach(function (a) {
+      attGet(a).then(function (b) {
+        if (job !== attJob) return;
+        shareAttF[a.id] = b ? attFile(a, b) : null;
+        renderShareAtt(); shareStatusNow();
+      });
+    });
+  }
   function shareVals() {
     var en = isEn(), t = totals(), who = state.cName.trim();
     if (who && !en && !/^(คุณ|นาย|นาง|น\.ส\.|ดร\.|บริษัท|หจก|ห้าง|ร้าน|โรงแรม|โรงเรียน|มูลนิธิ|สมาคม|มหาวิทยาลัย)/.test(who)) who = 'คุณ' + who;
@@ -3343,11 +3500,11 @@
       if (job !== shareJob) return;
       var name = fileBase() + (fmtNow === 'pdf' ? '.pdf' : '.png');
       shareFile = new File([blob], name, { type: fmtNow === 'pdf' ? 'application/pdf' : 'image/png' });
-      setShareStatus('พร้อมส่ง · ' + name, false);
+      shareStatusNow();
     }).catch(function () { if (job === shareJob) setShareStatus('สร้างไฟล์ไม่สำเร็จ ปิดแล้วลองใหม่อีกครั้ง', false, true); });
   }
-  function canShareFile(f) {
-    try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; }
+  function canShareFile(fs) {
+    try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: fs })); } catch (e) { return false; }
   }
   function legacyCopy(text) {
     var ta = document.createElement('textarea');
@@ -3370,14 +3527,16 @@
     $('shareMsg').value = shareMessage();
     $('shareModal').hidden = false;
     document.body.style.overflow = 'hidden';
+    loadShareAtt();
     prepareShare();
   }
-  function closeShare() { shareJob++; $('shareModal').hidden = true; document.body.style.overflow = ''; }
-  function fallbackShare(f, msg) {
-    download(f, f.name);
+  function closeShare() { shareJob++; attJob++; $('shareModal').hidden = true; document.body.style.overflow = ''; }
+  function fallbackShare(fs, msg) {
+    fs.forEach(function (f, i) { setTimeout(function () { download(f, f.name); }, i * 500); });
     copyText(msg).then(function (ok) {
       closeShare();
-      toast(ok ? 'บันทึกไฟล์และคัดลอกข้อความแล้ว เปิด LINE แล้วแนบไฟล์ได้เลย' : 'บันทึกไฟล์แล้ว เปิด LINE แล้วแนบไฟล์ได้เลย');
+      var n = fs.length > 1 ? fs.length + ' ไฟล์' : 'ไฟล์';
+      toast(ok ? 'บันทึก' + n + 'และคัดลอกข้อความแล้ว เปิด LINE แล้วแนบไฟล์ได้เลย' : 'บันทึก' + n + 'แล้ว เปิด LINE แล้วแนบไฟล์ได้เลย');
       afterSave();
     });
   }
@@ -3390,22 +3549,29 @@
     S.share.format = b.getAttribute('data-fmt'); saveS();
     prepareShare();
   });
+  $('shareAtt').addEventListener('change', function (e) {
+    var c = e.target.closest('input[data-att]');
+    if (!c) return;
+    shareSel[c.getAttribute('data-att')] = c.checked;
+    shareStatusNow();
+  });
   $('shareCopy').addEventListener('click', function () {
     copyText($('shareMsg').value).then(function (ok) { toast(ok ? 'คัดลอกข้อความแล้ว' : 'คัดลอกไม่ได้ ลองกดค้างที่ข้อความแล้วคัดลอกเอง'); });
   });
   // share() must run inside the tap itself (iPhone rejects it after an await), so the file is built in advance.
   $('shareGo').addEventListener('click', function () {
     var f = shareFile, msg = $('shareMsg').value;
-    if (!f) return;
-    if (!canShareFile(f)) { fallbackShare(f, msg); return; }
+    if (!f || $('shareGo').disabled) return;
+    var fs = [f].concat(attSel().map(function (a) { return shareAttF[a.id]; }));
+    if (!canShareFile(fs)) { fallbackShare(fs, msg); return; }
     copyText(msg);
-    navigator.share({ files: [f], title: f.name, text: msg }).then(function () {
+    navigator.share({ files: fs, title: f.name, text: msg }).then(function () {
       closeShare();
       toast('ส่งแล้ว · ข้อความถูกคัดลอกไว้ ถ้าแชทไม่มีข้อความ ให้กดวางได้เลย');
       afterSave();
     }, function (err) {
       if (err && err.name === 'AbortError') return;
-      fallbackShare(f, msg);
+      fallbackShare(fs, msg);
     });
   });
 
@@ -3594,6 +3760,7 @@
     tax: '<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
     sheetL: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
     share: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
+    attach: '<path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
     ui: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10"/>',
     theme: '<path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 10c0-4.4-4.5-8-10-8z"/><circle cx="7.5" cy="11.5" r="1.3"/><circle cx="10.5" cy="7" r="1.3"/><circle cx="15.5" cy="7.5" r="1.3"/>',
     custs: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
@@ -3605,11 +3772,11 @@
     backup: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>',
     sys: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
   };
-  var SEC_COLOR = { sys: '#7c8594', sync: '#2f7bf6', company: '#2f7bf6', brand: '#8b5cf6', theme: '#e0558a', docs: '#0f9d8a', services: '#e08a16', pays: '#2f9e44', tax: '#e5484d', sheetL: '#2f7bf6', share: '#06c755', ui: '#7c8594', custs: '#8b5cf6', backup: '#7c8594', staff: '#0f9d8a', kit: '#e08a16', lock: '#e5484d', linebot: '#06c755', cal: '#2f7bf6' };
+  var SEC_COLOR = { sys: '#7c8594', sync: '#2f7bf6', company: '#2f7bf6', brand: '#8b5cf6', theme: '#e0558a', docs: '#0f9d8a', services: '#e08a16', pays: '#2f9e44', tax: '#e5484d', sheetL: '#2f7bf6', share: '#06c755', attach: '#06c755', ui: '#7c8594', custs: '#8b5cf6', backup: '#7c8594', staff: '#0f9d8a', kit: '#e08a16', lock: '#e5484d', linebot: '#06c755', cal: '#2f7bf6' };
   var GROUPS = [
     ['🏪 ร้านของคุณ', ['company', 'brand', 'theme']],
     ['🧾 เอกสารและการคิดเงิน', ['docs', 'services', 'pays', 'tax']],
-    ['💬 ข้อความและการส่ง', ['sheetL', 'share', 'linebot', 'ui']],
+    ['💬 ข้อความและการส่ง', ['sheetL', 'share', 'attach', 'linebot', 'ui']],
     ['🗂️ ข้อมูลและทีมงาน', ['sync', 'staff', 'lock', 'custs', 'backup']],
     ['⚙️ ระบบ', ['sys']]
   ];
@@ -3766,6 +3933,9 @@
       fText('ราคาบริการ', 'msgs.price', { area: true, rows: 6 }) +
       '<p class="set-note">ฟอร์มจอง: เขียนแบบ "หัวข้อ :" แอปอ่านคำตอบลูกค้าเอง · {list} = รายการบริการ · {availLink} = ลิงก์เช็กคิวว่าง</p>' +
       '<p class="set-note">ใช้ได้: {customer} {company} {job} {date} {time} {venue} {total} {paid} {due} {link} {deliverBy} {phone} · บรรทัดที่ไม่มีข้อมูลจะซ่อนเอง</p>');
+
+    var atl = attList();
+    sec('attach', 'เอกสารแนบ', atl.length ? atl.length + ' ไฟล์ · ' + atl.map(attName).join(', ') : 'ยังไม่มี · เช่น หนังสือรับรองบริษัท', attSectionHTML());
 
     var uiGroups = [];
     UI_LABELS.forEach(function (l) {
@@ -4172,6 +4342,13 @@
     var b = e.target.closest('button');
     if (!b) return;
     if (b.closest('summary')) e.preventDefault();
+    if (b.getAttribute('data-list') === 'attach' && b.getAttribute('data-op') === 'del') { attDel(+b.getAttribute('data-i')); return; }
+    if (b.hasAttribute('data-attdoc')) {
+      var ad = attList()[+b.getAttribute('data-attdoc')], dk = b.getAttribute('data-doc');
+      if (ad) { ad.docs = (ad.docs || []).filter(function (x) { return x !== dk; }).concat((ad.docs || []).indexOf(dk) >= 0 ? [] : [dk]); saveS(); renderSettings(); }
+      return;
+    }
+    if (b.hasAttribute('data-attopen')) { attOpen(+b.getAttribute('data-attopen')); return; }
     var list = b.getAttribute('data-list');
     if (list) {
       var arr = S[list], i = +b.getAttribute('data-i'), op = b.getAttribute('data-op');
@@ -4230,6 +4407,7 @@
         confirmBox('ออกจากระบบและล้างเครื่องนี้?', 'ล้างข้อมูลในเครื่องนี้ · ข้อมูลบน GitHub ยังอยู่ เชื่อมใหม่ก็กลับมา', 'ออกและล้าง', function () { syncDisconnect(true); });
         break;
       case 'bkSave': backup(); break;
+      case 'attAdd': pickFile('application/pdf,image/*', attAddFile); break;
       case 'bkCloudList': cloudList(); break;
       case 'bkLoad': pickFile('.json,application/json', restore); break;
       case 'bkOld': importOld(); break;
@@ -7241,7 +7419,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '778f1053b9ea';
+  var BUILD = 'b1f170e558bf';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
@@ -7866,7 +8044,7 @@
   } else if (syncOn()) syncNow({ pull: true });
   if (window.__fromPro) setTimeout(function () { toast('นำข้อมูลจากบิล Pro ในเครื่องนี้มาให้แล้ว'); }, 400);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreview);
-  window.__billPro = { icsOf: function (j) { return icsOf(j); }, renderHome: function () { renderHome(); }, renderSettings: function () { renderSettings(); }, forgetLastJobs: function () { lastJobs = null; }, lbLoadStatus: function (f) { return lbLoadStatus(f); }, saveS: function () { saveS(); }, renderCanvas: renderCanvas, S: function () { return S; }, state: function () { return state; },
+  window.__billPro = { icsOf: function (j) { return icsOf(j); }, renderHome: function () { renderHome(); }, renderSettings: function () { renderSettings(); }, attAddFile: function (f) { return attAddFile(f); }, openShare: function () { openShare(); }, forgetLastJobs: function () { lastJobs = null; }, lbLoadStatus: function (f) { return lbLoadStatus(f); }, saveS: function () { saveS(); }, renderCanvas: renderCanvas, S: function () { return S; }, state: function () { return state; },
     sheetHTML: sheetHTML, applySheetVars: applySheetVars, fitA4: fitA4,
     goPage: goPage, jobs: jobs, jobMoney: jobMoney, openJob: openJob, openPay: openPay,
     mergeSettings: mergeSettings, invite: function () { return INV; }, teamRaw: teamRaw, openDevice: openDevice, BUILD: function () { return BUILD; }, teamNames: teamNames, staffNames: staffNames, syncNow: syncNow, sync: function () { return { state: syncState, err: syncErr, SY: SY }; },
