@@ -502,6 +502,7 @@
   }
   .star.on { color: #e5a01a; border-color: #e5a01a; }
   .no-hint { font-size: 0.78rem; color: #c27a00; }
+  .ev-clash .ev-note { font-size: 0.78rem; opacity: .85; }
   .ev-clash { border: 1px solid #e5a01a; background: rgba(229,160,26,.12); border-radius: 10px; padding: 8px 12px; font-size: 0.85rem; line-height: 1.5; }
   .ev-clash b { color: #c27a00; }
   input[type="date"], input[type="time"] { min-width: 0; }
@@ -1295,6 +1296,7 @@
   body.viewonly .past-done, body.viewonly #homePastAll, body.viewonly #homeFollowG { display: none !important; }
   .fu-row { display: flex; flex-direction: column; gap: 6px; }
   .fu-row + .fu-row { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+  .fu-exp { font-size: 0.8rem; color: #c92a2a; background: rgba(201,42,42,.08); border-radius: 8px; padding: 5px 10px; line-height: 1.45; }
   .fu-btns { display: flex; gap: 6px; flex-wrap: wrap; }
   .fu-btns .btn { flex: 1 1 auto; min-height: 42px; padding: 0 10px; font-size: 0.85rem; white-space: nowrap; }
   .fu-btns .fu-no { flex: 0 1 auto; color: #c92a2a; }
@@ -2432,7 +2434,7 @@
       msg: 'สวัสดีครับ {customer}\n{company} ขอส่ง{doc} เลขที่ {no} ครับ\nงานวันที่ {eventDate} {eventTime}\nสถานที่ {venue}\nยอดรวม ฿{total}\nมัดจำ {depPct}% ฿{deposit}\nสอบถามเพิ่มเติม โทร {phone} ครับ',
       msgEn: 'Dear {customer},\nPlease find attached {doc} No. {no} from {company}.\nEvent: {eventDate} {eventTime}\nVenue: {venue}\nTotal: THB {total}\nDeposit {depPct}%: THB {deposit}\nFor any questions, please call {phone}. Thank you.'
     },
-    sheetL: {}, sheetLEn: {}, ui: {}, delivDays: '14', followDays: '3',
+    sheetL: {}, sheetLEn: {}, ui: {}, delivDays: '14', followDays: '3', quoteDays: '7',
     lineBot: { on: true, newJob: true, change: true, morning: true, hour: 8, deliv: true, unpaid: true, empty: false, oaId: '@155foeqj',
       showVenue: true, showTeam: true, showPhone: false, showNote: false, showBy: true,
       tplNew: '🆕 งานใหม่ {จำนวน} งาน', tplCancel: '❌ ยกเลิกงาน {จำนวน} งาน', tplMove: '🔁 เลื่อนวัน/เวลา {จำนวน} งาน',
@@ -2441,7 +2443,7 @@
       showMap: true, showAddr: true, week: true, pastOpen: true, missing: true, tplMorningEnd: '💪 ขอให้วันนี้ราบรื่นนะครับ',
       tplFoot: '' },
     msgs: {
-      follow: 'สวัสดีครับ {customer}\n{company} ขอติดตามใบเสนอราคา เลขที่ {no} ครับ\n📸 {job}\n📅 {date}\n💰 ยอดรวม ฿{total}\n💳 มัดจำ ฿{deposit}\nหากสะดวกยืนยันวันงาน รบกวนโอนมัดจำเพื่อล็อกคิวได้เลยครับ\nมีอะไรสอบถามหรืออยากปรับรายละเอียด แจ้งได้ตลอดครับ 🙏',
+      follow: 'สวัสดีครับ {customer}\n{company} ขอติดตามใบเสนอราคา เลขที่ {no} ครับ\n📸 {job}\n📅 {date}\n💰 ยอดรวม ฿{total}\n💳 มัดจำ ฿{deposit}\n⏳ ราคานี้ยืนถึง {validUntil}\nหากสะดวกยืนยันวันงาน รบกวนโอนมัดจำเพื่อล็อกคิวได้เลยครับ\nมีอะไรสอบถามหรืออยากปรับรายละเอียด แจ้งได้ตลอดครับ 🙏',
       confirm: 'สวัสดีครับ {customer}\n{company} ขอยืนยันนัด{job} ครับ\n📅 {date}\n⏰ {time}\n📍 {venue}\nทีมงานจะไปถึงก่อนเวลาเล็กน้อยเพื่อเตรียมอุปกรณ์\nหากมีการเปลี่ยนแปลง แจ้งได้ตลอดเลยครับ\nโทร {phone}',
       due: 'สวัสดีครับ {customer}\n{company} ขอแจ้งยอดงาน{job} ({date}) ครับ\nยอดรวม ฿{total}\nชำระแล้ว ฿{paid}\nยอดคงเหลือ ฿{due}\nโอนแล้วรบกวนส่งสลิปในแชทนี้ได้เลยครับ ขอบคุณครับ 🙏',
       photos: 'สวัสดีครับ {customer}\nรูปงาน{job} ({date}) เสร็จเรียบร้อยแล้วครับ 🎉\nดาวน์โหลดได้ที่ลิงก์นี้เลยครับ\n{link}\nถ้าชอบผลงาน ฝากรีวิวหรือแนะนำเพื่อนๆ ด้วยนะครับ ขอบคุณที่ใช้บริการ {company} ครับ',
@@ -2508,6 +2510,7 @@
   var S = merge(DEFAULTS, lsGet(SKEY, {}));
   if (S.lineBot && S.lineBot.tplJob === '📸 {งาน}\n📅 {วัน} · {เวลา}\n📍 {สถานที่}\n👥 ทีม: {ทีม}\n📞 {เบอร์}\n📝 {หมายเหตุ}\n⏳ {สถานะ}\n✍️ เพิ่มโดย {คนเพิ่ม}') S.lineBot.tplJob = DEFAULTS.lineBot.tplJob; // old default order -> customer, phone, time, venue
   if (!S.docs.some(function (d) { return d.on; })) S.docs[0].on = true;
+  if (S.msgs && S.msgs.follow && S.msgs.follow.indexOf('{validUntil}') < 0 && S.msgs.follow === DEFAULTS.msgs.follow.replace('\n⏳ ราคานี้ยืนถึง {validUntil}', '')) S.msgs.follow = DEFAULTS.msgs.follow; // add the valid-until line to the untouched default
   var sTimer;
   function saveS() { clearTimeout(sTimer); sTimer = setTimeout(function () { if (lsSet(SKEY, S) && typeof flashSaved === 'function') flashSaved(); }, 200); }
 
@@ -2633,6 +2636,13 @@
   var DEN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var DTH = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
   function isoParts(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? { y: +m[1], m: +m[2], d: +m[3] } : null; }
+  // a quote's price holds for S.quoteDays days after its date (0 = not shown)
+  function quoteDaysN() { var n = Math.floor(num(S.quoteDays)); return n > 0 ? Math.min(n, 365) : 0; }
+  function validUntil(s) {
+    var n = quoteDaysN();
+    if (!n || !s || s.docType !== 'quote' || !isoParts(s.date)) return '';
+    return addDaysISO(s.date, n);
+  }
   function docDate(iso, en) {
     var p = isoParts(iso);
     if (!p) return '';
@@ -2830,7 +2840,7 @@
         '<div class="s-tel" data-h="tel">' + tx(L.contact) + '<b>' + esc(C.phone) + '</b></div></div>' +
       '<div class="s-box">' +
         '<div class="s-kv' + (en ? ' en' : '') + '">' + kv(L.customer, s.cName, 'kcust') + kv(L.address, s.cAddr, 'kaddr') + kv(L.phone, s.cPhone, 'kphone') + (s.cTax ? kv(L.tax, s.cTax, 'ktax') : '') + '</div>' +
-        '<div class="s-kv r">' + kv(L.no, s.nos[s.docType], 'metano') + kv(L.date, docDate(s.date, en), 'metadate') + (s.showPay !== false ? kv(L.pay, payText(s), 'metapay') : '') + '</div>' +
+        '<div class="s-kv r">' + kv(L.no, s.nos[s.docType], 'metano') + kv(L.date, docDate(s.date, en), 'metadate') + (validUntil(s) ? kv(en ? 'Valid until' : 'ยืนราคาถึง', docDate(validUntil(s), en), 'metavalid') : '') + (s.showPay !== false ? kv(L.pay, payText(s), 'metapay') : '') + '</div>' +
       '</div>' + ev +
       '<table class="s-table" data-h="table"><thead><tr data-h="thead"><th class="c-no">' + tx(L.thNo) + '</th><th>' + tx(L.thDesc) + '</th><th class="c-qty">' + tx(L.thQty) + '</th><th class="c-price">' + tx(L.thPrice) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<div class="s-sum"><div class="s-words" data-h="words"><div class="s-lbl" data-h="wordslbl">' + tx(L.words) + '</div><div class="s-words-v' + (en ? ' en' : '') + '">(' + tx(en ? bahtTextEn(t.grand) : bahtText(t.grand)) + ')</div>' +
@@ -2884,6 +2894,7 @@
       var no = curNo();
       $('noHint').hidden = !(no && histHas(state.docType, no));
       renderSvcChips(); billSteps();
+      if (page === 'bill') updateEvHint();
     }, 0);
   }
   if (window.ResizeObserver) new ResizeObserver(fitPreview).observe(previewFrame);
@@ -2973,12 +2984,25 @@
       return true;
     }));
   }
+  // services on this bill that have no free team that day (all services when the bill has none picked)
+  function quoteFull(s) {
+    if (s.docType !== 'quote' || !s.evDate) return [];
+    var t = teamsFree(s.evDate, s.jobId || '');
+    if (!t) return [];
+    var mine = {};
+    (s.items || []).forEach(function (it) { if (it && it.service) mine[String(it.service).trim().toLowerCase()] = 1; });
+    var pick = t.list.filter(function (k) { return mine[k.name.toLowerCase()]; });
+    if (!pick.length) pick = t.list;
+    return pick.filter(function (k) { return k.free <= 0; });
+  }
   function updateEvHint() {
     $('evDateHint').textContent = state.evDate ? eventDate(state.evDate, false) : 'ไม่ใส่ก็ได้ กล่องรายละเอียดงานจะขึ้นบนบิลเมื่อกรอกข้อมูล';
-    var c = eventClashes(state), box = $('evClash');
-    box.hidden = !c.length;
+    var c = eventClashes(state), box = $('evClash'), full = quoteFull(state);
+    box.hidden = !c.length && !full.length;
+    var fullH = full.length ? '<b>⚠ วันนี้คิวเต็ม</b><br>' + full.map(function (k) { return esc(k.name) + ' ว่าง 0 จาก ' + k.n + ' ทีม'; }).join('<br>') + '<br><span class="ev-note">ยังทำใบเสนอราคาต่อได้ แค่ตรวจก่อนส่งให้ลูกค้า</span>' : '';
+    box.innerHTML = fullH;
     if (c.length) {
-      box.innerHTML = '<b>⚠ วันนี้มีงานอยู่แล้ว</b><br>' + c.map(function (h) {
+      box.innerHTML = fullH + (fullH ? '<br>' : '') + '<b>⚠ วันนี้มีงานอยู่แล้ว</b><br>' + c.map(function (h) {
         var hs = h.state || {};
         return esc(h.cName || '(ไม่ระบุชื่อ)') + ' · ' + esc(eventTime(hs) || 'ไม่ระบุเวลา') + (hs.evVenue ? ' · ' + esc(hs.evVenue) : '') + ' (' + esc(h.no) + ')';
       }).join('<br>');
@@ -4016,9 +4040,10 @@
       fText('ข้อความถึงลูกค้า (บิลภาษาไทย)', 'share.msg', { area: true, rows: 7 }) +
       fText('ข้อความถึงลูกค้า (บิลภาษาอังกฤษ)', 'share.msgEn', { area: true, rows: 7 }) +
       '<p class="set-note">ใช้ได้: {customer} {company} {doc} {no} {eventDate} {eventTime} {venue} {total} {depPct} {deposit} {phone} · บรรทัดที่ไม่มีข้อมูลจะซ่อนเอง</p>' +
-      sub('ตามใบเสนอราคา (หน้าแรก → รอมัดจำ)') +
+      sub('ใบเสนอราคา: ยืนราคาและการตามลูกค้า') +
+      fText('ยืนราคากี่วันหลังวันที่ออกใบ', 'quoteDays', { mode: 'numeric', note: 'ขึ้น "ยืนราคาถึง …" บนใบเสนอราคา · ใส่ 0 = ไม่แสดง' }) +
       fText('เตือนเมื่อส่งใบเสนอราคาไปแล้วกี่วัน', 'followDays', { mode: 'numeric', note: 'ใส่ 0 = ไม่เตือน · ใบที่ยังไม่มัดจำจะขึ้นในการ์ด "ต้องจัดการ"' }) +
-      fText('ข้อความตามลูกค้า', 'msgs.follow', { area: true, rows: 9, note: 'ใช้ได้: {customer} {company} {no} {job} {date} {time} {venue} {total} {deposit} {phone}' }) +
+      fText('ข้อความตามลูกค้า', 'msgs.follow', { area: true, rows: 10, note: 'ใช้ได้: {customer} {company} {no} {job} {date} {time} {venue} {total} {deposit} {validUntil} {phone}' }) +
       sub('ข้อความจากหน้างาน') +
       fText('ยืนยันนัด', 'msgs.confirm', { area: true, rows: 7 }) +
       fText('แจ้งยอดคงเหลือ', 'msgs.due', { area: true, rows: 6 }) +
@@ -4823,7 +4848,8 @@
       if (jobBills(j.id).some(function (h) { return h.docType !== 'quote'; })) return;
       var since = Math.max(q.sent, num(j.fu));
       if (now - since < n * 86400000) return;
-      out.push({ j: j, days: Math.floor((now - q.sent) / 86400000), fu: num(j.fu) });
+      var vu = validUntil(q.h.state ? q.h.state : { docType: 'quote', date: q.h.date });
+      out.push({ j: j, days: Math.floor((now - q.sent) / 86400000), fu: num(j.fu), expired: !!(vu && vu < todayISO()) });
     });
     return out.sort(function (a, b) { return b.days - a.days; });
   }
@@ -4835,6 +4861,7 @@
       var j = x.j, m = jobMoney(j);
       var tag = 'ส่งไป ' + x.days + ' วัน' + (x.fu ? ' · ตามแล้ว ' + Math.floor((Date.now() - x.fu) / 86400000) + ' วันก่อน' : '') + (m.total ? ' · ฿' + money(m.total).replace(/\.00$/, '') : '');
       return '<div class="fu-row">' + todoRow(j, '<span class="todo-x warn">' + esc(tag) + '</span>') +
+        (x.expired ? '<div class="fu-exp">⏳ เลยวันยืนราคาแล้ว · ถ้าจะตามต่อ ทำใบเสนอราคาใหม่หรือแจ้งราคาเดิมให้ลูกค้า</div>' : '') +
         '<div class="fu-btns"><button class="btn" type="button" data-fumsg="' + esc(j.id) + '">💬 ส่งข้อความตาม</button>' +
         '<button class="btn" type="button" data-fuok="' + esc(j.id) + '">✓ จองแล้ว</button>' +
         '<button class="btn fu-no" type="button" data-funo="' + esc(j.id) + '" aria-label="ลูกค้าไม่เอา ' + esc(jobName(j)) + '">✕ ไม่เอา</button></div></div>';
@@ -7590,7 +7617,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'a9c02206e13c';
+  var BUILD = '454e9d352543';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
@@ -7754,11 +7781,13 @@
     var out = {
       customer: who, company: S.company.name, job: j.title || 'ของคุณ', date: j.evDate ? eventDate(j.evDate, false) : '', time: eventTime(j),
       venue: String(j.evVenue || '').trim(), total: m.total ? money(m.total) : '', paid: m.paid ? money(m.paid) : '', due: m.total ? money(m.due) : '',
-      link: String((j.deliv && j.deliv.link) || '').trim(), deliverBy: dueBy, phone: S.company.phone, no: '', deposit: ''
+      link: String((j.deliv && j.deliv.link) || '').trim(), deliverBy: dueBy, phone: S.company.phone, no: '', deposit: '', validUntil: ''
     };
     var q = j.id ? quoteOf(j) : null;
     if (q) {
       out.no = q.h.no || '';
+      var vu2 = validUntil(q.h.state ? q.h.state : { docType: 'quote', date: q.h.date });
+      if (vu2) out.validUntil = thaiShort(vu2);
       try { var t = q.h.state ? totals(q.h.state) : null; if (t && t.deposit) out.deposit = money(t.deposit) + (t.depPct ? ' (' + t.depPct + '%)' : ''); } catch (e) {}
     }
     return out;
