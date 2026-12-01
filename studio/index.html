@@ -485,7 +485,7 @@
   .seg { grid-template-columns: repeat(var(--n, 2), 1fr); }
   .item-tools { display: flex; gap: 6px; justify-content: flex-end; margin-top: -2px; }
   .mini {
-    font: inherit; font-size: 0.8rem; min-height: 32px; padding: 0 10px; border-radius: 8px;
+    font: inherit; font-size: 0.82rem; min-height: 38px; padding: 0 12px; border-radius: 9px;
     border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;
   }
   .mini:hover { color: var(--fg); border-color: var(--muted); }
@@ -886,7 +886,7 @@
   .job-row.cancel .job-t { text-decoration: line-through; }
   .job-date { display: grid; justify-items: center; line-height: 1.1; border-radius: 10px; padding: 6px 0; background: var(--surface); border: 1px solid var(--border); }
   .job-date b { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; }
-  .job-date small { font-size: 0.7rem; color: var(--muted); }
+  .job-date small { font-size: 0.75rem; color: var(--muted); }
   .job-date.today { background: var(--ink); color: var(--ink-fg); border-color: var(--ink); }
   .job-date.st-wait { border: 2.5px solid #2f7bf6; background: rgba(47,123,246,.12); }
   .job-date.st-ok { border: 2.5px solid #2fb35a; background: rgba(47,179,90,.12); }
@@ -896,7 +896,7 @@
   .st-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 5px; }
   .job-date.today small { color: inherit; opacity: .8; }
   .job-main { min-width: 0; display: grid; gap: 2px; }
-  .job-t { font-family: var(--font-display); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .job-t { font-family: var(--font-display); font-weight: 500; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
   .job-sub { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .job-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
   .jc { font-size: 0.72rem; line-height: 1; padding: 4px 7px; border-radius: 6px; background: var(--field); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
@@ -969,7 +969,7 @@
   .cal-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .cal-head h2 { margin: 0; flex: 1; font-family: var(--font-display); font-size: 1.15rem; font-weight: 500; min-width: 0; }
   .cal-head h2 small { font-family: var(--font-body); font-size: 0.82rem; color: var(--muted); font-weight: 400; margin-left: 6px; }
-  .cal-head .btn { min-height: 40px; padding: 0 12px; }
+  .cal-head .btn { min-height: 40px; min-width: 40px; padding: 0 12px; justify-content: center; }
   .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
   .cal-dow { font-size: 0.75rem; color: var(--muted); text-align: center; padding: 2px 0; font-family: var(--font-display); }
   .cal-day {
@@ -1218,7 +1218,7 @@
   .rb-cols span { width: 40%; max-width: 18px; border-radius: 4px 4px 0 0; }
   .rb small { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
   .rb.cur small { color: var(--fg); font-weight: 600; }
-  @media (max-width: 520px) { .rb em { visibility: hidden; font-size: 0.6rem; } .rep-bars { gap: 3px; height: 180px; } .rb small { font-size: 0.62rem; } }
+  @media (max-width: 520px) { .rb em { visibility: hidden; font-size: 0.6rem; } .rep-bars { gap: 3px; height: 180px; } .rb small { font-size: 0.68rem; } }
   .rep-table-wrap { overflow-x: auto; margin-top: 8px; }
   .rep-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
   .rep-table th, .rep-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
@@ -1332,7 +1332,7 @@
     padding: 8px 12px; border-radius: 10px; background: var(--field); border: 1px solid var(--border); }
   .todo-row:hover { border-color: var(--muted); }
   .todo-d { flex: none; width: 52px; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .todo-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-weight: 500; font-size: 0.92rem; }
+  .todo-t { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; font-family: var(--font-display); font-weight: 500; font-size: 0.92rem; line-height: 1.35; }
   .todo-x { flex: none; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
   .todo-x.warn { color: #c27a00; } .todo-x.bad { color: #e5484d; }
   .past-row .todo-row { flex: 1; min-width: 0; }
@@ -1354,10 +1354,14 @@
   @media (max-width: 520px) {
     #pageHome > .home-head { flex-wrap: nowrap; align-items: center; }
     #pageHome > .home-head > div:first-child { min-width: 0; }
-    #pageHome .page-h1 { font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #pageHome .page-h1 { font-size: 1.02rem; line-height: 1.3; text-wrap: balance; }
     .home-acts { flex: none; gap: 6px; }
     .home-acts .btn { padding: 0 12px; font-size: 0.88rem; }
     .stat { padding: 9px 4px; }
+    #repStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #repStats .stat:nth-child(n+3) { border-top: 1px solid var(--border); }
+    #repStats .stat:nth-child(3) { border-left: 0; }
+    #repStats .stat { padding: 10px 8px; }
     .stat b { font-size: 1rem; }
     .stat small { font-size: 0.72rem; }
     .past-row { flex-direction: row !important; }
@@ -1384,7 +1388,7 @@
   .day-time { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.25; font-size: 0.95rem; }
   .day-time small { display: block; font-family: var(--font-body); font-weight: 400; font-size: 0.72rem; color: var(--muted); }
   .day-main { min-width: 0; display: grid; gap: 1px; }
-  .day-main b { font-family: var(--font-display); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .day-main b { font-family: var(--font-display); font-weight: 500; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; line-height: 1.35; }
   .day-main small { font-size: 0.78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .day-main .job-chips { margin-top: 2px; }
   .day-free { padding: 10px; border-radius: 12px; background: var(--field); color: var(--muted); font-size: 0.88rem; text-align: center; }
@@ -1447,7 +1451,7 @@
   .tsel .tu { flex: none; color: var(--muted); font-size: 0.88rem; }
   .tsel.filled select { border-color: color-mix(in srgb, var(--fg) 22%, var(--border)); }
   .qchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .qchip { font: inherit; font-size: 0.78rem; min-height: 30px; padding: 0 11px; border-radius: 15px; border: 1px solid var(--border); background: var(--field); color: var(--fg); cursor: pointer; transition: transform .12s, border-color .12s; }
+  .qchip { font: inherit; font-size: 0.8rem; min-height: 36px; padding: 0 11px; border-radius: 15px; border: 1px solid var(--border); background: var(--field); color: var(--fg); cursor: pointer; transition: transform .12s, border-color .12s; }
   .qchip:hover { border-color: var(--muted); }
   .qchip:active { transform: scale(.95); }
   .qchips-slot .qchips { margin-top: 0; }
@@ -2050,10 +2054,6 @@
     <div class="job-body" id="jobBody">
       <div class="field"><label for="j_title">ชื่องาน</label><input id="j_title" type="text" list="svcList" autocomplete="off" placeholder="เช่น งานแต่ง, รับปริญญา, Photobooth"></div>
       <datalist id="svcList"></datalist>
-      <div class="field" id="jKindsWrap" hidden>
-        <span class="lbl">บริการ (นับทีมว่าง)</span>
-        <div class="staff-chips" id="jKinds"></div>
-      </div>
       <div class="field">
         <span class="lbl">สถานะ</span>
         <div class="seg" id="jStatus" role="group" aria-label="สถานะงาน" style="--n:4"></div>
@@ -2062,7 +2062,7 @@
         <span class="lbl">ทีมงาน</span>
         <div class="staff-chips" id="jStaff"></div>
         <div class="staff-warn" id="jStaffWarn" hidden></div>
-        <div class="hint">กดชื่อเพื่อมอบหมาย งานจะขึ้นใน "งานของฉัน" ของคนนั้น</div>
+        <div class="hint" id="jStaffHint">กดชื่อเพื่อมอบหมาย งานจะขึ้นใน "งานของฉัน" ของคนนั้น</div>
       </div>
       <div class="field">
         <label for="j_evDate">วันงาน</label>
@@ -2076,6 +2076,10 @@
         <div class="field"><label for="j_evEnd">ถึง</label><input id="j_evEnd" type="time"></div>
       </div>
       <div class="time-warn" id="jTimeWarn" hidden></div>
+      <div class="field" id="jKindsWrap" hidden>
+        <span class="lbl">บริการ (นับทีมว่าง)</span>
+        <div class="staff-chips" id="jKinds"></div>
+      </div>
       <div class="job-sec">ลูกค้า</div>
       <div class="field"><label for="j_cName">ชื่อลูกค้า / บริษัท</label><input id="j_cName" type="text" list="custList" autocomplete="off" placeholder="เช่น คุณสมชาย ใจดี"><div id="jCustHint"></div></div>
       <div class="grid2">
@@ -6828,7 +6832,8 @@
       var on = cur.indexOf(n) >= 0;
       return '<button type="button" class="staff-chip' + (gone[n] ? ' gone' : '') + '" data-staff="' + esc(n) + '" aria-pressed="' + on + '"' + (gone[n] ? ' title="ไม่อยู่ในรายชื่อทีมงานแล้ว กดเพื่อเอาออกจากงานนี้"' : '') + '>' + (on ? '✓ ' : '') + esc(n) + (n === meRaw() ? ' (ฉัน)' : '') + (gone[n] ? ' · ไม่อยู่ในทีมแล้ว' : '') + '</button>';
     }).join('') + '<button type="button" class="staff-chip add" data-staffadd="1">+ เพิ่มชื่อ</button>' +
-      (names.length ? '' : '<span class="hint" style="align-self:center">ยังไม่มีรายชื่อทีมงาน เพิ่มได้ที่ปุ่ม "+ เพิ่มชื่อ" หรือ ตั้งค่า → ทีมงาน</span>');
+      (names.length ? '' : '<span class="hint" style="align-self:center">ยังไม่มีรายชื่อทีม</span>');
+    $('jStaffHint').hidden = !names.length;
     var gl = Object.keys(gone), w = $('jStaffWarn');
     w.hidden = !gl.length;
     if (gl.length) w.innerHTML = '⚠️ <b>' + esc(gl.join(', ')) + '</b> ไม่มีในรายชื่อทีม จึงไม่เห็นใน "งานของฉัน" · กดชื่อที่ขีดฆ่าเพื่อเอาออก';
@@ -7016,13 +7021,12 @@
   var WIDE_MQ = window.matchMedia ? matchMedia('(min-width: 1100px)') : null;
   function isWide() { return !!(WIDE_MQ && WIDE_MQ.matches); }
   function setupCount() {
-    var it = [syncOn(), !!meRaw(), teamNames().length > 0, lockOn()];
+    var it = [syncOn(), !!meRaw(), teamNames().length > 0];
     if (syncOn()) it.push(!!S.tokenExp);
     return [it.filter(Boolean).length, it.length];
   }
   function needsAttention(id) {
     if (id === 'sync') return !syncOn() || !S.tokenExp;
-    if (id === 'lock') return !lockOn();
     if (id === 'staff') return !teamNames().length || !meRaw();
     return false;
   }
@@ -7098,7 +7102,6 @@
       ['sync', '☁️', 'เชื่อมข้อมูลออนไลน์', 'ทุกเครื่องเห็นข้อมูลเดียวกัน', syncOn()],
       ['staff', '🙋', 'ตั้งชื่อของคุณในเครื่องนี้', meRaw() ? 'ชื่อ: ' + meRaw() : 'ให้ทีมรู้ว่าใครเพิ่มหรือแก้งาน', !!meRaw()],
       ['staff', '👥', 'เพิ่มรายชื่อทีมงาน', teamNames().length ? teamNames().length + ' คน' : 'ใช้มอบหมายงานให้แต่ละคน', teamNames().length > 0],
-      ['lock', '🔒', 'ตั้ง PIN เจ้าของร้าน', 'กันคนอื่นเข้ามาแก้การตั้งค่า', lockOn()]
     ];
     if (syncOn()) items.splice(1, 0, ['adddev', '📱', 'เพิ่มเครื่องพนักงาน', inviteOK() ? 'QR พร้อมแล้ว กดเพื่อเปิด' : 'ตั้งรหัสร้านครั้งเดียว แล้วได้ QR', inviteOK()]);
     if (syncOn()) items.push(['sync', '📅', 'ใส่วันหมดอายุรหัส GitHub', S.tokenExp ? expText() : 'ระบบจะเตือนก่อนหมดอายุ', !!S.tokenExp]);
@@ -7233,7 +7236,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'e095db052c82';
+  var BUILD = 'abd5dd2aedf7';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
@@ -7728,12 +7731,13 @@
     $('repSub').textContent = 'รับเงินนับตามวันที่รับจริง · มูลค่างานนับตามวันงาน';
     var bi = -1;
     M.forEach(function (x, i) { if (x.got > 0 && (bi < 0 || x.got > M[bi].got)) bi = i; });
+    function bht(n) { return '฿' + Math.round(num(n)).toLocaleString('en-US'); }
     function st(lbl, val, sx, cls) { return '<div class="stat' + (cls ? ' ' + cls : '') + '"><small>' + lbl + '</small><b>' + val + '</b><span class="sx">' + esc(sx || '') + '</span></div>'; }
     $('repStats').innerHTML =
-      st('รับเงินทั้งปี', '฿' + money(T.got), repY === cy ? 'เดือนนี้ ฿' + money(M[cm].got) : R.rows.length + ' รายการ') +
-      st('มูลค่างานทั้งปี', '฿' + money(T.value), T.n + ' งาน (ไม่นับที่ยกเลิก)') +
-      st('ค้างรับ', '฿' + money(T.due), 'งานที่จองแล้วแต่ยังเก็บเงินไม่ครบ', T.due ? 'warn' : '') +
-      st('เดือนที่รับมากสุด', bi >= 0 ? MONTHS[bi] : '–', bi >= 0 ? '฿' + money(M[bi].got) : 'ยังไม่มีรายรับ');
+      st('รับเงินทั้งปี', bht(T.got), repY === cy ? 'เดือนนี้ ' + bht(M[cm].got) : R.rows.length + ' รายการ') +
+      st('มูลค่างานทั้งปี', bht(T.value), T.n + ' งาน') +
+      st('ค้างรับ', bht(T.due), 'ยังเก็บเงินไม่ครบ', T.due ? 'warn' : '') +
+      st('เดือนที่รับมากสุด', bi >= 0 ? MONTHS[bi] : '–', bi >= 0 ? bht(M[bi].got) : 'ยังไม่มีรายรับ');
     var max = 0;
     M.forEach(function (x) { max = Math.max(max, x.got, x.value); });
     max = max || 1;
