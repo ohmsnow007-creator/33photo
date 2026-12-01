@@ -1890,6 +1890,15 @@
           <select id="dY" aria-label="ปี พ.ศ."></select>
         </div>
       </div>
+      <div class="field" id="vWrap" hidden>
+        <label for="vD">ยืนราคาถึง</label>
+        <div class="date3">
+          <select id="vD" aria-label="ยืนราคาถึง วัน"></select>
+          <select id="vM" aria-label="ยืนราคาถึง เดือน"></select>
+          <select id="vY" aria-label="ยืนราคาถึง ปี พ.ศ."></select>
+        </div>
+        <div class="hint"><span id="vHint"></span> <button class="mini" type="button" id="vReset" hidden>ใช้ค่าเริ่มต้น</button></div>
+      </div>
       <div class="field">
         <label for="pay" data-l="fPay">ชำระโดย</label>
         <div class="item-top">
@@ -2639,8 +2648,10 @@
   // a quote's price holds for S.quoteDays days after its date (0 = not shown)
   function quoteDaysN() { var n = Math.floor(num(S.quoteDays)); return n > 0 ? Math.min(n, 365) : 0; }
   function validUntil(s) {
+    if (!s || s.docType !== 'quote') return '';
+    if (isoParts(s.validTo)) return s.validTo;
     var n = quoteDaysN();
-    if (!n || !s || s.docType !== 'quote' || !isoParts(s.date)) return '';
+    if (!n || !isoParts(s.date)) return '';
     return addDaysISO(s.date, n);
   }
   function docDate(iso, en) {
@@ -2894,7 +2905,7 @@
       var no = curNo();
       $('noHint').hidden = !(no && histHas(state.docType, no));
       renderSvcChips(); billSteps();
-      if (page === 'bill') updateEvHint();
+      if (page === 'bill') { updateEvHint(); if (!$('vWrap').hidden !== (state.docType === 'quote')) renderValid(); }
     }, 0);
   }
   if (window.ResizeObserver) new ResizeObserver(fitPreview).observe(previewFrame);
@@ -3029,9 +3040,36 @@
     var y = +$('dY').value, mo = +$('dM').value, d = +$('dD').value;
     d = Math.max(1, Math.min(d || 1, new Date(y, mo, 0).getDate()));
     state.date = y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-    renderDate(); persist(); draw();
+    renderDate(); renderValid(); persist(); draw();
   }
   ['dD', 'dM', 'dY'].forEach(function (id) { $(id).addEventListener('change', readDate); });
+  // quotes: "ยืนราคาถึง" defaults to the bill date + S.quoteDays, or a date picked for this bill
+  function renderValid() {
+    var on = state.docType === 'quote';
+    $('vWrap').hidden = !on;
+    if (!on) return;
+    var v = validUntil(state) || addDaysISO(state.date || todayISO(), 7), p = isoParts(v), thisYear = new Date().getFullYear();
+    var vY = $('vY'), vM = $('vM'), vD = $('vD');
+    vY.innerHTML = '';
+    for (var yy = Math.min(p.y, thisYear - 1); yy <= Math.max(p.y, thisYear + 3); yy++) vY.add(new Option(String(yy + 543), String(yy)));
+    vM.innerHTML = '';
+    MONTHS.forEach(function (name, i) { vM.add(new Option(name, String(i + 1))); });
+    var days = new Date(p.y, p.m, 0).getDate();
+    vD.innerHTML = '';
+    for (var dd = 1; dd <= days; dd++) vD.add(new Option(String(dd), String(dd)));
+    vY.value = String(p.y); vM.value = String(p.m); vD.value = String(p.d);
+    var own = !!isoParts(state.validTo), n = quoteDaysN();
+    $('vHint').textContent = (own ? 'กำหนดเองสำหรับใบนี้' : n ? 'ค่าเริ่มต้น ' + n + ' วันหลังวันที่ออกใบ' : 'ยังไม่แสดงบนใบ · เลือกวันเพื่อแสดง') + (v < (state.date || '') ? ' · ⚠ ก่อนวันที่ออกใบ' : '');
+    $('vReset').hidden = !own;
+  }
+  function readValid() {
+    var y = +$('vY').value, mo = +$('vM').value, d = +$('vD').value;
+    d = Math.max(1, Math.min(d || 1, new Date(y, mo, 0).getDate()));
+    state.validTo = y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    renderValid(); persist(); draw();
+  }
+  ['vD', 'vM', 'vY'].forEach(function (id) { $(id).addEventListener('change', readValid); });
+  $('vReset').addEventListener('click', function () { delete state.validTo; renderValid(); persist(); draw(); });
 
   function renderPay() {
     var sel = $('pay');
@@ -3061,7 +3099,7 @@
     $('vat').checked = !!state.vat;
     $('showPay').checked = state.showPay !== false;
     $('wht').checked = !!state.wht;
-    renderDoc(); renderDate(); renderPay(); renderItems(); renderCustomers(); updateEvHint(); renderJobSel();
+    renderDoc(); renderDate(); renderValid(); renderPay(); renderItems(); renderCustomers(); updateEvHint(); renderJobSel();
   }
   simple.forEach(function (id) {
     $(id).addEventListener('input', function () {
@@ -3803,7 +3841,7 @@
       var to = a === 'conv' ? b.getAttribute('data-to') : h.docType;
       s.docType = to; s.date = todayISO(); s.nos = counters;
       if (a === 'dup') s.jobId = '';
-      delete s.hid;
+      delete s.hid; delete s.validTo;
       ensureNos(s);
       s.nos[to] = nextFree(to, s.nos[to]);
       if (a === 'conv') {
@@ -7617,7 +7655,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '454e9d352543';
+  var BUILD = 'd0299d76e141';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
