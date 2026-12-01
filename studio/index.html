@@ -520,6 +520,9 @@
   .att-chk span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.9rem; }
   .att-chk small { flex: none; color: var(--muted); font-size: 0.75rem; }
   .att-chk.miss { opacity: .55; cursor: default; }
+  .job-hd { min-width: 0; flex: 1; }
+  .job-who { margin-top: 3px; font-size: 0.78rem; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+  .job-who b { font-weight: 600; color: var(--text, inherit); }
   .att-chk.merge { border-style: dashed; margin-top: 2px; }
   .att-docs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 
@@ -2062,7 +2065,7 @@
 <div class="hist-modal" id="jobModal" hidden>
   <div class="hist-sheet job-sheet" role="dialog" aria-modal="true" aria-labelledby="jobTitleH">
     <div class="hist-sheet-head">
-      <h3 id="jobTitleH">งานใหม่</h3>
+      <div class="job-hd"><h3 id="jobTitleH">งานใหม่</h3><div class="job-who" id="jobWho" hidden></div></div>
       <button class="mini" id="jobClose" type="button">ปิด</button>
     </div>
     <div class="job-body" id="jobBody">
@@ -4836,7 +4839,7 @@
     var it = s.items && s.items[0], title = '';
     if (it) title = it.service === OTHER ? String(it.custom || '').split('\n')[0] : it.service;
     return { id: uid(), title: title || '', status: status, cName: s.cName || '', cAddr: s.cAddr || '', cPhone: s.cPhone || '', cTax: s.cTax || '',
-      evDate: s.evDate || '', evStart: s.evStart || '', evEnd: s.evEnd || '', evVenue: s.evVenue || '', price: '', note: '', created: Date.now(), ts: Date.now(), by: meName(), byId: devId() };
+      evDate: s.evDate || '', evStart: s.evStart || '', evEnd: s.evEnd || '', evVenue: s.evVenue || '', price: '', note: '', created: Date.now(), cBy: meName(), ts: Date.now(), by: meName(), byId: devId() };
   }
   function findJobFor(arr, s) {
     var me = String(s.cName || '').trim();
@@ -5022,6 +5025,17 @@
     if (u) j.mapUrl = u; else delete j.mapUrl;
   }
   var jEdit = null;
+  // "เพิ่มโดย … · แก้ล่าสุดโดย …" under the title (older jobs have no creator saved: only the date shows)
+  function renderJobWho(j) {
+    var el = $('jobWho'), parts = [];
+    if (j && j.id) {
+      var made = num(j.created), edited = num(j.ts) && j.by && (!made || num(j.ts) - made > 60000 || (j.cBy && j.by !== j.cBy));
+      if (j.cBy || made) parts.push('เพิ่ม' + (j.cBy ? 'โดย <b>' + esc(j.cBy) + '</b>' : '') + (made ? ' · ' + esc(ago(made)) : ''));
+      else if (j.by && !edited) parts.push('บันทึกโดย <b>' + esc(j.by) + '</b>');
+      if (edited) parts.push('แก้ล่าสุดโดย <b>' + esc(j.by) + '</b> · ' + esc(ago(num(j.ts))));
+    }
+    el.innerHTML = parts.join('<br>'); el.hidden = !parts.length;
+  }
   function openJob(id, preset) {
     if (!id && viewOnly()) { toast('เครื่องนี้ใช้ดูตารางอย่างเดียว เพิ่มงานไม่ได้'); return; }
     var j = id ? jobById(id) : null;
@@ -5031,6 +5045,7 @@
     if (j.id && unseenOf(j.id)) markSeen(j.id);
     var ro = viewOnly();
     $('jobTitleH').textContent = ro ? 'รายละเอียดงาน (ดูอย่างเดียว)' : j.id ? 'รายละเอียดงาน' : 'งานใหม่';
+    renderJobWho(j);
     $('jobModal').classList.toggle('ro', ro);
     JF.concat(['dvDue', 'dvLink']).forEach(function (k) { $('j_' + k).disabled = ro; dtSync($('j_' + k)); });
     $('jCancel').textContent = ro ? 'ปิด' : 'ยกเลิก';
@@ -5338,7 +5353,7 @@
     ['evDate'].forEach(function (k) { var p = isoParts(j[k]); if (p && p.y > 2400) j[k] = (p.y - 543) + j[k].slice(4); });
     if (j.deliv && j.deliv.due) { var dp = isoParts(j.deliv.due); if (dp && dp.y > 2400) j.deliv.due = (dp.y - 543) + j.deliv.due.slice(4); }
     var arr = jobs(), isNew = !j.id;
-    if (isNew) { j.id = uid(); j.created = Date.now(); }
+    if (isNew) { j.id = uid(); j.created = Date.now(); j.cBy = meName(); }
     j.ts = Date.now(); j.by = meName(); j.byId = devId();
     var i = -1;
     for (var k = 0; k < arr.length; k++) if (arr[k].id === j.id) { i = k; break; }
@@ -7499,7 +7514,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'a53519165f86';
+  var BUILD = '4d05b143e985';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
