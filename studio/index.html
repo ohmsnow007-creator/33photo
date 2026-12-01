@@ -3740,7 +3740,7 @@
       '<p class="set-note">{rate} {pct} {name} {phone} {doc} {no} คือช่องที่ระบบเติมให้อัตโนมัติ</p>' + lblRows(SHEET_LABELS, SL_GROUPS, true));
 
     var lbc = lineCfg();
-    sec('linebot', 'บอท LINE แจ้งเตือน', !lbc.on ? 'ปิดอยู่' : [lbc.newJob ? 'แจ้งงานใหม่' : '', lbc.morning ? 'สรุปเช้า ' + lbc.hour + ' โมง' : ''].filter(Boolean).join(' · ') || 'เปิดอยู่ แต่ไม่ได้เลือกให้ส่งอะไร', lineSectionHTML());
+    sec('linebot', 'บอท LINE แจ้งเตือน', !lbc.on ? 'ปิดอยู่' : [lbc.newJob ? 'แจ้งงานใหม่' : '', lbc.morning ? 'สรุปเช้า ' + hourTx(lbc.hour) : ''].filter(Boolean).join(' · ') || 'เปิดอยู่ แต่ไม่ได้เลือกให้ส่งอะไร', lineSectionHTML());
     sec('share', 'ส่งให้ลูกค้า (LINE)', 'ส่งเป็น ' + (S.share.format === 'png' ? 'รูปภาพ' : 'PDF') + ' · ข้อความสำเร็จรูป',
       fSelect('ส่งเป็นอะไรโดยปกติ', 'share.format', [['pdf', 'PDF'], ['png', 'รูปภาพ']]) +
       fText('ข้อความถึงลูกค้า (บิลภาษาไทย)', 'share.msg', { area: true, rows: 7 }) +
@@ -6391,7 +6391,8 @@
   // The bot itself runs on GitHub (repo .github/line-bot/notify.mjs) and reads S.lineBot from settings.json.
   // The LINE token is a GitHub secret only; the app just asks GitHub to run the bot and reads the result.
   var LB_WF = '/actions/workflows/line-notify.yml', lbBusy = null, lbLast = lsGet('bill33suite.lbLast', null);
-  function lineCfg() { var c = merge(DEFAULTS.lineBot, S.lineBot); c.hour = [7, 8, 9, 10, 11].indexOf(+c.hour) >= 0 ? +c.hour : 8; return c; }
+  function lineCfg() { var c = merge(DEFAULTS.lineBot, S.lineBot); c.hour = [0, 7, 8, 9, 10, 11].indexOf(+c.hour) >= 0 ? +c.hour : 8; return c; }
+  function hourTx(h) { return +h === 0 ? 'เที่ยงคืน' : h + ' โมง'; }
   function lbFriendUrl() { return 'https://line.me/R/ti/p/' + encodeURIComponent(lineCfg().oaId || '@155foeqj').replace('%40', '@'); }
   function lbActionsUrl() { return syncOn() ? 'https://github.com/' + esc(SY.cfg.owner) + '/' + esc(SY.cfg.repo) + '/actions/workflows/line-notify.yml' : ''; }
   function lineSectionHTML() {
@@ -6403,8 +6404,8 @@
       fCheck('🔁 แจ้งเมื่องานถูกยกเลิกหรือเลื่อนวัน/เวลา', 'lineBot.change', 'รวมถึงงานที่ถูกลบ เฉพาะงานที่ยังไม่ผ่านไป') +
       fCheck('☀️ สรุปงานตอนเช้า', 'lineBot.morning', 'รายละเอียดเต็มของงานวันนี้ พรุ่งนี้ มะรืนนี้ และรายการงาน 7 วันข้างหน้า') +
       '<div class="field"><label>เวลาส่งสรุปเช้า</label><div class="seg" id="lbHour" role="group" aria-label="เวลาส่งสรุปเช้า" style="--n:3">' +
-        [7, 8, 9, 10, 11].map(function (h) { return '<button type="button" data-h="' + h + '" aria-pressed="' + (c.hour === h) + '">' + h + ' โมง</button>'; }).join('') +
-      '</div><div class="hint">GitHub อาจเริ่มช้าได้ 5–30 นาที</div></div>' +
+        [0, 7, 8, 9, 10, 11].map(function (h) { return '<button type="button" data-h="' + h + '" aria-pressed="' + (c.hour === h) + '">' + hourTx(h) + '</button>'; }).join('') +
+      '</div><div class="hint">GitHub มักส่งช้า 1–5 ชม. · เที่ยงคืน = ทุกคนเห็นตอนตื่นเช้า</div></div>' +
       fCheck('ส่งสรุปแม้วันนั้นไม่มีงาน', 'lineBot.empty', 'ปิดไว้จะประหยัดโควตาข้อความ') +
       fCheck('📷 เตือนส่งรูปลูกค้าในสรุปเช้า', 'lineBot.deliv', 'งานที่ใกล้ถึงหรือเลยกำหนดส่งรูป') +
       fCheck('💸 เตือนงานที่ยังเก็บเงินไม่ครบในสรุปเช้า', 'lineBot.unpaid', 'งานที่ผ่านวันงานไปแล้ว บอกแค่ชื่องาน ไม่บอกยอดเงิน') +
@@ -7232,7 +7233,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'c8e791bb973d';
+  var BUILD = 'e095db052c82';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
