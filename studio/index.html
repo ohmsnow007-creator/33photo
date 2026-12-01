@@ -520,6 +520,7 @@
   .att-chk span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.9rem; }
   .att-chk small { flex: none; color: var(--muted); font-size: 0.75rem; }
   .att-chk.miss { opacity: .55; cursor: default; }
+  .att-chk.merge { border-style: dashed; margin-top: 2px; }
   .att-docs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 
   /* history extras */
@@ -2414,7 +2415,7 @@
     layout: { minRows: '5', defaultNotes: '', lang: 'th' },
     theme: { ink: '#1f1f1f', soft: '#f4f3ef', det: '#4a90c4', app: 'auto' },
     share: {
-      format: 'pdf',
+      format: 'pdf', merge: true,
       msg: 'สวัสดีครับ {customer}\n{company} ขอส่ง{doc} เลขที่ {no} ครับ\nงานวันที่ {eventDate} {eventTime}\nสถานที่ {venue}\nยอดรวม ฿{total}\nมัดจำ {depPct}% ฿{deposit}\nสอบถามเพิ่มเติม โทร {phone} ครับ',
       msgEn: 'Dear {customer},\nPlease find attached {doc} No. {no} from {company}.\nEvent: {eventDate} {eventTime}\nVenue: {venue}\nTotal: THB {total}\nDeposit {depPct}%: THB {deposit}\nFor any questions, please call {phone}. Thank you.'
     },
@@ -3434,7 +3435,62 @@
   }
 
   // ---------- send to customer (LINE etc.) ----------
-  var shareFile = null, shareJob = 0, attJob = 0, shareAttF = {}, shareSel = {};
+  var shareFile = null, shareJob = 0, attJob = 0, shareAttF = {}, shareSel = {}, mergeKey = '', mergeFile = null, mergeJob = 0;
+  var PDFLIB_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js', pdfLibP = null;
+  function loadPdfLib() {
+    if (window.PDFLib) return Promise.resolve(window.PDFLib);
+    if (!pdfLibP) pdfLibP = new Promise(function (res, rej) {
+      var sc = document.createElement('script');
+      sc.src = PDFLIB_URL; sc.async = true;
+      sc.onload = function () { window.PDFLib ? res(window.PDFLib) : rej(new Error('pdf-lib')); };
+      sc.onerror = function () { pdfLibP = null; rej(new Error('pdf-lib')); };
+      setTimeout(function () { if (!window.PDFLib) { pdfLibP = null; rej(new Error('pdf-lib timeout')); } }, 20000);
+      document.head.appendChild(sc);
+    });
+    return pdfLibP;
+  }
+  // images other than JPEG/PNG (HEIC, WEBP…) are redrawn as JPEG so they can go into the PDF
+  function imgJpeg(blob) {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(blob), im = new Image();
+      im.onload = function () {
+        var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0);
+        URL.revokeObjectURL(u);
+        c.toBlob(function (b) { b ? res(b) : rej(new Error('img')); }, 'image/jpeg', 0.9);
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('img')); };
+      im.src = u;
+    });
+  }
+  // bill pages first, then each document; an image gets its own A4 page
+  function mergePdf(bill, files) {
+    return loadPdfLib().then(function (L) {
+      return L.PDFDocument.create().then(function (out) {
+        function addPdf(f) {
+          return blobBuf(f).then(function (buf) { return L.PDFDocument.load(buf, { ignoreEncryption: true }); }).then(function (src) {
+            return out.copyPages(src, src.getPageIndices());
+          }).then(function (pages) { pages.forEach(function (pg) { out.addPage(pg); }); });
+        }
+        function addImg(f) {
+          var png = /png/i.test(f.type);
+          var raw = /jpe?g|png/i.test(f.type) ? Promise.resolve(f) : imgJpeg(f);
+          return raw.then(blobBuf).then(function (buf) { return png ? out.embedPng(buf) : out.embedJpg(buf); }).then(function (im) {
+            var W = 595.28, H = 841.89, m = 28, k = Math.min((W - 2 * m) / im.width, (H - 2 * m) / im.height, 1);
+            var w = im.width * k, h = im.height * k, pg = out.addPage([W, H]);
+            pg.drawImage(im, { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h });
+          });
+        }
+        return [bill].concat(files).reduce(function (p, f) {
+          return p.then(function () { return /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? addPdf(f) : addImg(f); });
+        }, Promise.resolve()).then(function () {
+          out.setTitle(bill.name.replace(/\.pdf$/i, ''));
+          return out.save();
+        }).then(function (bytes) { return new File([bytes], bill.name, { type: 'application/pdf' }); });
+      });
+    });
+  }
+  function mergeOn() { return shareFmtNow() === 'pdf' && S.share.merge !== false && attSel().length > 0; }
   function attSel() { return attList().filter(function (a) { return shareSel[a.id] && shareAttF[a.id] !== null; }); }
   function renderShareAtt() {
     var box = $('shareAtt'), L = attList();
@@ -3443,12 +3499,31 @@
       var st = shareAttF[a.id], miss = st === null;
       return '<label class="att-chk' + (miss ? ' miss' : '') + '"><input type="checkbox" data-att="' + esc(a.id) + '"' + (shareSel[a.id] && !miss ? ' checked' : '') + (miss ? ' disabled' : '') + '>' +
         '<span>' + esc(attName(a)) + '</span><small>' + (st === undefined ? 'กำลังโหลด…' : miss ? 'โหลดไม่ได้' : fmtSize(a.size)) + '</small></label>';
-    }).join('');
+    }).join('') +
+      (shareFmtNow() === 'pdf' ? '<label class="att-chk merge"><input type="checkbox" data-merge' + (S.share.merge !== false ? ' checked' : '') + '><span>รวมเป็น PDF ไฟล์เดียว</span><small>ลูกค้าเปิดไฟล์เดียวครบ</small></label>' : '');
   }
   function shareStatusNow() {
     if (!shareFile) return;
     var sel = attSel(), wait = sel.some(function (a) { return shareAttF[a.id] === undefined; });
-    setShareStatus(wait ? 'กำลังโหลดเอกสารแนบ…' : 'พร้อมส่ง · ' + shareFile.name + (sel.length ? ' + เอกสาร ' + sel.length + ' ไฟล์' : ''), wait);
+    if (wait) { setShareStatus('กำลังโหลดเอกสารแนบ…', true); return; }
+    if (mergeOn()) {
+      var key = shareJob + ':' + sel.map(function (a) { return a.id; }).join(',');
+      if (mergeFile && mergeKey === key) { setShareStatus('พร้อมส่ง · บิล + เอกสาร ' + sel.length + ' ไฟล์ รวมเป็น PDF เดียว'); return; }
+      if (mergeKey !== key) {
+        mergeKey = key; mergeFile = null;
+        var job = ++mergeJob;
+        mergePdf(shareFile, sel.map(function (a) { return shareAttF[a.id]; })).then(function (f) {
+          if (job !== mergeJob) return;
+          mergeFile = f; shareStatusNow();
+        }, function () {
+          if (job !== mergeJob) return;
+          S.share.merge = false; mergeKey = ''; renderShareAtt(); shareStatusNow();
+          toast('รวมไฟล์ไม่ได้ (ตรวจอินเทอร์เน็ต หรือ PDF ถูกล็อก) · ส่งแยกไฟล์แทน');
+        });
+      }
+      setShareStatus('กำลังรวมเป็นไฟล์เดียว…', true); return;
+    }
+    setShareStatus('พร้อมส่ง · ' + shareFile.name + (sel.length ? ' + เอกสาร ' + sel.length + ' ไฟล์' : ''));
   }
   function loadShareAtt() {
     var job = ++attJob;
@@ -3490,7 +3565,8 @@
   function shareFmtNow() { return S.share.format === 'png' ? 'png' : 'pdf'; }
   function prepareShare() {
     var job = ++shareJob, fmtNow = shareFmtNow();
-    shareFile = null;
+    shareFile = null; mergeFile = null; mergeKey = ''; mergeJob++;
+    if ($('shareAtt').innerHTML) renderShareAtt();
     Array.prototype.forEach.call(document.querySelectorAll('#shareFmt button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-fmt') === fmtNow)); });
     $('shareFmtNote').textContent = fmtNow === 'pdf' ? 'เอกสารทางการ ลูกค้าเปิดอ่านและพิมพ์ได้ทุกเครื่อง' : 'LINE แสดงบิลในแชททันที ลูกค้าไม่ต้องกดเปิดไฟล์';
     setShareStatus('กำลังเตรียมไฟล์…', true);
@@ -3531,7 +3607,7 @@
     loadShareAtt();
     prepareShare();
   }
-  function closeShare() { shareJob++; attJob++; $('shareModal').hidden = true; document.body.style.overflow = ''; }
+  function closeShare() { shareJob++; attJob++; mergeJob++; mergeFile = null; mergeKey = ''; $('shareModal').hidden = true; document.body.style.overflow = ''; }
   function fallbackShare(fs, msg) {
     fs.forEach(function (f, i) { setTimeout(function () { download(f, f.name); }, i * 500); });
     copyText(msg).then(function (ok) {
@@ -3551,6 +3627,8 @@
     prepareShare();
   });
   $('shareAtt').addEventListener('change', function (e) {
+    var mg = e.target.closest('input[data-merge]');
+    if (mg) { S.share.merge = mg.checked; saveS(); shareStatusNow(); return; }
     var c = e.target.closest('input[data-att]');
     if (!c) return;
     shareSel[c.getAttribute('data-att')] = c.checked;
@@ -3563,7 +3641,8 @@
   $('shareGo').addEventListener('click', function () {
     var f = shareFile, msg = $('shareMsg').value;
     if (!f || $('shareGo').disabled) return;
-    var fs = [f].concat(attSel().map(function (a) { return shareAttF[a.id]; }));
+    var fs = mergeOn() ? (mergeFile ? [mergeFile] : null) : [f].concat(attSel().map(function (a) { return shareAttF[a.id]; }));
+    if (!fs) return;
     if (!canShareFile(fs)) { fallbackShare(fs, msg); return; }
     copyText(msg);
     navigator.share({ files: fs, title: f.name, text: msg }).then(function () {
@@ -7420,7 +7499,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '6658caeba557';
+  var BUILD = 'a53519165f86';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
