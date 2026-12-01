@@ -1292,7 +1292,13 @@
   @media (max-width: 640px) { .past-row { flex-direction: column; gap: 6px; } .past-done { min-height: 42px; } }
   .job-chips .jc.warn { white-space: normal; max-width: 100%; line-height: 1.35; }
   .staff-warn { font-size: 0.8rem; color: #b06d00; background: rgba(229,160,26,.1); border: 1px solid rgba(229,160,26,.35); border-radius: 10px; padding: 8px 10px; margin-top: 6px; line-height: 1.5; }
-  body.viewonly .past-done, body.viewonly #homePastAll { display: none !important; }
+  body.viewonly .past-done, body.viewonly #homePastAll, body.viewonly #homeFollowG { display: none !important; }
+  .fu-row { display: flex; flex-direction: column; gap: 6px; }
+  .fu-row + .fu-row { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+  .fu-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fu-btns .btn { flex: 1 1 auto; min-height: 42px; padding: 0 10px; font-size: 0.85rem; white-space: nowrap; }
+  .fu-btns .fu-no { flex: 0 1 auto; color: #c92a2a; }
+  .fu-card h3 small { font-family: var(--font-body); font-weight: 400; font-size: 0.82rem; color: var(--muted); margin-left: 6px; }
   body.noset #setBtn { display: none !important; }
   .dv-card h2 small { font-family: var(--font-body); font-weight: 400; font-size: 0.85rem; color: var(--muted); margin-left: 6px; }
   .dv-card h2 small.late { color: #c92a2a; font-weight: 500; }
@@ -1737,6 +1743,10 @@
     <div class="todo-g dv-card" id="homeDeliv" hidden>
       <div class="todo-h"><h3 id="homeDelivH">ต้องส่งรูปลูกค้า</h3><button class="mini" type="button" id="homeDelivAll">ดูทั้งหมด</button></div>
       <div class="job-list todo-list" id="homeDelivList"></div>
+    </div>
+    <div class="todo-g fu-card" id="homeFollowG" hidden>
+      <div class="todo-h"><h3 id="homeFollowH"><span class="em">⏳</span>รอมัดจำ</h3></div>
+      <div class="job-list todo-list" id="homeFollow"></div>
     </div>
     <div class="todo-g" id="homeDueG" hidden>
       <div class="todo-h"><h3><span class="em">💰</span>ตามเก็บเงิน</h3><span class="muted" id="homeDueSum"></span></div>
@@ -2422,7 +2432,7 @@
       msg: 'สวัสดีครับ {customer}\n{company} ขอส่ง{doc} เลขที่ {no} ครับ\nงานวันที่ {eventDate} {eventTime}\nสถานที่ {venue}\nยอดรวม ฿{total}\nมัดจำ {depPct}% ฿{deposit}\nสอบถามเพิ่มเติม โทร {phone} ครับ',
       msgEn: 'Dear {customer},\nPlease find attached {doc} No. {no} from {company}.\nEvent: {eventDate} {eventTime}\nVenue: {venue}\nTotal: THB {total}\nDeposit {depPct}%: THB {deposit}\nFor any questions, please call {phone}. Thank you.'
     },
-    sheetL: {}, sheetLEn: {}, ui: {}, delivDays: '14',
+    sheetL: {}, sheetLEn: {}, ui: {}, delivDays: '14', followDays: '3',
     lineBot: { on: true, newJob: true, change: true, morning: true, hour: 8, deliv: true, unpaid: true, empty: false, oaId: '@155foeqj',
       showVenue: true, showTeam: true, showPhone: false, showNote: false, showBy: true,
       tplNew: '🆕 งานใหม่ {จำนวน} งาน', tplCancel: '❌ ยกเลิกงาน {จำนวน} งาน', tplMove: '🔁 เลื่อนวัน/เวลา {จำนวน} งาน',
@@ -2431,6 +2441,7 @@
       showMap: true, showAddr: true, week: true, pastOpen: true, missing: true, tplMorningEnd: '💪 ขอให้วันนี้ราบรื่นนะครับ',
       tplFoot: '' },
     msgs: {
+      follow: 'สวัสดีครับ {customer}\n{company} ขอติดตามใบเสนอราคา เลขที่ {no} ครับ\n📸 {job}\n📅 {date}\n💰 ยอดรวม ฿{total}\n💳 มัดจำ ฿{deposit}\nหากสะดวกยืนยันวันงาน รบกวนโอนมัดจำเพื่อล็อกคิวได้เลยครับ\nมีอะไรสอบถามหรืออยากปรับรายละเอียด แจ้งได้ตลอดครับ 🙏',
       confirm: 'สวัสดีครับ {customer}\n{company} ขอยืนยันนัด{job} ครับ\n📅 {date}\n⏰ {time}\n📍 {venue}\nทีมงานจะไปถึงก่อนเวลาเล็กน้อยเพื่อเตรียมอุปกรณ์\nหากมีการเปลี่ยนแปลง แจ้งได้ตลอดเลยครับ\nโทร {phone}',
       due: 'สวัสดีครับ {customer}\n{company} ขอแจ้งยอดงาน{job} ({date}) ครับ\nยอดรวม ฿{total}\nชำระแล้ว ฿{paid}\nยอดคงเหลือ ฿{due}\nโอนแล้วรบกวนส่งสลิปในแชทนี้ได้เลยครับ ขอบคุณครับ 🙏',
       photos: 'สวัสดีครับ {customer}\nรูปงาน{job} ({date}) เสร็จเรียบร้อยแล้วครับ 🎉\nดาวน์โหลดได้ที่ลิงก์นี้เลยครับ\n{link}\nถ้าชอบผลงาน ฝากรีวิวหรือแนะนำเพื่อนๆ ด้วยนะครับ ขอบคุณที่ใช้บริการ {company} ครับ',
@@ -4005,6 +4016,9 @@
       fText('ข้อความถึงลูกค้า (บิลภาษาไทย)', 'share.msg', { area: true, rows: 7 }) +
       fText('ข้อความถึงลูกค้า (บิลภาษาอังกฤษ)', 'share.msgEn', { area: true, rows: 7 }) +
       '<p class="set-note">ใช้ได้: {customer} {company} {doc} {no} {eventDate} {eventTime} {venue} {total} {depPct} {deposit} {phone} · บรรทัดที่ไม่มีข้อมูลจะซ่อนเอง</p>' +
+      sub('ตามใบเสนอราคา (หน้าแรก → รอมัดจำ)') +
+      fText('เตือนเมื่อส่งใบเสนอราคาไปแล้วกี่วัน', 'followDays', { mode: 'numeric', note: 'ใส่ 0 = ไม่เตือน · ใบที่ยังไม่มัดจำจะขึ้นในการ์ด "ต้องจัดการ"' }) +
+      fText('ข้อความตามลูกค้า', 'msgs.follow', { area: true, rows: 9, note: 'ใช้ได้: {customer} {company} {no} {job} {date} {time} {venue} {total} {deposit} {phone}' }) +
       sub('ข้อความจากหน้างาน') +
       fText('ยืนยันนัด', 'msgs.confirm', { area: true, rows: 7 }) +
       fText('แจ้งยอดคงเหลือ', 'msgs.due', { area: true, rows: 6 }) +
@@ -4768,6 +4782,7 @@
     $('homeMineList').innerHTML = mine.slice(0, 4).map(function (j) { return jobRow(j); }).join('') +
       (mine.length > 4 ? '<button class="btn dashed" type="button" data-gomine="1">ดูอีก ' + (mine.length - 4) + ' งาน</button>' : '');
     renderAlert(); renderInstall(); renderDay(all); renderPast(live);
+    var fuN = renderFollow(live);
     var dvl = live.map(function (j) { return { j: j, d: delivOf(j) }; }).filter(function (x) { return x.d && !x.d.done; })
       .sort(function (a, b) { return a.d.due < b.d.due ? -1 : 1; });
     var late = dvl.filter(function (x) { return x.d.late; }).length;
@@ -4778,7 +4793,7 @@
     $('homeDueG').hidden = !dueList.length;
     $('homeDue').innerHTML = dueList.length ? dueList.map(function (j) { return todoRow(j, '<span class="todo-x warn">฿' + money(jobMoney(j).due) + '</span>', true); }).join('')
       : '<div class="list-empty"><span class="big">🎉</span>ไม่มียอดค้าง เก็บเงินครบทุกงานแล้ว</div>';
-    var todoN = pastOpen(live).length + dvl.length + (viewOnly() ? 0 : dueList.length);
+    var todoN = pastOpen(live).length + dvl.length + (viewOnly() ? 0 : dueList.length + fuN);
     $('homeTodoH').innerHTML = '<span class="em">📋</span>ต้องจัดการ' + (todoN ? '<span class="n-badge">' + todoN + '</span>' : '');
     $('homeTodoOk').hidden = !!todoN;
     todoMore();
@@ -4786,6 +4801,55 @@
     $('homeImport').hidden = !orphan.length;
     if (orphan.length) $('homeImportTx').textContent = 'พบ ' + orphan.length + ' บิลที่มีวันงานแต่ยังไม่เป็นงาน กดปุ่มเพื่อสร้างงานให้';
     updateNavDot();
+  }
+  // quotes sent N+ days ago, still "รอยืนยัน", nothing paid, event not passed; 'ส่งข้อความตาม' snoozes a row N days
+  function followDaysN() { var n = Math.floor(num(S.followDays)); return n > 0 ? Math.min(n, 60) : 0; }
+  function quoteOf(j) {
+    var q = jobBills(j.id).filter(function (h) { return h.docType === 'quote'; });
+    if (!q.length) return null;
+    var first = Math.min.apply(null, q.map(function (h) { return num(h.ts) || Date.now(); }));
+    q.sort(function (a, b) { return num(b.ts) - num(a.ts); });
+    return { h: q[0], sent: first };
+  }
+  function followList(list) {
+    var n = followDaysN(), now = Date.now(), out = [];
+    if (!n) return out;
+    (list || jobs()).forEach(function (j) {
+      if (j.status !== 'tentative' || !j.id) return;
+      var d = dayDiff(j.evDate);
+      if (d != null && d < 0) return;
+      var q = quoteOf(j);
+      if (!q || jobMoney(j).paid > 0) return;
+      if (jobBills(j.id).some(function (h) { return h.docType !== 'quote'; })) return;
+      var since = Math.max(q.sent, num(j.fu));
+      if (now - since < n * 86400000) return;
+      out.push({ j: j, days: Math.floor((now - q.sent) / 86400000), fu: num(j.fu) });
+    });
+    return out.sort(function (a, b) { return b.days - a.days; });
+  }
+  function renderFollow(live) {
+    var L = viewOnly() ? [] : followList(live);
+    $('homeFollowG').hidden = !L.length;
+    $('homeFollowH').innerHTML = '<span class="em">⏳</span>ใบเสนอราคา รอมัดจำ<small>' + L.length + ' งาน</small>';
+    $('homeFollow').innerHTML = L.map(function (x) {
+      var j = x.j, m = jobMoney(j);
+      var tag = 'ส่งไป ' + x.days + ' วัน' + (x.fu ? ' · ตามแล้ว ' + Math.floor((Date.now() - x.fu) / 86400000) + ' วันก่อน' : '') + (m.total ? ' · ฿' + money(m.total).replace(/\.00$/, '') : '');
+      return '<div class="fu-row">' + todoRow(j, '<span class="todo-x warn">' + esc(tag) + '</span>') +
+        '<div class="fu-btns"><button class="btn" type="button" data-fumsg="' + esc(j.id) + '">💬 ส่งข้อความตาม</button>' +
+        '<button class="btn" type="button" data-fuok="' + esc(j.id) + '">✓ จองแล้ว</button>' +
+        '<button class="btn fu-no" type="button" data-funo="' + esc(j.id) + '" aria-label="ลูกค้าไม่เอา ' + esc(jobName(j)) + '">✕ ไม่เอา</button></div></div>';
+    }).join('');
+    return L.length;
+  }
+  function setJobFields(id, f, msg) {
+    var arr = jobs(), j = null;
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) { j = arr[i]; break; }
+    if (!j) return null;
+    Object.keys(f).forEach(function (k) { j[k] = f[k]; });
+    j.ts = Date.now(); j.by = meName(); j.byId = devId();
+    jobsSave(arr); refreshPages();
+    if (msg) toast(msg);
+    return j;
   }
   function pastOpen(list) { return (list || jobs()).filter(function (j) { var d = dayDiff(j.evDate); return j.status === 'booked' && d != null && d < 0; }).sort(byDate); }
   function renderPast(live) {
@@ -4806,7 +4870,7 @@
   // each to-do group shows 3 rows; "ดูอีก" opens the rest in place
   var TODO_SHOW = 3, todoOpen = {};
   function todoMore() {
-    ['homePastList', 'homeDelivList', 'homeDue'].forEach(function (id) {
+    ['homePastList', 'homeDelivList', 'homeFollow', 'homeDue'].forEach(function (id) {
       var el = $(id), extra = el.children.length - TODO_SHOW, b = el.nextElementSibling;
       if (b && b.classList.contains('todo-more')) b.remove();
       el.classList.toggle('all', !!todoOpen[id]);
@@ -4815,6 +4879,18 @@
   }
   $('homeBkBtn').addEventListener('click', function () { backup(); renderHome(); });
   $('homeTodo').addEventListener('click', function (e) {
+    var fm = e.target.closest('[data-fumsg]'), fo = e.target.closest('[data-fuok]'), fn = e.target.closest('[data-funo]');
+    if (fm) { openMsg(jobById(fm.getAttribute('data-fumsg')), 'follow'); return; }
+    if (fo) {
+      var oid = fo.getAttribute('data-fuok');
+      if (setJobFields(oid, { status: 'booked' }, 'เปลี่ยนเป็นจองแล้ว ✓ บันทึกเงินมัดจำได้เลย')) openPay(oid);
+      return;
+    }
+    if (fn) {
+      var nid = fn.getAttribute('data-funo'), nj = jobById(nid);
+      if (nj) confirmBox('ลูกค้าไม่จอง "' + jobName(nj) + '"?', 'งานจะเปลี่ยนเป็น "ยกเลิก" และวันนั้นว่างรับงานอื่น · เปลี่ยนกลับได้ในหน้างาน', 'ยกเลิกงาน', function () { setJobFields(nid, { status: 'cancel' }, 'ยกเลิกงานแล้ว · วันนั้นว่างแล้ว'); });
+      return;
+    }
     var b = e.target.closest('[data-more]');
     if (b) { var id = b.getAttribute('data-more'); todoOpen[id] = !todoOpen[id]; todoMore(); }
   });
@@ -7514,7 +7590,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '4d05b143e985';
+  var BUILD = 'a9c02206e13c';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
@@ -7675,11 +7751,17 @@
     var who = String(j.cName || '').trim(), m = jobMoney(j), d = delivOf(j);
     if (who && !/^(คุณ|นาย|นาง|น\.ส\.|ดร\.|บริษัท|หจก|ห้าง|ร้าน|โรงแรม|โรงเรียน|มูลนิธิ|สมาคม|มหาวิทยาลัย)/.test(who)) who = 'คุณ' + who;
     var dueBy = d && !d.done ? thaiShort(d.due) : j.evDate ? thaiShort(addDaysISO(j.evDate, delivDaysN())) : '';
-    return {
+    var out = {
       customer: who, company: S.company.name, job: j.title || 'ของคุณ', date: j.evDate ? eventDate(j.evDate, false) : '', time: eventTime(j),
       venue: String(j.evVenue || '').trim(), total: m.total ? money(m.total) : '', paid: m.paid ? money(m.paid) : '', due: m.total ? money(m.due) : '',
-      link: String((j.deliv && j.deliv.link) || '').trim(), deliverBy: dueBy, phone: S.company.phone
+      link: String((j.deliv && j.deliv.link) || '').trim(), deliverBy: dueBy, phone: S.company.phone, no: '', deposit: ''
     };
+    var q = j.id ? quoteOf(j) : null;
+    if (q) {
+      out.no = q.h.no || '';
+      try { var t = q.h.state ? totals(q.h.state) : null; if (t && t.deposit) out.deposit = money(t.deposit) + (t.depPct ? ' (' + t.depPct + '%)' : ''); } catch (e) {}
+    }
+    return out;
   }
   function msgFill(tpl, vals) {
     return String(tpl || '').split('\n').map(function (line) {
@@ -7694,10 +7776,11 @@
     $('msgText').value = msgFill(msgs[msgKind] || DEFAULTS.msgs[msgKind], v);
     var warn = '';
     if (msgKind === 'photos' && !v.link) warn = 'ยังไม่มีลิงก์รูป ใส่ในช่อง "ลิงก์รูป" ของงาน';
-    if ((msgKind === 'due' || msgKind === 'accept') && !v.total) warn = 'งานนี้ยังไม่มีราคา ข้อความจะไม่มีบรรทัดยอดเงิน';
+    if ((msgKind === 'due' || msgKind === 'accept' || msgKind === 'follow') && !v.total) warn = 'งานนี้ยังไม่มีราคา ข้อความจะไม่มีบรรทัดยอดเงิน';
     if (msgQueue.length > 1) warn = (warn ? warn + ' · ' : '') + 'งานพรุ่งนี้ ' + (msgQueue.indexOf(j) + 1) + ' จาก ' + msgQueue.length + ' · ส่งแล้วกด "งานถัดไป"';
     $('msgHint').textContent = warn;
-    $('msgTitle').textContent = 'ส่งข้อความถึง ' + (v.customer || 'ลูกค้า');
+    $('msgTitle').textContent = (msgKind === 'follow' ? 'ตามใบเสนอราคา · ' : 'ส่งข้อความถึง ') + (v.customer || 'ลูกค้า');
+    $('msgKind').hidden = msgKind === 'follow';
     $('msgShare').hidden = !navigator.share;
     var nx = $('msgNext');
     if (msgQueue.length > 1 && msgQueue.indexOf(j) < msgQueue.length - 1) {
@@ -7724,16 +7807,24 @@
     if (e.target === this) { nudge(this.firstElementChild); return; }
     if (e.target.closest('#msgNext')) { var i = msgQueue.indexOf(msgJob); if (msgQueue[i + 1]) { msgJob = msgQueue[i + 1]; renderMsg(); } }
   });
+  function followSent() {
+    if (msgKind !== 'follow' || !msgJob || !msgJob.id) return;
+    var n = followDaysN();
+    setJobFields(msgJob.id, { fu: Date.now() });
+    if (n) setTimeout(function () { toast('ซ่อนรายการนี้ไว้ ' + n + ' วัน ถ้ายังไม่มัดจำจะเตือนอีกครั้ง'); }, 2500);
+  }
   $('msgCopy').addEventListener('click', function () {
+    followSent();
     copyText($('msgText').value).then(function (ok) { toast(ok ? 'คัดลอกข้อความแล้ว: เปิดแชทลูกค้าแล้ววางได้เลย' : 'คัดลอกไม่ได้ ลองกดค้างที่ข้อความแล้วคัดลอกเอง'); });
   });
   $('msgLine').addEventListener('click', function () {
     var tx = $('msgText').value;
     copyText(tx);
+    followSent();
     window.open('https://line.me/R/share?text=' + encodeURIComponent(tx), '_blank', 'noopener');
     toast('เปิด LINE แล้ว: เลือกแชทลูกค้าแล้วกดส่ง (ข้อความถูกคัดลอกไว้ด้วย)');
   });
-  $('msgShare').addEventListener('click', function () { if (navigator.share) navigator.share({ text: $('msgText').value }).catch(function () {}); });
+  $('msgShare').addEventListener('click', function () { if (navigator.share) navigator.share({ text: $('msgText').value }).then(followSent, function () {}); });
 
   // ================= selling: booking form, price list, job from the customer's reply =================
   var sellKind = 'form';
