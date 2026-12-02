@@ -1891,13 +1891,15 @@
         </div>
       </div>
       <div class="field" id="vWrap" hidden>
-        <label for="vD">ยืนราคาถึง</label>
+        <label class="toggle"><input type="checkbox" id="vOn"> <span>แสดง "ยืนราคาถึง" บนใบเสนอราคา</span></label>
+        <div id="vBox" hidden>
         <div class="date3">
           <select id="vD" aria-label="ยืนราคาถึง วัน"></select>
           <select id="vM" aria-label="ยืนราคาถึง เดือน"></select>
           <select id="vY" aria-label="ยืนราคาถึง ปี พ.ศ."></select>
         </div>
         <div class="hint"><span id="vHint"></span> <button class="mini" type="button" id="vReset" hidden>ใช้ค่าเริ่มต้น</button></div>
+        </div>
       </div>
       <div class="field">
         <label for="pay" data-l="fPay">ชำระโดย</label>
@@ -2645,14 +2647,13 @@
   var DEN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var DTH = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
   function isoParts(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? { y: +m[1], m: +m[2], d: +m[3] } : null; }
-  // a quote's price holds for S.quoteDays days after its date (0 = not shown)
-  function quoteDaysN() { var n = Math.floor(num(S.quoteDays)); return n > 0 ? Math.min(n, 365) : 0; }
+  // "ยืนราคาถึง" is off by default and switched on per quote (state.showValid); it then holds for S.quoteDays days after the date
+  function quoteDaysN() { var n = Math.floor(num(S.quoteDays)); return n > 0 ? Math.min(n, 365) : 7; }
   function validUntil(s) {
-    if (!s || s.docType !== 'quote') return '';
+    if (!s || s.docType !== 'quote' || s.showValid !== true) return '';
     if (isoParts(s.validTo)) return s.validTo;
-    var n = quoteDaysN();
-    if (!n || !isoParts(s.date)) return '';
-    return addDaysISO(s.date, n);
+    if (!isoParts(s.date)) return '';
+    return addDaysISO(s.date, quoteDaysN());
   }
   function docDate(iso, en) {
     var p = isoParts(iso);
@@ -3048,7 +3049,10 @@
     var on = state.docType === 'quote';
     $('vWrap').hidden = !on;
     if (!on) return;
-    var v = validUntil(state) || addDaysISO(state.date || todayISO(), 7), p = isoParts(v), thisYear = new Date().getFullYear();
+    var show = state.showValid === true;
+    $('vOn').checked = show; $('vBox').hidden = !show;
+    if (!show) return;
+    var v = validUntil(state) || addDaysISO(state.date || todayISO(), quoteDaysN()), p = isoParts(v), thisYear = new Date().getFullYear();
     var vY = $('vY'), vM = $('vM'), vD = $('vD');
     vY.innerHTML = '';
     for (var yy = Math.min(p.y, thisYear - 1); yy <= Math.max(p.y, thisYear + 3); yy++) vY.add(new Option(String(yy + 543), String(yy)));
@@ -3059,7 +3063,7 @@
     for (var dd = 1; dd <= days; dd++) vD.add(new Option(String(dd), String(dd)));
     vY.value = String(p.y); vM.value = String(p.m); vD.value = String(p.d);
     var own = !!isoParts(state.validTo), n = quoteDaysN();
-    $('vHint').textContent = (own ? 'กำหนดเองสำหรับใบนี้' : n ? 'ค่าเริ่มต้น ' + n + ' วันหลังวันที่ออกใบ' : 'ยังไม่แสดงบนใบ · เลือกวันเพื่อแสดง') + (v < (state.date || '') ? ' · ⚠ ก่อนวันที่ออกใบ' : '');
+    $('vHint').textContent = (own ? 'กำหนดเองสำหรับใบนี้' : 'ค่าเริ่มต้น ' + n + ' วันหลังวันที่ออกใบ') + (v < (state.date || '') ? ' · ⚠ ก่อนวันที่ออกใบ' : '');
     $('vReset').hidden = !own;
   }
   function readValid() {
@@ -3069,6 +3073,7 @@
     renderValid(); persist(); draw();
   }
   ['vD', 'vM', 'vY'].forEach(function (id) { $(id).addEventListener('change', readValid); });
+  $('vOn').addEventListener('change', function () { if (this.checked) state.showValid = true; else delete state.showValid; renderValid(); persist(); draw(); });
   $('vReset').addEventListener('click', function () { delete state.validTo; renderValid(); persist(); draw(); });
 
   function renderPay() {
@@ -3841,7 +3846,7 @@
       var to = a === 'conv' ? b.getAttribute('data-to') : h.docType;
       s.docType = to; s.date = todayISO(); s.nos = counters;
       if (a === 'dup') s.jobId = '';
-      delete s.hid; delete s.validTo;
+      delete s.hid; delete s.validTo; delete s.showValid;
       ensureNos(s);
       s.nos[to] = nextFree(to, s.nos[to]);
       if (a === 'conv') {
@@ -4079,7 +4084,7 @@
       fText('ข้อความถึงลูกค้า (บิลภาษาอังกฤษ)', 'share.msgEn', { area: true, rows: 7 }) +
       '<p class="set-note">ใช้ได้: {customer} {company} {doc} {no} {eventDate} {eventTime} {venue} {total} {depPct} {deposit} {phone} · บรรทัดที่ไม่มีข้อมูลจะซ่อนเอง</p>' +
       sub('ใบเสนอราคา: ยืนราคาและการตามลูกค้า') +
-      fText('ยืนราคากี่วันหลังวันที่ออกใบ', 'quoteDays', { mode: 'numeric', note: 'ขึ้น "ยืนราคาถึง …" บนใบเสนอราคา · ใส่ 0 = ไม่แสดง' }) +
+      fText('ยืนราคากี่วันหลังวันที่ออกใบ', 'quoteDays', { mode: 'numeric', note: 'ใช้เมื่อเปิด "ยืนราคาถึง" ในใบเสนอราคาใบนั้น (ค่าเริ่มต้นปิด) · แก้วันเองได้ทีละใบ' }) +
       fText('เตือนเมื่อส่งใบเสนอราคาไปแล้วกี่วัน', 'followDays', { mode: 'numeric', note: 'ใส่ 0 = ไม่เตือน · ใบที่ยังไม่มัดจำจะขึ้นในการ์ด "ต้องจัดการ"' }) +
       fText('ข้อความตามลูกค้า', 'msgs.follow', { area: true, rows: 10, note: 'ใช้ได้: {customer} {company} {no} {job} {date} {time} {venue} {total} {deposit} {validUntil} {phone}' }) +
       sub('ข้อความจากหน้างาน') +
@@ -7688,7 +7693,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '99a89b3e5e7e';
+  var BUILD = 'e52a51796c47';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
