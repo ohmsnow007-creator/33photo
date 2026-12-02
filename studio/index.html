@@ -6940,6 +6940,39 @@
       : r.why === 'fail' ? '❌ บอทส่งไม่สำเร็จ · ' + t(r.at) + '<small>เช็กว่ารหัส LINE_TOKEN ใน GitHub ถูกต้อง หรือโควตาข้อความเดือนนี้หมดหรือยัง' + link(r.url, 'ดูรายละเอียด') + '</small>'
       : '❌ ติดต่อ GitHub ไม่ได้<small>เช็กอินเทอร์เน็ตแล้วลองใหม่</small>';
   }
+  // GitHub often starts the bot's scheduled runs hours late or skips a whole day. Any device that opens the app after the
+  // morning time checks the bot's log; if no morning summary went out today it starts the bot once in "schedule" mode,
+  // which still sends at most one summary a day (the bot checks its own log, and the workflow queues morning runs one by one).
+  var LB_WAKE_KEY = 'bill33suite.lbWake', LB_WAKE_GRACE = 40, lbWaking = false;
+  function lbMorningToday(st) {
+    var log = st && Array.isArray(st.log) ? st.log : [], today = todayISO();
+    return log.some(function (e) { return e && e.kind === 'morning' && e.ok && typeof e.at === 'number' && isoOf(new Date(e.at)) === today; });
+  }
+  function lbWake(now) {
+    now = now || new Date();
+    if (lbWaking || lbBusy || !syncOn() || viewOnly()) return Promise.resolve('off');
+    var c = lineCfg();
+    if (!c.on || !c.morning) return Promise.resolve('off');
+    var mins = now.getHours() * 60 + now.getMinutes();
+    if (mins < c.hour * 60 + LB_WAKE_GRACE || now.getHours() >= 17) return Promise.resolve('early');
+    var today = isoOf(now), w = lsGet(LB_WAKE_KEY, null);
+    if (w && w.day === today) return Promise.resolve('done');
+    lbWaking = true;
+    return lbLoadStatus(true).then(function (st) {
+      if (!st && lbStatErr === 'net') return 'net'; // try again on the next open
+      if (lbMorningToday(st)) { lsSet(LB_WAKE_KEY, { day: today, sent: 'bot' }); return 'sent'; }
+      return ghReq('POST', LB_WF + '/dispatches', { ref: 'main', inputs: { mode: 'schedule' } }).then(function () {
+        lsSet(LB_WAKE_KEY, { day: today, sent: 'wake', at: Date.now() }); return 'woke';
+      }, function (e) {
+        var perm = e && (e.status === 403 || e.status === 404 || e.status === 422);
+        if (perm) lsSet(LB_WAKE_KEY, { day: today, sent: 'perm' });
+        return perm ? 'perm' : 'net';
+      });
+    }).then(function (r) { lbWaking = false; return r; }, function () { lbWaking = false; return 'net'; });
+  }
+  setTimeout(function () { lbWake(); }, 8000);
+  setInterval(function () { if (!document.hidden) lbWake(); }, 10 * 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { lbWake(); }, 3000); });
   function lineRun(mode, extra) {
     if (!syncOn() || lbBusy) return Promise.resolve(null);
     lbBusy = mode; lbPaint();
@@ -7655,7 +7688,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'd0299d76e141';
+  var BUILD = '99a89b3e5e7e';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
@@ -8297,7 +8330,7 @@
   } else if (syncOn()) syncNow({ pull: true });
   if (window.__fromPro) setTimeout(function () { toast('นำข้อมูลจากบิล Pro ในเครื่องนี้มาให้แล้ว'); }, 400);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreview);
-  window.__billPro = { icsOf: function (j) { return icsOf(j); }, renderHome: function () { renderHome(); }, renderSettings: function () { renderSettings(); }, attAddFile: function (f) { return attAddFile(f); }, openShare: function () { openShare(); }, forgetLastJobs: function () { lastJobs = null; }, lbLoadStatus: function (f) { return lbLoadStatus(f); }, saveS: function () { saveS(); }, renderCanvas: renderCanvas, S: function () { return S; }, state: function () { return state; },
+  window.__billPro = { icsOf: function (j) { return icsOf(j); }, renderHome: function () { renderHome(); }, renderSettings: function () { renderSettings(); }, attAddFile: function (f) { return attAddFile(f); }, openShare: function () { openShare(); }, forgetLastJobs: function () { lastJobs = null; }, lbLoadStatus: function (f) { return lbLoadStatus(f); }, lbWake: function (d) { return lbWake(d); }, saveS: function () { saveS(); }, renderCanvas: renderCanvas, S: function () { return S; }, state: function () { return state; },
     sheetHTML: sheetHTML, applySheetVars: applySheetVars, fitA4: fitA4,
     goPage: goPage, jobs: jobs, jobMoney: jobMoney, openJob: openJob, openPay: openPay,
     mergeSettings: mergeSettings, invite: function () { return INV; }, teamRaw: teamRaw, openDevice: openDevice, BUILD: function () { return BUILD; }, teamNames: teamNames, staffNames: staffNames, syncNow: syncNow, sync: function () { return { state: syncState, err: syncErr, SY: SY }; },
