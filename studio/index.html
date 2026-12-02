@@ -118,13 +118,14 @@
     .form-col.tab-active { display: grid; }
     .preview-col { display: none; }
     .preview-col.tab-active { display: block; }
-    .app { padding-block: 16px 180px; }
+    .app { padding-block: 16px 120px; }
   }
   @media (min-width: 960px) {
     .tabbar { display: none !important; }
     .form-col, .preview-col { display: grid !important; }
   }
 
+  .tabbar { display: none !important; } /* the switch lives in the bottom bar now (#barView) */
   .tabbar {
     position: fixed; left: 0; right: 0; z-index: 21;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 72px);
@@ -492,7 +493,44 @@
   .chipbtn:hover { border-color: var(--muted); }
   @media (max-width: 480px) { .chipbtn .cl { display: none; } .chipbtn { padding: 0 11px; } }
   .seg { grid-template-columns: repeat(var(--n, 2), 1fr); }
-  .item-tools { display: flex; gap: 6px; justify-content: flex-end; margin-top: -2px; }
+  /* ---- bill page tidy (phone first) ---- */
+  .ic { flex: none; vertical-align: -0.15em; }
+  .lbl-ic { display: inline-flex; align-items: center; gap: 6px; }
+  .mo-t { display: inline-flex; align-items: center; gap: 8px; }
+  .draft-row .btn, .draft-row .dr-t b { display: inline-flex; align-items: center; gap: 6px; }
+  .draft-row .dr-t .ic { margin-right: 4px; }
+  .draft-card h2 .ic { color: #b35c00; }
+  /* item card: number · name · ⋯ on one row, qty and price the same height, tools only when asked */
+  .item .grid2 { align-items: start; }
+  .item .more { flex: none; width: 46px; height: 46px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .item .more:hover, .item .more[aria-expanded="true"] { color: var(--fg); border-color: var(--muted); }
+  .item-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; border-top: 1px dashed var(--border); padding-top: 10px; }
+  .item-tools .mini { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 6px; color: var(--fg); }
+  .item-tools .mini:disabled { opacity: .4; cursor: default; }
+  .item-tools .mini.danger { color: var(--danger); }
+  /* quick event days: one row that scrolls sideways, gone once a date is picked */
+  .qchips-slot .qchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -2px 0 0; padding-bottom: 2px; }
+  .qchips-slot .qchips::-webkit-scrollbar { display: none; }
+  .qchips-slot .qchips-wide .qchip { flex: none; }
+  #evVenue { min-height: 46px; resize: none; overflow: hidden; }
+  /* VAT / WHT and the option switches: same switch as in settings */
+  .form-col .toggle.sw { justify-content: space-between; gap: 14px; min-height: 56px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--field); }
+  .form-col .toggle.sw .tg-tx small { color: var(--muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+  .form-col .toggle.sw input { -webkit-appearance: none; appearance: none; width: 48px; height: 28px; min-height: 0; padding: 0; margin: 0; flex: none;
+    border: 0; border-radius: 14px; background: var(--border); position: relative; cursor: pointer; transition: background .2s; }
+  .form-col .toggle.sw input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+  .form-col .toggle.sw input:checked { background: var(--hl); }
+  .form-col .toggle.sw input:checked::after { transform: translateX(20px); }
+  .form-col .toggle.sw input:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
+  #stSum { gap: 10px; }
+  /* one bottom bar: the total is also the "ดูบิล" switch on a phone */
+  .savebar-total { font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 4px 0; cursor: pointer; display: block; }
+  .savebar-total small { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .bar-go { font-family: var(--font-display); font-size: 0.74rem; color: var(--hl); border: 1px solid currentColor; border-radius: 10px; padding: 0 7px; line-height: 1.5; }
+  .savebar-total.pv #barLabel { display: none; }
+  .more-opts { display: block; }
+  @media (min-width: 960px) { .savebar-total { cursor: default; } .bar-go { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .form-col .toggle.sw input, .form-col .toggle.sw input::after { transition: none; } }
   .mini {
     font: inherit; font-size: 0.82rem; min-height: 38px; padding: 0 12px; border-radius: 9px; white-space: nowrap;
     border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;
@@ -1889,7 +1927,7 @@
     <section class="card bill-top">
       <div class="seg" id="docSeg" role="group" aria-label="ประเภทเอกสาร"></div>
       <div class="field">
-        <label for="jobSel">📋 ดึงข้อมูลจากงาน</label>
+        <label for="jobSel" class="lbl-ic"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>ดึงข้อมูลจากงาน</label>
         <div class="job-link">
           <select id="jobSel"></select>
           <button type="button" class="btn" id="jobOpen" hidden>ดูงาน</button>
@@ -1898,52 +1936,6 @@
       </div>
       <div class="draft-row" id="draftRow"><span class="dr-t" id="draftRowT"></span><button class="btn" type="button" id="draftSave"></button></div>
     </section>
-
-    <details class="card more-opts" id="billMore">
-      <summary><span class="mo-t">⚙️ ตัวเลือกเพิ่มเติม</span><small id="billMoreSum"></small></summary>
-      <div class="mo-in">
-      <div class="field">
-        <label for="billNo" data-l="fNo">เลขที่</label>
-        <input id="billNo" type="text" autocomplete="off">
-        <div class="no-hint" id="noHint" hidden>เลขนี้มีในประวัติแล้ว บันทึกครั้งนี้จะอัปเดตรายการเดิม</div>
-      </div>
-      <div class="field">
-        <label for="dD" data-l="fDate">วันที่</label>
-        <div class="date3">
-          <select id="dD" aria-label="วัน"></select>
-          <select id="dM" aria-label="เดือน"></select>
-          <select id="dY" aria-label="ปี พ.ศ."></select>
-        </div>
-      </div>
-      <div class="field" id="vWrap" hidden>
-        <label class="toggle"><input type="checkbox" id="vOn"> <span>แสดง "ยืนราคาถึง" บนใบเสนอราคา</span></label>
-        <div id="vBox" hidden>
-        <div class="date3">
-          <select id="vD" aria-label="ยืนราคาถึง วัน"></select>
-          <select id="vM" aria-label="ยืนราคาถึง เดือน"></select>
-          <select id="vY" aria-label="ยืนราคาถึง ปี พ.ศ."></select>
-        </div>
-        <div class="hint"><span id="vHint"></span> <button class="mini" type="button" id="vReset" hidden>ใช้ค่าเริ่มต้น</button></div>
-        </div>
-      </div>
-      <div class="field">
-        <label for="pay" data-l="fPay">ชำระโดย</label>
-        <div class="item-top">
-          <select id="pay"></select>
-          <button type="button" class="btn" id="payEdit" hidden>แก้ข้อความ</button>
-        </div>
-      </div>
-      <label class="toggle"><input type="checkbox" id="showPay"> <span>แสดง "ชำระโดย" บนบิล</span></label>
-      <div class="field">
-        <span class="lbl" data-l="fLang">ภาษาบนบิล</span>
-        <div class="seg" id="langSeg" role="group" aria-label="ภาษาบนบิล" style="--n:2">
-          <button type="button" data-lang="th" aria-pressed="true">ไทย</button>
-          <button type="button" data-lang="en" aria-pressed="false">English</button>
-        </div>
-      </div>
-      <div class="field"><label for="notes" data-l="secNotes">หมายเหตุ</label><textarea id="notes" rows="3" placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)"></textarea></div>
-      </div>
-    </details>
 
     <section class="card step" id="stCust">
       <h2><span class="step-n" aria-hidden="true">1</span><span data-l="secCust">ข้อมูลลูกค้า</span><small class="step-v" id="stCustV"></small></h2>
@@ -1984,20 +1976,66 @@
         <div class="hint" id="evDateHint"></div>
         <div class="ev-clash" id="evClash" hidden></div>
       </div>
+      <div class="qchips-slot" data-qfor="evDate"></div>
       <div class="grid2">
         <div class="field"><label for="evStart" data-l="fEvStart">เริ่ม</label><input id="evStart" type="time"></div>
         <div class="field"><label for="evEnd" data-l="fEvEnd">ถึง</label><input id="evEnd" type="time"></div>
       </div>
-      <div class="field qchips-slot" data-qfor="evDate"><label>⚡ เลือกวันงานแบบเร็ว</label></div>
-      <div class="field"><label for="evVenue" data-l="fEvVenue">สถานที่จัดงาน</label><textarea id="evVenue" rows="2" placeholder="เช่น โรงแรม... ห้องบอลรูม ชั้น 2"></textarea></div>
+      <div class="field"><label for="evVenue" data-l="fEvVenue">สถานที่จัดงาน</label><textarea id="evVenue" rows="1" data-grow="1" placeholder="เช่น โรงแรม... ห้องบอลรูม ชั้น 2"></textarea></div>
     </section>
 
     <section class="card step" id="stSum">
       <h2><span class="step-n" aria-hidden="true">4</span><span data-l="secSum">สรุปยอด</span><small class="step-v" id="stSumV"></small></h2>
       <div class="field"><label for="discount" data-l="fDisc">ส่วนลด (บาท)</label><input id="discount" class="num" type="text" inputmode="decimal" placeholder="0"></div>
-      <label class="toggle"><input type="checkbox" id="vat"> <span id="vatLbl">คิดภาษีมูลค่าเพิ่ม 7%</span></label>
-      <label class="toggle"><input type="checkbox" id="wht"> <span id="whtLbl">หักภาษี ณ ที่จ่าย 3%</span></label>
+      <label class="toggle sw"><input type="checkbox" id="vat"> <span class="tg-tx"><span id="vatLbl">คิดภาษีมูลค่าเพิ่ม 7%</span><small id="vatAmt"></small></span></label>
+      <label class="toggle sw"><input type="checkbox" id="wht"> <span class="tg-tx"><span id="whtLbl">หักภาษี ณ ที่จ่าย 3%</span><small id="whtAmt"></small></span></label>
     </section>
+
+    <details class="card more-opts" id="billMore">
+      <summary><span class="mo-t"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>ตัวเลือกเพิ่มเติม</span><small id="billMoreSum"></small></summary>
+      <div class="mo-in">
+      <div class="field">
+        <label for="billNo" data-l="fNo">เลขที่</label>
+        <input id="billNo" type="text" autocomplete="off">
+        <div class="no-hint" id="noHint" hidden>เลขนี้มีในประวัติแล้ว บันทึกครั้งนี้จะอัปเดตรายการเดิม</div>
+      </div>
+      <div class="field">
+        <label for="dD" data-l="fDate">วันที่</label>
+        <div class="date3">
+          <select id="dD" aria-label="วัน"></select>
+          <select id="dM" aria-label="เดือน"></select>
+          <select id="dY" aria-label="ปี พ.ศ."></select>
+        </div>
+      </div>
+      <div class="field" id="vWrap" hidden>
+        <label class="toggle sw"><input type="checkbox" id="vOn"> <span class="tg-tx">แสดง "ยืนราคาถึง" บนใบเสนอราคา</span></label>
+        <div id="vBox" hidden>
+        <div class="date3">
+          <select id="vD" aria-label="ยืนราคาถึง วัน"></select>
+          <select id="vM" aria-label="ยืนราคาถึง เดือน"></select>
+          <select id="vY" aria-label="ยืนราคาถึง ปี พ.ศ."></select>
+        </div>
+        <div class="hint"><span id="vHint"></span> <button class="mini" type="button" id="vReset" hidden>ใช้ค่าเริ่มต้น</button></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pay" data-l="fPay">ชำระโดย</label>
+        <div class="item-top">
+          <select id="pay"></select>
+          <button type="button" class="btn" id="payEdit" hidden>แก้ข้อความ</button>
+        </div>
+      </div>
+      <label class="toggle sw"><input type="checkbox" id="showPay"> <span class="tg-tx">แสดง "ชำระโดย" บนบิล</span></label>
+      <div class="field">
+        <span class="lbl" data-l="fLang">ภาษาบนบิล</span>
+        <div class="seg" id="langSeg" role="group" aria-label="ภาษาบนบิล" style="--n:2">
+          <button type="button" data-lang="th" aria-pressed="true">ไทย</button>
+          <button type="button" data-lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+      <div class="field"><label for="notes" data-l="secNotes">หมายเหตุ</label><textarea id="notes" rows="3" placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)"></textarea></div>
+      </div>
+    </details>
 
   </div>
 
@@ -2016,7 +2054,7 @@
 
 <div class="savebar">
   <div class="savebar-in">
-    <div class="savebar-total"><small id="barLabel">ยอดชำระ</small><b id="barTotal">฿0</b></div>
+    <button class="savebar-total" id="barView" type="button" aria-controls="panel-preview"><small><span id="barLabel">ยอดชำระ</span><span class="bar-go" id="barGo">ดูบิล ›</span></small><b id="barTotal">฿0</b></button>
     <button class="btn" id="pngBtn" type="button" data-l="btnPngShort">รูปภาพ</button>
     <button class="btn" id="savePdf" type="button" data-l="btnSave">บันทึก PDF</button>
     <button class="btn primary" id="shareBtn" type="button">
@@ -2929,7 +2967,7 @@
       fitA4(previewSheet);
       fitPreview();
       $('barTotal').textContent = '฿' + money(totals().grand);
-      renderDraftRow();
+      renderDraftRow(); renderTaxAmt();
       var no = curNo();
       $('noHint').hidden = !(no && histHas(state.docType, no));
       renderSvcChips(); billSteps();
@@ -2943,6 +2981,9 @@
   var tabForm = $('tab-form'), tabPreview = $('tab-preview'), panelForm = $('panel-form'), panelPreview = $('panel-preview');
   function switchTab(to) {
     var f = to === 'form';
+    $('barGo').textContent = f ? 'ดูบิล ›' : '‹ กลับไปกรอก';
+    $('barView').setAttribute('aria-label', f ? 'ดูตัวอย่างบิล' : 'กลับไปกรอกข้อมูล');
+    $('barView').classList.toggle('pv', !f);
     tabForm.setAttribute('aria-selected', String(f));
     tabPreview.setAttribute('aria-selected', String(!f));
     panelForm.classList.toggle('tab-active', f);
@@ -2951,6 +2992,10 @@
   }
   tabForm.addEventListener('click', function () { switchTab('form'); });
   tabPreview.addEventListener('click', function () { switchTab('preview'); });
+  $('barView').addEventListener('click', function () {
+    if (window.matchMedia && window.matchMedia('(min-width: 960px)').matches) return; // both panels show on a computer
+    switchTab(panelForm.classList.contains('tab-active') ? 'preview' : 'form'); window.scrollTo(0, 0);
+  });
   $('zoomToggle').addEventListener('click', function () {
     zoomedIn = !zoomedIn;
     this.textContent = zoomedIn ? 'ย่อ' : 'ขยาย';
@@ -3132,7 +3177,12 @@
     $('showPay').checked = state.showPay !== false;
     $('wht').checked = !!state.wht;
     renderDoc(); renderDate(); renderValid(); renderPay(); renderItems(); renderCustomers(); updateEvHint(); renderJobSel();
+    growAll();
   }
+  // one-line boxes that grow while typing (venue)
+  function grow(el) { el.style.height = 'auto'; if (el.scrollHeight) el.style.height = el.scrollHeight + 2 + 'px'; else el.style.height = ''; }
+  function growAll() { Array.prototype.forEach.call(document.querySelectorAll('textarea[data-grow]'), grow); }
+  document.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('textarea[data-grow]')) grow(e.target); });
   simple.forEach(function (id) {
     $(id).addEventListener('input', function () {
       state[id] = this.value; persist(); draw();
@@ -3191,16 +3241,17 @@
       '<div class="item-top"><div class="item-no">' + (i + 1) + '</div>' +
       '<label class="sr" for="svc' + i + '">รายการที่ ' + (i + 1) + '</label><select id="svc' + i + '"></select>' +
       '<button type="button" class="btn edit">แก้ชื่อ</button>' +
-      '<button type="button" class="del" aria-label="ลบรายการที่ ' + (i + 1) + '">×</button></div>' +
+      '<button type="button" class="more" aria-expanded="false" aria-label="จัดการรายการที่ ' + (i + 1) + '"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>' +
       '<div class="hint det-hint" hidden></div>' +
       '<div class="grid2">' +
         '<div class="field"><label for="hrs' + i + '">' + esc(S.sheetL.thQty) + '</label><input id="hrs' + i + '" type="text" placeholder="1.30" autocomplete="off"><div class="hint"></div></div>' +
         '<div class="field"><label for="prc' + i + '">' + esc(S.sheetL.thPrice) + '</label><input id="prc' + i + '" class="num" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>' +
       '</div>' +
-      '<div class="item-tools">' +
-        '<button type="button" class="mini" data-a="up" aria-label="เลื่อนขึ้น"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
-        '<button type="button" class="mini" data-a="down" aria-label="เลื่อนลง"' + (i === state.items.length - 1 ? ' disabled' : '') + '>↓</button>' +
-        '<button type="button" class="mini" data-a="dup">ทำซ้ำ</button>' +
+      '<div class="item-tools" hidden>' +
+        '<button type="button" class="mini" data-a="up"' + (i === 0 ? ' disabled' : '') + '><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>ขึ้น</button>' +
+        '<button type="button" class="mini" data-a="down"' + (i === state.items.length - 1 ? ' disabled' : '') + '><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>ลง</button>' +
+        '<button type="button" class="mini" data-a="dup"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>ทำซ้ำ</button>' +
+        '<button type="button" class="mini danger" data-a="del"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>ลบ</button>' +
       '</div>';
     var sel = box.querySelector('select'), hrs = box.querySelector('#hrs' + i), prc = box.querySelector('#prc' + i);
     var hint = box.querySelector('.grid2 .hint'), detHint = box.querySelector('.det-hint'), edit = box.querySelector('.edit');
@@ -3239,11 +3290,15 @@
     hrs.addEventListener('input', function () { it.hours = hrs.value; showHint(); persist(); draw(); });
     prc.addEventListener('input', function () { it.price = prc.value; persist(); draw(); });
     prc.addEventListener('blur', function () { if (prc.value.trim()) { prc.value = money(num(prc.value)); it.price = prc.value; persist(); } });
-    box.querySelector('.del').addEventListener('click', function () {
+    var tools = box.querySelector('.item-tools'), more = box.querySelector('.more');
+    more.addEventListener('click', function () {
+      tools.hidden = !tools.hidden; more.setAttribute('aria-expanded', String(!tools.hidden)); box.classList.toggle('tools-open', !tools.hidden);
+    });
+    function delItem() {
       if (state.items.length === 1) state.items[0] = blankItem();
       else state.items.splice(state.items.indexOf(it), 1);
       persist(); renderItems(); draw();
-    });
+    }
     edit.addEventListener('click', function () {
       askText('แก้ชื่อรายการ', 'พิมพ์ชื่อรายการที่ต้องการ', it.custom, function (val) {
         if (val !== null && val.trim()) { it.custom = val.trim(); buildOptions(sel, it); persist(); draw(); }
@@ -3256,6 +3311,7 @@
       if (a === 'up' && idx > 0) state.items.splice(idx - 1, 0, state.items.splice(idx, 1)[0]);
       else if (a === 'down' && idx < state.items.length - 1) state.items.splice(idx + 1, 0, state.items.splice(idx, 1)[0]);
       else if (a === 'dup') state.items.splice(idx + 1, 0, clone(it));
+      else if (a === 'del') { delItem(); return; }
       persist(); renderItems(); draw();
     });
     return box;
@@ -4812,7 +4868,7 @@
     if (p === 'jobs') renderJobs();
     if (p === 'report') renderReport();
     if (p === 'cal') renderCalPage();
-    if (p === 'bill') { renderJobSel(); updateEvHint(); draw(); renderDrafts(); setTimeout(fitPreview, 30); }
+    if (p === 'bill') { renderJobSel(); updateEvHint(); draw(); renderDrafts(); setTimeout(fitPreview, 30); setTimeout(growAll, 0); }
     window.scrollTo(0, 0);
   }
   document.addEventListener('click', function (e) {
@@ -5667,17 +5723,24 @@
   function renderDrafts() {
     var all = viewOnly() ? [] : draftList(), H = $('draftHome'), B = $('draftBill');
     H.hidden = !all.length;
-    H.innerHTML = all.length ? '<h2><span class="em">📝</span>บิลที่ยังกรอกไม่เสร็จ ' + all.length + ' ใบ</h2>' + all.slice(0, 5).map(draftItemHTML).join('') +
+    H.innerHTML = all.length ? '<h2><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>บิลที่ยังกรอกไม่เสร็จ ' + all.length + ' ใบ</h2>' + all.slice(0, 5).map(draftItemHTML).join('') +
       (all.length > 5 ? '<button class="btn dashed" type="button" data-draftall="1">ดูทั้งหมดในประวัติบิล</button>' : '') : '';
     var others = all.filter(function (x) { return !x.open; });
     B.hidden = !others.length;
-    B.innerHTML = others.length ? '<h2><span class="em">📝</span>ยังกรอกไม่เสร็จอีก ' + others.length + ' ใบ</h2>' + others.slice(0, 3).map(draftItemHTML).join('') +
+    B.innerHTML = others.length ? '<h2><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>ยังกรอกไม่เสร็จอีก ' + others.length + ' ใบ</h2>' + others.slice(0, 3).map(draftItemHTML).join('') +
       (others.length > 3 ? '<button class="btn dashed" type="button" data-draftall="1">ดูทั้งหมดในประวัติบิล</button>' : '') : '';
+  }
+  // what VAT / WHT add or take off, next to each switch
+  function renderTaxAmt() {
+    var t = totals(), base = t.sub - t.disc;
+    var v = r2(base * num(S.tax.vatRate) / 100), w = r2(base * num(S.tax.whtRate) / 100);
+    $('vatAmt').textContent = base > 0 ? (state.vat ? '+ ฿' + money(v) + ' ในยอดรวม' : 'ถ้าเปิด จะบวก ฿' + money(v)) : '';
+    $('whtAmt').textContent = base > 0 ? (state.wht ? '− ฿' + money(w) + ' ลูกค้าหักไว้' : 'ถ้าเปิด จะหัก ฿' + money(w)) : '';
   }
   function renderDraftRow() {
     var t = $('draftRowT'), b = $('draftSave');
-    if (state.draft) { t.innerHTML = '<b>📝 ใบนี้ยังไม่เสร็จ</b> · บันทึกอัตโนมัติแล้ว'; b.textContent = '✓ กรอกครบแล้ว'; }
-    else { t.textContent = billHasContent() ? '✓ บันทึกอัตโนมัติในเครื่องนี้' : 'ข้อมูลที่กรอกบันทึกอัตโนมัติ'; b.textContent = '💾 บันทึกไว้ก่อน'; }
+    if (state.draft) { t.innerHTML = '<b><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>ใบนี้ยังไม่เสร็จ</b> · บันทึกอัตโนมัติแล้ว'; b.innerHTML = '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>กรอกครบแล้ว'; }
+    else { t.innerHTML = '<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' + (billHasContent() ? 'บันทึกอัตโนมัติในเครื่องนี้' : 'ข้อมูลที่กรอกบันทึกอัตโนมัติ'); b.innerHTML = '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>บันทึกไว้ก่อน'; }
   }
   function saveDraftNow() {
     if (!billHasContent()) { toast('ยังไม่ได้กรอกข้อมูล'); return; }
@@ -7509,6 +7572,7 @@
         quick.innerHTML = [['0', 'วันนี้'], ['1', 'พรุ่งนี้'], ['sat', 'เสาร์นี้'], ['sun', 'อาทิตย์นี้'], ['7', '+1 สัปดาห์']].map(function (q) { return '<button type="button" class="qchip" data-q="' + q[0] + '">' + q[1] + '</button>'; }).join('');
         var slot = document.querySelector('[data-qfor="' + id + '"]');
         if (slot) { quick.classList.add('qchips-wide'); slot.appendChild(quick); } else box.parentNode.insertBefore(quick, box.nextSibling);
+        var qslot = slot;
       }
       var lbl = document.querySelector('label[for="' + id + '"]'); if (lbl) lbl.htmlFor = id + '__d';
       inp.type = 'hidden';
@@ -7522,6 +7586,7 @@
           opts(sels[0], ds, p ? p.d : ''); opts(sels[1], [['', 'เดือน']].concat(MONTHS.map(function (m, i) { return [i + 1, m]; })), p ? p.m : ''); opts(sels[2], ys, p ? p.y : '');
           box.classList.toggle('filled', !!p);
           if (quick) Array.prototype.forEach.call(quick.children, function (b) { b.classList.toggle('on', !!v && quickISO(b.getAttribute('data-q')) === v); });
+          if (quick && qslot) qslot.hidden = !!v; // the bill page: quick days only while no date is picked
         } else {
           var m = /^(\d{2}):(\d{2})/.exec(v || ''), hs = [['', '--']], ms = [['', '--']];
           for (var h = 0; h < 24; h++) hs.push([String(h).padStart(2, '0'), String(h).padStart(2, '0')]);
@@ -7794,7 +7859,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '90c952379066';
+  var BUILD = '79a61ae67ad6';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
