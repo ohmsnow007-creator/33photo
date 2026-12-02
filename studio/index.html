@@ -96,6 +96,11 @@
   .brand small { display: block; font-size: 0.8rem; font-weight: 400; color: var(--muted); font-family: var(--font-body); }
 
   .form-col, .preview-col { display: grid; gap: 12px; min-width: 0; }
+  /* the form column never grows past its track: one long word, select or hidden field must not push it under the bill preview */
+  .form-col { grid-template-columns: minmax(0, 1fr); }
+  .form-col > * { min-width: 0; max-width: 100%; }
+  .form-col .field, .form-col .date3, .form-col .toggle { min-width: 0; }
+  .form-col .toggle span { overflow-wrap: anywhere; }
 
   /* mobile preview zoom */
   @media (max-width: 959px) {
@@ -7693,7 +7698,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'e52a51796c47';
+  var BUILD = '1699ec113ed4';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
