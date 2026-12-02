@@ -954,6 +954,19 @@
   .job-link { display: flex; align-items: center; gap: 8px; }
   .job-link select { flex: 1; min-width: 0; }
   .job-link .btn { flex: none; padding: 0 12px; }
+  /* unfinished bills: status row on the form, notice on home / bill page */
+  .draft-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 10px; }
+  .draft-row .dr-t { flex: 1; min-width: 0; font-size: 0.84rem; color: var(--muted); }
+  .draft-row .dr-t b { color: #b35c00; font-weight: 600; }
+  .draft-row .btn { flex: none; min-height: 38px; padding: 0 12px; font-size: 0.86rem; }
+  .draft-card { border: 1px solid #f0b36a; display: grid; gap: 8px; }
+  .draft-card h2 { margin: 0; font-size: 0.98rem; display: flex; align-items: center; gap: 8px; }
+  .draft-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); }
+  .draft-item .grow { flex: 1; min-width: 0; display: grid; }
+  .draft-item .grow span { overflow-wrap: anywhere; }
+  .draft-item small { color: var(--muted); font-size: 0.75rem; }
+  .draft-item .btn { flex: none; min-height: 38px; padding: 0 14px; }
+  .hist-draft { font-size: 0.72rem; border-radius: 6px; padding: 1px 6px; margin-left: 4px; background: #fff1db; color: #9a4f00; }
   .err-msg { color: var(--danger); font-size: 0.82rem; }
 
   /* ===== GitHub sync ===== */
@@ -1737,6 +1750,7 @@
     </div>
   </div>
   <div id="notiHome"></div>
+  <section class="card draft-card" id="draftHome" hidden></section>
   <div id="homeAlert"></div>
   <section class="card day-card" id="homeDay"></section>
   <div class="stats" id="homeStats"></div>
@@ -1867,6 +1881,7 @@
   </nav>
 
   <div class="form-col tab-active" id="panel-form" role="tabpanel" aria-labelledby="tab-form">
+    <section class="card draft-card" id="draftBill" hidden></section>
     <section class="card bill-top">
       <div class="seg" id="docSeg" role="group" aria-label="ประเภทเอกสาร"></div>
       <div class="field">
@@ -1877,6 +1892,7 @@
         </div>
         <div class="hint" id="jobSelHint"></div>
       </div>
+      <div class="draft-row" id="draftRow"><span class="dr-t" id="draftRowT"></span><button class="btn" type="button" id="draftSave"></button></div>
     </section>
 
     <details class="card more-opts" id="billMore">
@@ -2790,6 +2806,7 @@
     var e = { id: id, docType: state.docType, no: no, cName: state.cName, cPhone: state.cPhone,
       evDate: state.evDate, evVenue: state.evVenue, lang: state.lang, jobId: state.jobId || '',
       grand: totals().grand, date: state.date, ts: Date.now(), by: meName(), byId: me, state: clone(state) };
+    if (state.draft) e.draft = true;
     if (i >= 0) arr.splice(i, 1);
     arr.unshift(e);
     if (arr.length > 3000) { arr.length = 3000; toast('บิลเกิน 3,000 ใบ บิลเก่าสุดถูกตัดออก ควรสำรองเป็นไฟล์'); }
@@ -2908,6 +2925,7 @@
       fitA4(previewSheet);
       fitPreview();
       $('barTotal').textContent = '฿' + money(totals().grand);
+      renderDraftRow();
       var no = curNo();
       $('noHint').hidden = !(no && histHas(state.docType, no));
       renderSvcChips(); billSteps();
@@ -3322,7 +3340,7 @@
     state = freshState(state);
     S.docs.forEach(function (d) { state.nos[d.id] = nextFree(d.id, state.nos[d.id]); });
     if (next) state.nos[doc] = nextFree(doc, next);
-    persist(); fillForm(); draw();
+    persist(); fillForm(); draw(); renderDrafts();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function newBillKeep() {
@@ -3362,7 +3380,8 @@
   function afterSave() {
     var no = curNo(), doc = curDoc();
     var made = syncJob();
-    recordHistory(); draw(); renderJobSel(); updateNavDot();
+    delete state.draft; // a bill that was made into a file is finished
+    recordHistory(); draw(); renderJobSel(); updateNavDot(); renderDrafts();
     var next = nextFree(state.docType, nextNo(no));
     openModal('บันทึกแล้ว', doc.th + 'เลขที่ ' + no + ' เก็บในประวัติแล้ว' + (made ? ' และเพิ่มงานวันที่ ' + thaiShort(state.evDate) + ' ในหน้างานให้แล้ว' : '') + ' เริ่ม' + doc.th + 'ถัดไปเลขที่ ' + next + ' เลยไหม', false, '', 'เริ่ม ' + next, function (ok) {
       if (ok) startNew(next);
@@ -3813,7 +3832,7 @@
       }).join('');
       return '<div class="hist-item' + (h.id === openId ? ' open' : '') + '" data-id="' + esc(h.id) + '">' +
         '<div class="hist-entry" data-a="toggle"><div class="hist-entry-left">' +
-          '<div class="hist-no-lbl">' + esc(h.no) + '<span class="hist-type-badge">' + esc(d.th) + '</span></div>' +
+          '<div class="hist-no-lbl">' + esc(h.no) + '<span class="hist-type-badge">' + esc(d.th) + '</span>' + (h.draft ? '<span class="hist-draft">ยังไม่เสร็จ</span>' : '') + '</div>' +
           '<div class="hist-name-lbl">' + esc(h.cName || '(ไม่ระบุชื่อ)') + '</div>' +
           '<div class="hist-date-lbl">' + thaiShort(h.date) + (h.lang === 'en' ? ' · EN' : '') + '</div>' +
           (h.evDate ? '<div class="hist-ev-lbl">งาน ' + thaiShort(h.evDate) + (h.evVenue ? ' · ' + esc(h.evVenue) : '') + '</div>' : '') +
@@ -3851,7 +3870,7 @@
       var to = a === 'conv' ? b.getAttribute('data-to') : h.docType;
       s.docType = to; s.date = todayISO(); s.nos = counters;
       if (a === 'dup') s.jobId = '';
-      delete s.hid; delete s.validTo; delete s.showValid;
+      delete s.hid; delete s.validTo; delete s.showValid; delete s.draft;
       ensureNos(s);
       s.nos[to] = nextFree(to, s.nos[to]);
       if (a === 'conv') {
@@ -4691,6 +4710,7 @@
   function jobIdOf(h) { return h.jobId || (h.state && h.state.jobId) || ''; }
   function jobBills(id) { return id ? hist().filter(function (h) { return jobIdOf(h) === id; }) : []; }
   function paidOf(h) {
+    if (h.draft) return 0;
     if (h.docType !== 'cash' && h.docType !== 'receipt') return 0;
     var s = h.state || {}, g = num(h.grand);
     if (s.pay === 'unpaid') return 0;
@@ -4788,7 +4808,7 @@
     if (p === 'jobs') renderJobs();
     if (p === 'report') renderReport();
     if (p === 'cal') renderCalPage();
-    if (p === 'bill') { renderJobSel(); updateEvHint(); draw(); setTimeout(fitPreview, 30); }
+    if (p === 'bill') { renderJobSel(); updateEvHint(); draw(); renderDrafts(); setTimeout(fitPreview, 30); }
     window.scrollTo(0, 0);
   }
   document.addEventListener('click', function (e) {
@@ -4817,7 +4837,7 @@
     return days >= every ? days : -1;
   }
   function renderHome() {
-    renderNoti();
+    renderNoti(); renderDrafts();
     var bd = bkDue(); $('homeBk').hidden = bd < 0;
     if (bd >= 0) $('homeBkT').textContent = bd >= 9999 ? 'ยังไม่เคยสำรองข้อมูลเป็นไฟล์' : 'สำรองข้อมูลเป็นไฟล์ล่าสุด ' + bd + ' วันที่แล้ว';
     var all = jobs(), today = todayISO(), ym = today.slice(0, 7);
@@ -4878,7 +4898,7 @@
   // quotes sent N+ days ago, still "รอยืนยัน", nothing paid, event not passed; 'ส่งข้อความตาม' snoozes a row N days
   function followDaysN() { var n = Math.floor(num(S.followDays)); return n > 0 ? Math.min(n, 60) : 0; }
   function quoteOf(j) {
-    var q = jobBills(j.id).filter(function (h) { return h.docType === 'quote'; });
+    var q = jobBills(j.id).filter(function (h) { return h.docType === 'quote' && !h.draft; });
     if (!q.length) return null;
     var first = Math.min.apply(null, q.map(function (h) { return num(h.ts) || Date.now(); }));
     q.sort(function (a, b) { return num(b.ts) - num(a.ts); });
@@ -5614,9 +5634,81 @@
     var cur = clone(state); delete cur.hid;
     for (var k = 0; k < arr.length; k++) if (arr[k].docType === state.docType && arr[k].no === no) { var hs0 = sane(clone(arr[k].state)); delete hs0.hid; if (JSON.stringify(hs0) === JSON.stringify(cur)) return ''; }
     var label = curDoc().th + ' ' + no;
+    if (!state.hid || !arr.some(function (h) { return h.id === state.hid; })) state.draft = true;
     syncJob(); recordHistory(); updateHistBadge(); updateNavDot();
     return label;
   }
+  // ---------- unfinished bills ("ยังไม่เสร็จ") ----------
+  // The open bill is saved on this device on every change (and at once when the page closes). A bill kept in history
+  // without being made into a file is marked draft:true: it shows on home and the bill page until it is made into a file
+  // (PDF / image / print / LINE) or marked "กรอกครบแล้ว". Drafts are not counted as money received.
+  function billHasContent() {
+    return !!(String(state.cName).trim() || String(state.cPhone).trim() || String(state.evVenue).trim() || state.evDate ||
+      state.items.some(function (it) { return String(it.price).trim() && num(it.price) || (it.service === OTHER && String(it.custom).trim()); }));
+  }
+  function draftList() {
+    var me = devId();
+    var out = hist().filter(function (h) { return h.draft; }).sort(function (a, b) { return num(b.ts) - num(a.ts); })
+      .map(function (h) { var d = docById(h.docType) || { th: 'บิล' }; return { id: h.id, title: d.th + ' ' + h.no, who: h.cName || '', ts: num(h.ts), by: h.byId && h.byId !== me ? h.by || 'อีกเครื่อง' : '' }; });
+    // the open bill, never kept yet, with something filled in
+    if (!state.hid && billHasContent() && !histHas(state.docType, curNo())) out.unshift({ id: '', title: curDoc().th + ' ' + curNo(), who: state.cName || '', ts: Date.now(), open: true });
+    out.forEach(function (x) { if (x.id && x.id === state.hid) x.open = true; });
+    return out;
+  }
+  function draftItemHTML(x) {
+    return '<div class="draft-item"><span class="grow"><span>' + esc(x.title) + (x.who ? ' · ' + esc(x.who) : ' · <i>ยังไม่มีชื่อลูกค้า</i>') + '</span><small>' +
+      (x.open ? 'ใบที่เปิดค้างไว้' : 'บันทึก ' + thaiShort(isoOf(new Date(x.ts)))) + (x.by ? ' · โดย ' + esc(x.by) : '') + '</small></span>' +
+      '<button class="btn primary" type="button" data-draftgo="' + esc(x.id || '') + '">กรอกต่อ</button></div>';
+  }
+  function renderDrafts() {
+    var all = viewOnly() ? [] : draftList(), H = $('draftHome'), B = $('draftBill');
+    H.hidden = !all.length;
+    H.innerHTML = all.length ? '<h2><span class="em">📝</span>บิลที่ยังกรอกไม่เสร็จ ' + all.length + ' ใบ</h2>' + all.slice(0, 5).map(draftItemHTML).join('') +
+      (all.length > 5 ? '<button class="btn dashed" type="button" data-draftall="1">ดูทั้งหมดในประวัติบิล</button>' : '') : '';
+    var others = all.filter(function (x) { return !x.open; });
+    B.hidden = !others.length;
+    B.innerHTML = others.length ? '<h2><span class="em">📝</span>ยังกรอกไม่เสร็จอีก ' + others.length + ' ใบ</h2>' + others.slice(0, 3).map(draftItemHTML).join('') +
+      (others.length > 3 ? '<button class="btn dashed" type="button" data-draftall="1">ดูทั้งหมดในประวัติบิล</button>' : '') : '';
+  }
+  function renderDraftRow() {
+    var t = $('draftRowT'), b = $('draftSave');
+    if (state.draft) { t.innerHTML = '<b>📝 ใบนี้ยังไม่เสร็จ</b> · บันทึกอัตโนมัติแล้ว'; b.textContent = '✓ กรอกครบแล้ว'; }
+    else { t.textContent = billHasContent() ? '✓ บันทึกอัตโนมัติในเครื่องนี้' : 'ข้อมูลที่กรอกบันทึกอัตโนมัติ'; b.textContent = '💾 บันทึกไว้ก่อน'; }
+  }
+  function saveDraftNow() {
+    if (!billHasContent()) { toast('ยังไม่ได้กรอกข้อมูล'); return; }
+    state.draft = true;
+    syncJob(); recordHistory(); updateHistBadge(); updateNavDot(); draw(); renderDrafts();
+    toast('บันทึก' + curDoc().th + ' ' + curNo() + ' แล้ว (ยังไม่เสร็จ) · กลับมากรอกต่อได้จากหน้าแรก');
+  }
+  function finishDraft() {
+    delete state.draft;
+    var arr = hist(), ch = false;
+    arr.forEach(function (h) { if (h.id === state.hid && h.draft) { delete h.draft; if (h.state) delete h.state.draft; h.ts = Date.now(); ch = true; } });
+    if (ch) histSave(arr);
+    persist(); draw(); renderDrafts();
+    toast('ทำเครื่องหมายว่ากรอกครบแล้ว');
+  }
+  function goDraft(id) {
+    if (!id || id === state.hid) { if (page !== 'bill') goPage('bill'); switchTab('form'); window.scrollTo(0, 0); return; }
+    openBillEntry(id);
+    renderDrafts();
+  }
+  $('draftSave').addEventListener('click', function () { if (state.draft) finishDraft(); else saveDraftNow(); });
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-draftgo]');
+    if (g) { goDraft(g.getAttribute('data-draftgo')); return; }
+    if (e.target.closest('[data-draftall]')) $('histBtn').click();
+  });
+  // save at once when the page is closed or hidden (the normal save waits 250 ms)
+  function flushBill() { clearTimeout(pTimer); lsSet(KEY, state); }
+  window.addEventListener('pagehide', flushBill);
+  window.addEventListener('beforeunload', flushBill);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flushBill(); });
+  setTimeout(function () {
+    var n = viewOnly() ? 0 : draftList().length;
+    if (n) toast('มีบิลที่ยังกรอกไม่เสร็จ ' + n + ' ใบ · กด "กรอกต่อ" ' + (page === 'home' ? 'ด้านบน' : 'ที่หน้าแรก'));
+  }, 1200);
   function draftDirty() {
     if (histHas(state.docType, curNo())) return false;
     return !!(String(state.cName).trim() || state.items.some(function (it) { return String(it.price).trim() && num(it.price) || (it.service === OTHER && String(it.custom).trim()); }));
@@ -7698,7 +7790,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '1699ec113ed4';
+  var BUILD = '9ad5e178188d';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
@@ -8340,7 +8432,7 @@
   } else if (syncOn()) syncNow({ pull: true });
   if (window.__fromPro) setTimeout(function () { toast('นำข้อมูลจากบิล Pro ในเครื่องนี้มาให้แล้ว'); }, 400);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreview);
-  window.__billPro = { icsOf: function (j) { return icsOf(j); }, renderHome: function () { renderHome(); }, renderSettings: function () { renderSettings(); }, attAddFile: function (f) { return attAddFile(f); }, openShare: function () { openShare(); }, forgetLastJobs: function () { lastJobs = null; }, lbLoadStatus: function (f) { return lbLoadStatus(f); }, lbWake: function (d) { return lbWake(d); }, saveS: function () { saveS(); }, renderCanvas: renderCanvas, S: function () { return S; }, state: function () { return state; },
+  window.__billPro = { icsOf: function (j) { return icsOf(j); }, renderHome: function () { renderHome(); }, renderSettings: function () { renderSettings(); }, attAddFile: function (f) { return attAddFile(f); }, openShare: function () { openShare(); }, forgetLastJobs: function () { lastJobs = null; }, lbLoadStatus: function (f) { return lbLoadStatus(f); }, lbWake: function (d) { return lbWake(d); }, drafts: function () { return draftList(); }, afterSave: function () { afterSave(); }, renderDrafts: function () { renderDrafts(); }, saveS: function () { saveS(); }, renderCanvas: renderCanvas, S: function () { return S; }, state: function () { return state; },
     sheetHTML: sheetHTML, applySheetVars: applySheetVars, fitA4: fitA4,
     goPage: goPage, jobs: jobs, jobMoney: jobMoney, openJob: openJob, openPay: openPay,
     mergeSettings: mergeSettings, invite: function () { return INV; }, teamRaw: teamRaw, openDevice: openDevice, BUILD: function () { return BUILD; }, teamNames: teamNames, staffNames: staffNames, syncNow: syncNow, sync: function () { return { state: syncState, err: syncErr, SY: SY }; },
