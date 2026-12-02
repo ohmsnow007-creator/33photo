@@ -101,6 +101,10 @@
   .form-col > * { min-width: 0; max-width: 100%; }
   .form-col .field, .form-col .date3, .form-col .toggle { min-width: 0; }
   .form-col .toggle span { overflow-wrap: anywhere; }
+  /* a long customer name in a card's title line must shorten with "...", never widen the page (phone) */
+  .form-col .card { min-width: 0; max-width: 100%; }
+  .form-col .card > * { min-width: 0; max-width: 100%; }
+  .form-col .step-v { min-width: 0; flex: 0 1 auto; }
 
   /* mobile preview zoom */
   @media (max-width: 959px) {
@@ -7790,7 +7794,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '9ad5e178188d';
+  var BUILD = '90c952379066';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
