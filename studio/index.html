@@ -898,8 +898,8 @@
     padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
   }
   .topnav .brand { flex: none; min-width: 0; }
-  #brandImg { display: block; height: 34px; width: auto; max-width: 160px; object-fit: contain; }
-  #brandImg[hidden] { display: none; }
+  #brandN { font-family: var(--font-display); font-weight: 800; font-size: 1.45rem; letter-spacing: -0.01em; color: var(--fg); line-height: 1.1; display: block; max-width: 62vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #brandN[hidden] { display: none; }
   .mainnav { display: flex; gap: 4px; flex: 1; justify-content: center; }
   .nav-btn {
     font: inherit; font-family: var(--font-display); font-size: 0.92rem; border: 0; background: none; color: var(--muted);
@@ -1939,6 +1939,26 @@
     #histBtn { display: none; }
     #newBill { padding: 0 12px; }
   }
+  /* devices grouped by role */
+  .dv-grp { display: grid; gap: 8px; padding-top: 6px; }
+  .dv-gh { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 2px 8px; }
+  .dv-gh b { font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; }
+  .dv-gh small { grid-column: 1 / -1; color: var(--muted); font-size: 0.76rem; }
+  .dv-cnt { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--ink); color: var(--ink-fg); font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .dv-grp + .dv-grp { border-top: 1px dashed var(--border); padding-top: 12px; }
+  ol.dv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); counter-reset: dv; }
+  .dv-list .dv-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  .dv-list .dv-row .grow { display: grid; min-width: 0; }
+  .dv-list .dv-row .grow b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .dv-ctl { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+  .dv-ctl select { min-height: 40px; font-size: 16px; }
+  .dv-ctl .dv-off { min-height: 40px; padding: 0 12px; font-size: 0.84rem; }
+  .dv-me { justify-self: end; }
+  .dv-empty { margin: 0; color: var(--muted); font-size: 0.82rem; padding: 4px 2px; }
+  /* team list tidy */
+  .tm-add { margin-bottom: 2px; }
+  .tm-list { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .tk-list { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
   .pkg-lines li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 8px; background: var(--field); }
   @media (prefers-reduced-motion: reduce) { .page > *, .hello-wave, .confetti i { animation: none !important; } .btn:active, .job-row:hover { transform: none; } .confetti { display: none; } }
 
@@ -2102,7 +2122,7 @@
 
 <header class="topnav">
   <div class="topnav-in">
-    <div class="brand"><img id="brandImg" alt="" hidden><b id="brandB">33</b><span id="brandL">PHOTO</span></div>
+    <div class="brand"><b id="brandB">33</b><span id="brandL">PHOTO</span><b id="brandN" hidden></b></div>
     <nav class="mainnav" aria-label="เมนูหลัก">
       <button class="nav-btn" type="button" data-go="home">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></svg>หน้าหลัก
@@ -3665,11 +3685,11 @@
       var v = S.ui[el.getAttribute('data-l')];
       if (v != null) el.textContent = v;
     });
-    $('brandB').textContent = S.company.brandBold || '';
-    $('brandL').textContent = S.company.brandLight || '';
-    // no logo text set -> show the shop logo picture so the corner is never blank
-    var noTxt = !String(S.company.brandBold || '').trim() && !String(S.company.brandLight || '').trim(), bi = $('brandImg');
-    bi.hidden = !noTxt; if (noTxt) { var src = S.logo || DEFAULT_LOGO; if (bi.getAttribute('src') !== src) bi.src = src; bi.alt = S.company.name || ''; }
+    // top-left corner = shop name (ชื่อบนบิล), big and black; logo text only if the name is empty
+    var nm = String(S.company.name || '').trim(), bn = $('brandN');
+    $('brandB').textContent = nm ? '' : (S.company.brandBold || '');
+    $('brandL').textContent = nm ? '' : (S.company.brandLight || '');
+    bn.hidden = !nm; bn.textContent = nm;
     $('vatLbl').textContent = fmt(S.ui.fVat, { rate: S.tax.vatRate });
     $('whtLbl').textContent = fmt(S.ui.fWht, { rate: S.tax.whtRate });
     document.title = S.company.name + ' Studio';
@@ -4924,11 +4944,12 @@
     Object.keys(vals).forEach(function (k) { var v = vals[k]; if (v === null) { if (k.indexOf('.') < 0) delete S[k]; else setP(S, k, ''); } else setP(S, k, clone(v)); });
   }
   function secFoot(id) {
+    if (id === 'company') return '<div class="sec-foot"><button type="button" class="btn" data-secdef="company">' + hico('refresh', 15) + 'ใช้ค่าเริ่มต้น (ชื่อ ' + esc(DEFAULTS.company.name) + ' + โลโก้)</button></div>';
     if (!SEC_KEYS[id]) return '';
     var u = lsGet(UNDO_KEY, {})[id], t = u && new Date(u.at);
     return '<div class="sec-foot">' +
-      '<button type="button" class="btn" data-secundo="' + id + '"' + (u ? '' : ' disabled') + '>' + hico('refresh', 15) + (u ? 'ย้อนกลับเป็นแบบก่อนแก้ (' + thaiShort(isoOf(t)) + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ')' : 'ยังไม่มีการแก้ให้ย้อนกลับ') + '</button>' +
-      (SEC_DEF_OK[id] ? '<button type="button" class="btn" data-secdef="' + id + '">คืนค่าเริ่มต้นของหมวดนี้</button>' : '') + '</div>';
+      '<button type="button" class="btn" data-secundo="' + id + '"' + (u ? '' : ' disabled') + '>' + hico('refresh', 15) + (u ? 'ย้อนกลับ (' + thaiShort(isoOf(t)) + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ')' : 'ย้อนกลับ') + '</button>' +
+      (SEC_DEF_OK[id] ? '<button type="button" class="btn" data-secdef="' + id + '">ค่าเริ่มต้น</button>' : '') + '</div>';
   }
   var SL_GROUPS = [
     ['ข้อมูลลูกค้าและเอกสาร', ['customer', 'address', 'phone', 'tax', 'no', 'date', 'pay', 'contact', 'coTax']],
@@ -4986,7 +5007,8 @@
     if (rest.length) out += '<div class="lg-h">อื่นๆ</div>' + rest.map(row).join('');
     return '<div class="lblgrid' + (two ? ' two' : '') + '">' + (two ? '<span class="lg-colh"></span><span class="lbl lg-colh">ไทย</span><span class="lbl lg-colh">English</span>' : '') + out + '</div>';
   }
-  var PRESETS = [['#1f1f1f', '#f4f3ef'], ['#1e3a5f', '#eef3f8'], ['#2f5d50', '#eef5f1'], ['#7a2e3a', '#f8eef0'], ['#5b3f8c', '#f2eff8'], ['#b5651d', '#faf2e9']];
+  var PRESETS = [['#1f1f1f', '#f4f3ef'], ['#1e3a5f', '#eef3f8'], ['#2f5d50', '#eef5f1'], ['#7a2e3a', '#f8eef0'], ['#5b3f8c', '#f2eff8'], ['#b5651d', '#faf2e9'],
+    ['#b3141a', '#fbeeee'], ['#1d4ed8', '#eef3fd'], ['#0f766e', '#eaf6f4'], ['#4d7c0f', '#f1f6e9'], ['#9a6b2f', '#f8f1e6'], ['#be185d', '#fcedf4'], ['#334155', '#f0f2f5'], ['#0e7490', '#eaf5f8']];
 
   function renderSettings() {
     secs = {};
@@ -4999,7 +5021,7 @@
       sub('สำหรับบิลภาษาอังกฤษ') +
       fText('ชื่อบนบิล (English)', 'company.nameEn', { ph: S.company.name }) +
       fText('ที่อยู่ (English)', 'company.addressEn', { area: true, rows: 2, ph: 'ไม่ใส่ จะใช้ที่อยู่ภาษาไทย' }) +
-      sub('ชื่อมุมซ้ายบนของแอป') +
+      sub('ตัวอักษรโลโก้ (ใช้บนบิลเมื่อไม่มีรูปโลโก้)') + '<p class="set-note">มุมซ้ายบนของแอปใช้ "ชื่อบนบิล" ตัวใหญ่สีดำ</p>' +
       '<div class="grid2">' + fText('ตัวหนา', 'company.brandBold') + fText('ตัวบาง', 'company.brandLight') + '</div>');
 
     sec('brand', 'โลโก้และลายเซ็น', S.signer.name,
@@ -5119,22 +5141,26 @@
     var stf = teamNames();
     var dvs = shopDevices();
     sec('devs', 'เครื่องและสิทธิ์', syncOn() ? dvs.length + ' เครื่อง · เปลี่ยนสิทธิ์หรือปิดการใช้งานได้' : 'ต้องเชื่อมข้อมูลออนไลน์ก่อน',
-      '<div class="role-grid">' + ROLES.map(function (r) { return '<div class="role-it"><b>' + r[1] + '</b><small>' + r[2] + '</small></div>'; }).join('') + '</div>' +
-      (!syncOn() ? '<p class="set-note">เชื่อมข้อมูลออนไลน์ก่อน แล้วจึงเพิ่มเครื่องพนักงานด้วย QR ได้</p>' :
+      (!syncOn() ? '<div class="role-grid">' + ROLES.map(function (r) { return '<div class="role-it"><b>' + r[1] + '</b><small>' + r[2] + '</small></div>'; }).join('') + '</div>' +
+        '<p class="set-note">เชื่อมข้อมูลออนไลน์ก่อน แล้วจึงเพิ่มเครื่องพนักงานด้วย QR ได้</p>' :
         '<div class="btnrow" style="margin:0"><button class="btn primary" type="button" data-adddev="1">เพิ่มเครื่อง (QR)</button></div>' +
-        (dvs.length ? '<div class="dv-list">' + dvs.map(function (x) {
-          var me = x.id === devId(), r = devRoleOf(x);
-          return '<div class="dv-row"><span class="av">' + esc(String(x.name || '?').replace(/^(พี่|น้อง|คุณ)/, '').slice(0, 1) || '?') + '</span>' +
-            '<span class="grow"><b>' + esc(x.name || 'ไม่มีชื่อ') + (me ? ' (เครื่องนี้)' : '') + '</b><small>' + esc((x.dev || 'เครื่อง') + (x.app ? ' · แอป' : '') + (x.seen ? ' · ออนไลน์ล่าสุด ' + ago(x.seen) : '')) + '</small></span>' +
-            (me ? '<span class="rchip">' + roleName(r) + '</span>' :
-              '<select data-devrole="' + esc(x.id) + '" data-dname="' + esc(x.name || '') + '" aria-label="สิทธิ์ของ ' + esc(x.name || '') + '">' + ROLES.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === r ? ' selected' : '') + '>' + q[1] + '</option>'; }).join('') + '</select>' +
-              '<button type="button" class="btn danger dv-off" data-kick="' + esc(x.id) + '" data-kname="' + esc(x.name || '') + '">ปิดการใช้งาน</button>') + '</div>';
-        }).join('') + '</div>' : '<p class="set-note">ยังไม่มีเครื่องอื่นเข้าร้าน</p>')) +
+        ROLES.map(function (r) {
+          var list = dvs.filter(function (x) { return devRoleOf(x) === r[0]; });
+          return '<div class="dv-grp"><div class="dv-gh"><b>' + r[1] + '</b><span class="dv-cnt">' + list.length + '</span><small>' + r[2] + '</small></div>' +
+            (list.length ? '<ol class="dv-list">' + list.map(function (x) {
+              var me = x.id === devId();
+              return '<li class="dv-row"><span class="av">' + esc(String(x.name || '?').replace(/^(พี่|น้อง|คุณ)/, '').slice(0, 1) || '?') + '</span>' +
+                '<span class="grow"><b>' + esc(x.name || 'ไม่มีชื่อ') + (me ? ' (เครื่องนี้)' : '') + '</b><small>' + esc((x.dev || 'เครื่อง') + (x.seen ? ' · ' + ago(x.seen) : '')) + '</small></span>' +
+                (me ? '<span class="rchip dv-me">เครื่องนี้</span>' :
+                  '<span class="dv-ctl"><select data-devrole="' + esc(x.id) + '" data-dname="' + esc(x.name || '') + '" aria-label="สิทธิ์ของ ' + esc(x.name || '') + '">' + ROLES.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === r[0] ? ' selected' : '') + '>' + q[1] + '</option>'; }).join('') + '</select>' +
+                  '<button type="button" class="btn danger dv-off" data-kick="' + esc(x.id) + '" data-kname="' + esc(x.name || '') + '">ปิดใช้</button></span>') + '</li>';
+            }).join('') + '</ol>' : '<p class="dv-empty">ยังไม่มีเครื่องในสิทธิ์นี้</p>') + '</div>';
+        }).join('')) +
       '<p class="set-note">ปิดการใช้งาน = ล้างข้อมูลร้านในเครื่องนั้นทันทีที่ออนไลน์ จะกลับมาใช้ต้องสแกน QR ใหม่ · ' +
       'สิทธิ์ควบคุมที่หน้าแอป เพราะทุกเครื่องใช้รหัสร้านชุดเดียวกัน ถ้าต้องการล็อกถึงฐานข้อมูลจริง ต้องย้ายไปใช้ระบบบัญชีออนไลน์ (ต้องสมัครบริการเพิ่ม)</p>');
     sec('staff', 'ทีมงานและการส่งงาน', stf.length ? stf.length + ' คน · ' + stf.slice(0, 4).join(', ') : 'ยังไม่มีรายชื่อ',
-      '<p class="set-note">ใช้มอบหมายงาน · ชื่อในเครื่องพนักงานต้องตรงกับรายชื่อนี้ ถึงจะเห็น "งานของฉัน"</p>' +
-      '<div class="btnrow" style="margin:0"><button class="btn primary" type="button" data-adddev="1">📱 เพิ่มเครื่องพนักงาน (QR)</button></div>' +
+      sub('รายชื่อทีมงาน (' + stf.length + ' คน)') +
+      '<div class="job-link tm-add"><input id="stNew" type="text" autocomplete="off" placeholder="เพิ่มชื่อ เช่น น้องเบล"><button class="btn primary" type="button" id="stAdd">เพิ่ม</button></div>' +
       (stf.length ? '<div class="tm-list">' + stf.map(function (n) {
         var kk = kickedIds(), devs = teamRaw().filter(function (x) { return x.name === n && !x.hide && !kk[x.id] && !/^[nk]:/.test(x.id); });
         var last = devs.reduce(function (m, x) { return Math.max(m, x.seen || 0); }, 0);
@@ -5144,10 +5170,10 @@
             return '<div class="tm-dev"><span class="grow">' + esc(devLabel(x)) + (x.seen ? ' · ' + esc(ago(x.seen)) : '') + '</span>' + (x.id === devId() ? '<span class="me">เครื่องนี้</span>' : '<button type="button" class="kick" data-kick="' + esc(x.id) + '" data-kname="' + esc(n) + '">นำเครื่องออก</button>') + '</div>';
           }).join('') + '</div>' : '') + '</div>';
       }).join('') + '</div>' : '') +
-      '<p class="set-note">× = เอาชื่อออก · "นำเครื่องออก" = ตัดเครื่องออกจากร้าน และล้างข้อมูลร้านในเครื่องนั้น</p>' +
-      '<div class="job-link"><input id="stNew" type="text" autocomplete="off" placeholder="เพิ่มชื่อ เช่น น้องเบล"><button class="btn" type="button" id="stAdd">เพิ่ม</button></div>' +
-      sub('จำนวนทีมแต่ละบริการ (ดูว่าวันไหนยังว่างกี่ทีม)') +
-      '<p class="set-note">รายการเดียวกับบริการในหน้าบิล · เพิ่มบริการในบิล แล้วขึ้นที่นี่เอง</p>' +
+      '<p class="set-note">ใช้มอบหมายงาน · ชื่อในเครื่องพนักงานต้องตรงกับรายชื่อนี้ถึงจะเห็น "งานของฉัน" · × = เอาชื่อออก</p>' +
+      '<div class="btnrow" style="margin:0"><button class="btn" type="button" data-adddev="1">เพิ่มเครื่องพนักงาน (QR)</button></div>' +
+      sub('จำนวนทีมต่อบริการ') +
+      '<p class="set-note">ใช้ดูว่าวันไหนยังว่างกี่ทีม · รายการเดียวกับบริการในหน้าบิล</p>' +
       '<div class="tk-list">' + teamKinds().map(function (k) {
         return '<div class="tk-row"><span class="grow">' + esc(k.name) + '</span><div class="av-step"><button class="btn" type="button" data-tk="' + k.i + '" data-tkd="-1" aria-label="ลดทีม ' + esc(k.name) + '"' + (k.n <= 1 ? ' disabled' : '') + '>−</button><b>' + k.n + '</b><button class="btn" type="button" data-tk="' + k.i + '" data-tkd="1" aria-label="เพิ่มทีม ' + esc(k.name) + '"' + (k.n >= 50 ? ' disabled' : '') + '>+</button><span>ทีม</span></div></div>';
       }).join('') + '</div>' +
@@ -5175,7 +5201,7 @@
     sec('backup', 'สำรองและกู้คืนข้อมูล', last ? 'สำรองล่าสุด ' + thaiShort(isoOf(new Date(last))) : 'ยังไม่เคยสำรอง',
       '<div class="bk-status ' + (days < 0 || days > 14 ? 'warn' : 'ok') + '"><b>' + (days < 0 ? 'ยังไม่เคยสำรองข้อมูล' : days === 0 ? 'สำรองแล้ววันนี้' : 'สำรองล่าสุด ' + days + ' วันที่แล้ว') + '</b>' +
         '<span>งาน ' + jobs().length + ' งาน · ประวัติ ' + hist().length + ' บิล · ลูกค้า ' + cs.length + ' ราย เก็บอยู่ในเบราว์เซอร์ของเครื่องนี้</span></div>' +
-      (syncOn() ? '<p class="set-note">บันทึกบน GitHub แล้ว มีประวัติทุกครั้ง <a href="https://github.com/' + esc(SY.cfg.owner) + '/' + esc(SY.cfg.repo) + '/commits" target="_blank" rel="noopener">ดูประวัติ</a></p>' : '') +
+      (syncOn() ? '<p class="set-note">ข้อมูลบันทึกบน GitHub ทุกครั้งที่แก้ · ย้อนดูหรือกู้คืนได้ที่ปุ่ม "ดูรายการสำรอง / กู้คืน" ด้านล่าง</p>' : '') +
       (syncOn() ? sub('☁️ สำรองอัตโนมัติบน GitHub') + '<p class="set-note">สำรองเองทุกวันจันทร์ตี 3 เก็บย้อนหลัง 9 สัปดาห์</p>' +
         '<div id="bkCloud" class="bk-list"></div><div class="btnrow"><button class="btn" type="button" id="bkCloudList">☁️ ดูรายการสำรอง / กู้คืน</button></div>' + sub('📁 ไฟล์ในเครื่อง') : '') +
       '<div class="btnrow"><button class="btn primary" type="button" id="bkSave">สำรองข้อมูลเป็นไฟล์</button><button class="btn" type="button" id="bkLoad">กู้คืนจากไฟล์</button></div>' +
@@ -5589,6 +5615,13 @@
     }
     if (b.hasAttribute('data-secdef')) {
       var did = b.getAttribute('data-secdef');
+      if (did === 'company') {
+        confirmBox('ใช้ค่าเริ่มต้น?', 'ชื่อบนบิลกลับเป็น ' + DEFAULTS.company.name + ' และแสดงโลโก้ · ข้อมูลอื่นเหมือนเดิม', 'ใช้ค่าเริ่มต้น', function () {
+          S.company.name = DEFAULTS.company.name; S.company.nameEn = DEFAULTS.company.nameEn; S.showLogo = true;
+          saveS(); applyAll(true); toast('ชื่อบนบิล ' + DEFAULTS.company.name + ' + โลโก้');
+        });
+        return;
+      }
       confirmBox('คืนค่าเริ่มต้นหมวด "' + (SEC_META[did] ? SEC_META[did].title : '') + '"?', 'ถ้าเปลี่ยนใจ กด "ย้อนกลับเป็นแบบก่อนแก้" ได้', 'คืนค่าเริ่มต้น', function () {
         var dv = {}; (SEC_KEYS[did] || []).forEach(function (k) { var v = getP(DEFAULTS, k); dv[k] = v === undefined ? null : v; });
         secApply(did, dv); saveS(); applyAll(true); toast('คืนค่าเริ่มต้นแล้ว');
@@ -5657,10 +5690,17 @@
   }
   function backup() {
     var data = { app: '33photo-studio', v: 1, at: new Date().toISOString(), settings: S, bill: state, history: hist(), customers: custs(), jobs: jobs() };
-    download(new Blob([JSON.stringify(data)], { type: 'application/json' }), safeName(S.company.name + ' สำรองข้อมูล ' + todayISO()) + '.json');
-    lsSet(BKEY, Date.now());
-    renderSettings();
-    toast('สำรองข้อมูลแล้ว');
+    var name = safeName(S.company.name + ' สำรองข้อมูล ' + todayISO()) + '.json', blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+    var done = function () { lsSet(BKEY, Date.now()); if (!$('settings').hidden) renderSettings(); if (page === 'home') renderHome(); toast('สำรองข้อมูลแล้ว'); };
+    var f = null; try { f = new File([blob], name, { type: 'application/json' }); } catch (e) {}
+    if ((isIOS() || standalone()) && f && canShareFile([f])) {
+      navigator.share({ files: [f], title: name }).then(done, function (err) {
+        if (err && err.name === 'AbortError') { toast('ยังไม่ได้บันทึกไฟล์'); return; }
+        download(blob, name); done();
+      });
+      return;
+    }
+    download(blob, name); done();
   }
   function restore(f) {
     var rd = new FileReader();
@@ -9151,7 +9191,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '3513a82e5eee';
+  var BUILD = 'ba080eddf1de';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
