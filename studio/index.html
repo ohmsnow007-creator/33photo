@@ -5391,22 +5391,22 @@
     var stf = teamNames();
     var dvs = shopDevices();
     sec('devs', 'เครื่องและสิทธิ์', syncOn() ? dvs.length + ' เครื่อง · เปลี่ยนสิทธิ์หรือปิดการใช้งานได้' : 'ต้องเชื่อมข้อมูลออนไลน์ก่อน',
-      (!syncOn() ? '<div class="role-grid">' + ROLES.map(function (r) { return '<div class="role-it"><b>' + r[1] + '</b><small>' + r[2] + '</small></div>'; }).join('') + '</div>' +
+      (!syncOn() ? '<div class="role-grid">' + roleTiers().map(function (r) { return '<div class="role-it"><b>' + r[1] + '</b><small>' + r[2] + '</small></div>'; }).join('') + '</div>' +
         '<p class="set-note">เชื่อมข้อมูลออนไลน์ก่อน แล้วจึงเพิ่มเครื่องพนักงานด้วย QR ได้</p>' :
         '<div class="btnrow" style="margin:0"><button class="btn primary" type="button" data-adddev="1">เพิ่มเครื่อง (QR)</button></div>' +
-        ROLES.map(function (r) {
-          var list = dvs.filter(function (x) { return devRoleOf(x) === r[0]; });
+        roleTiers().map(function (r) {
+          var list = dvs.filter(function (x) { return r[0] === 'admin' ? isCrownName(x.name) : !isCrownName(x.name) && devRoleOf(x) === r[0]; });
           return '<div class="dv-grp"><div class="dv-gh"><b>' + r[1] + '</b><span class="dv-cnt">' + list.length + '</span><small>' + r[2] + '</small></div>' +
             (list.length ? '<ol class="dv-list">' + list.map(function (x) {
               var me = x.id === devId();
               return '<li class="dv-row"><span class="av">' + esc(String(x.name || '?').replace(/^(พี่|น้อง|คุณ)/, '').slice(0, 1) || '?') + '</span>' +
                 '<span class="grow"><b>' + esc(x.name || 'ไม่มีชื่อ') + (me ? ' (เครื่องนี้)' : '') + crownTag(x.name) + '</b><small>' + esc((x.dev || 'เครื่อง') + (x.seen ? ' · ' + ago(x.seen) : '')) + '</small></span>' +
-                (me ? '<span class="rchip dv-me">เครื่องนี้</span>' :
+                (me ? '<span class="rchip dv-me">เครื่องนี้</span>' : r[0] === 'admin' ? '<span class="rchip dv-me">👑</span>' :
                   '<span class="dv-ctl"><select data-devrole="' + esc(x.id) + '" data-dname="' + esc(x.name || '') + '" aria-label="สิทธิ์ของ ' + esc(x.name || '') + '">' + ROLES.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === r[0] ? ' selected' : '') + '>' + q[1] + '</option>'; }).join('') + '</select>' +
                   '<button type="button" class="btn danger dv-off" data-kick="' + esc(x.id) + '" data-kname="' + esc(x.name || '') + '">ปิดใช้</button></span>') + '</li>';
             }).join('') + '</ol>' : '<p class="dv-empty">ยังไม่มีเครื่องในสิทธิ์นี้</p>') + '</div>';
         }).join('')) +
-      '<div class="crown-box"><span class="crown-ic" aria-hidden="true">👑</span><span class="grow"><b>แอดมินหลัก: ' + esc(crownName()) + '</b><small>คนเดียวที่เห็นหมวด "เก็บข้อมูลออนไลน์ (GitHub)" และตั้งรหัสลบข้อมูล 8 หลัก</small></span></div>' +
+      '<div class="crown-box"><span class="crown-ic" aria-hidden="true">👑</span><span class="grow"><b>👑 แอดมิน: ' + esc(crownName()) + '</b><small>คนเดียวที่ใช้ได้ทุกอย่าง รวมหมวด "เก็บข้อมูลออนไลน์ (GitHub)" และตั้งรหัสลบข้อมูล 8 หลัก</small></span></div>' +
       (isCrown() ? '<div class="field"><label for="crownTo">มอบ 👑 ให้คนอื่น</label><select id="crownTo"><option value="">— เลือกชื่อ —</option>' + stf.filter(function (n) { return !isCrownName(n); }).map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('') + '</select><div class="hint">ชื่อต้องตรงกับ "ชื่อของคุณ" ในเครื่องของคนนั้น</div></div>' : '') +
       '<p class="set-note">ปิดการใช้งาน = ล้างข้อมูลร้านในเครื่องนั้นทันทีที่ออนไลน์ จะกลับมาใช้ต้องสแกน QR ใหม่ · ' +
       'สิทธิ์ควบคุมที่หน้าแอป เพราะทุกเครื่องใช้รหัสร้านชุดเดียวกัน ถ้าต้องการล็อกถึงฐานข้อมูลจริง ต้องย้ายไปใช้ระบบบัญชีออนไลน์ (ต้องสมัครบริการเพิ่ม)</p>');
@@ -8202,10 +8202,10 @@
     var left = INV.exp - Date.now(), h = Math.floor(left / 3600000), m = Math.floor(left % 3600000 / 60000), d = new Date(INV.exp);
     return '<div class="inv-exp' + (left < 6 * 3600000 ? ' soon' : '') + '">⏱ ใช้ได้ถึง <b>' + d.getDate() + ' ' + MSHORT[d.getMonth()] + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' น.</b> (อีก ' + (h ? h + ' ชม. ' : '') + m + ' นาที)</div>';
   }
-  var ROLE_HINT = { full: 'ใช้ได้ทุกอย่าง รวมหน้าตั้งค่า', noset: 'ใช้ได้ทุกอย่าง แต่ไม่มีปุ่มตั้งค่า', view: 'ดูตารางและปฏิทิน ไม่เห็นเงิน แก้งานไม่ได้' };
+  var ROLE_HINT = { full: 'ใช้ได้ทุกอย่าง แต่ไม่เห็นหมวดเก็บข้อมูล GitHub', noset: 'ใช้ได้ทุกอย่าง แต่ไม่มีหน้าตั้งค่า', view: 'ดูได้แค่ตารางงาน ไม่เห็นเงิน แก้งานไม่ได้' };
   function roleSeg() {
     return '<div class="seg seg-role" id="devRole" role="group" aria-label="ประเภทเครื่อง" style="--n:3">' +
-      [['full', '👑 ทุกอย่าง'], ['noset', '👤 ไม่มีตั้งค่า'], ['view', '👀 ดูตาราง']].map(function (r) { return '<button type="button" data-role="' + r[0] + '" aria-pressed="' + (devRoleSel === r[0]) + '">' + r[1] + '</button>'; }).join('') + '</div>' +
+      [['full', '🏠 เจ้าของร้าน'], ['noset', '👤 ไม่มีตั้งค่า'], ['view', '👀 ดูแค่ตาราง']].map(function (r) { return '<button type="button" data-role="' + r[0] + '" aria-pressed="' + (devRoleSel === r[0]) + '">' + r[1] + '</button>'; }).join('') + '</div>' +
       '<div class="hint" id="devRoleHint">' + ROLE_HINT[devRoleSel] + '</div>';
   }
   function limitSeg(cur) {
@@ -9666,7 +9666,7 @@
     location.reload();
     return true;
   }
-  function devLabel(e) { return e.dev ? (e.dev === 'คอมพิวเตอร์' ? '💻 ' : '📱 ') + e.dev + (e.app ? ' (แอป)' : '') + (e.role === 'view' ? ' · ดูอย่างเดียว' : e.role === 'noset' ? ' · ไม่มีตั้งค่า' : '') : '❔ เครื่องเวอร์ชันเก่า'; }
+  function devLabel(e) { return e.dev ? (e.dev === 'คอมพิวเตอร์' ? '💻 ' : '📱 ') + e.dev + (e.app ? ' (แอป)' : '') + (e.role === 'view' ? ' · ดูได้แค่ตาราง' : e.role === 'noset' ? ' · ไม่มีตั้งค่า' : '') : '❔ เครื่องเวอร์ชันเก่า'; }
   function noteTeamJoins(oldArr, newArr) {
     var had = {}; oldArr.forEach(function (e) { if (e && e.id) had[e.id] = 1; });
     newArr.forEach(function (e) {
@@ -9694,9 +9694,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '60de9fd76ef6';
+  var BUILD = 'a1d6d28c0c35';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":10,"d":"2026-12-08","log":[{"n":1,"d":"2026-12-08","note":"เริ่มนับเลขเวอร์ชัน · ป๊อปอัพอัปเดตบอกเลขเวอร์ชันและสิ่งที่เปลี่ยน · ดูประวัติการอัปเดตได้ในหน้าตั้งค่า"},{"n":2,"d":"2026-12-08","note":"เพิ่มหมวด \"สีระบบ (แอป)\": เลือกสีหลัก 12 สีหรือเลือกเอง พื้นหลัง 3 แบบ โหมดสว่าง/มืด ซิงค์ทุกเครื่อง · ปุ่มกลับค่าเริ่มต้นขาว-แดง · สีบิลแยกเป็นหมวด \"สีบิล\""},{"n":3,"d":"2026-12-08","note":"ป๊อปอัพอัปเดตแบบใหม่ สวยกว่าเดิม · บอกเวอร์ชันเก่า → ใหม่ และสิ่งที่เปลี่ยนเป็นข้อๆ · แสดงขั้นตอนตอนกำลังอัปเดต · อัปเดตเสร็จมีป๊อปอัพ \"อัปเดตสำเร็จ\" พร้อมพลุ"},{"n":4,"d":"2026-12-08","note":"ปุ่มข้างช่องชื่อลูกค้าเปลี่ยนเป็น \"× ล้าง\" ชัดเจนขึ้น · ขึ้นเฉพาะตอนมีข้อมูลลูกค้า กดแล้วล้างเพื่อกรอกลูกค้าคนใหม่"},{"n":5,"d":"2026-12-08","note":"เมนูด้านบนใหม่ สวยขึ้น · หน้าปฏิทินรวมเหลือ 2 การ์ด ใช้ง่ายขึ้น · ทีมงาน: ตั้งชื่อและจำนวนทีมเองได้ ไม่ต้องตามบิล · เห็นใครออนไลน์ (เขียว) / ออฟไลน์ (แดง) · แยกหมวด ทีมงาน กับ การส่งงาน · สำรองออนไลน์ได้ทันทีด้วยปุ่มเดียว · หมวดลบข้อมูลต้องใส่รหัส 8 หลัก ใส่ผิดแจ้งเตือนทีม · หน้าข้อมูลออนไลน์ (GitHub) เห็นเฉพาะ 👑 แอดมินหลัก"},{"n":6,"d":"2026-12-08","note":"เอาช่องทีมงานออกจากหน้ารายละเอียดงาน"},{"n":7,"d":"2026-12-08","note":"ใบเสนอราคาและบิลเงินสด ไม่สร้างงานเองแล้ว · ถ้าจะลงงาน กดปุ่ม + ลงเป็นงาน ในหน้าบิล"},{"n":8,"d":"2026-12-08","note":"เมนูด้านบนแบบใหม่ สวยและสะอาดขึ้น · กราฟรายได้ย้ายไปหน้ารายงานที่เดียว · งานที่ยังรอยืนยัน ไม่นับเป็นงานและรายได้ (แยกนับเป็น รอยืนยัน)"},{"n":9,"d":"2026-12-08","note":"ซิงค์เร็วขึ้นมาก: ดึงข้อมูลทุกไฟล์พร้อมกัน · ดึงเวอร์ชันล่าสุดตรงๆ ไม่ต้องรอแคช GitHub ~1 นาที · เช็กของใหม่ทุก 5 วินาที"},{"n":10,"d":"2026-12-08","note":"เอาสรุปยอดออกจากหน้าหลัก (ดูได้ที่หน้ารายงาน) · หน้าเช็กคิวว่างของลูกค้าแบบใหม่ สบายตา บอกจำนวนวันว่างในเดือน แตะวันแล้วเห็นชัดว่าว่างไหม"}]}, LATEST = null;
+  var VER = {"n":11,"d":"2026-12-08","log":[{"n":1,"d":"2026-12-08","note":"เริ่มนับเลขเวอร์ชัน · ป๊อปอัพอัปเดตบอกเลขเวอร์ชันและสิ่งที่เปลี่ยน · ดูประวัติการอัปเดตได้ในหน้าตั้งค่า"},{"n":2,"d":"2026-12-08","note":"เพิ่มหมวด \"สีระบบ (แอป)\": เลือกสีหลัก 12 สีหรือเลือกเอง พื้นหลัง 3 แบบ โหมดสว่าง/มืด ซิงค์ทุกเครื่อง · ปุ่มกลับค่าเริ่มต้นขาว-แดง · สีบิลแยกเป็นหมวด \"สีบิล\""},{"n":3,"d":"2026-12-08","note":"ป๊อปอัพอัปเดตแบบใหม่ สวยกว่าเดิม · บอกเวอร์ชันเก่า → ใหม่ และสิ่งที่เปลี่ยนเป็นข้อๆ · แสดงขั้นตอนตอนกำลังอัปเดต · อัปเดตเสร็จมีป๊อปอัพ \"อัปเดตสำเร็จ\" พร้อมพลุ"},{"n":4,"d":"2026-12-08","note":"ปุ่มข้างช่องชื่อลูกค้าเปลี่ยนเป็น \"× ล้าง\" ชัดเจนขึ้น · ขึ้นเฉพาะตอนมีข้อมูลลูกค้า กดแล้วล้างเพื่อกรอกลูกค้าคนใหม่"},{"n":5,"d":"2026-12-08","note":"เมนูด้านบนใหม่ สวยขึ้น · หน้าปฏิทินรวมเหลือ 2 การ์ด ใช้ง่ายขึ้น · ทีมงาน: ตั้งชื่อและจำนวนทีมเองได้ ไม่ต้องตามบิล · เห็นใครออนไลน์ (เขียว) / ออฟไลน์ (แดง) · แยกหมวด ทีมงาน กับ การส่งงาน · สำรองออนไลน์ได้ทันทีด้วยปุ่มเดียว · หมวดลบข้อมูลต้องใส่รหัส 8 หลัก ใส่ผิดแจ้งเตือนทีม · หน้าข้อมูลออนไลน์ (GitHub) เห็นเฉพาะ 👑 แอดมินหลัก"},{"n":6,"d":"2026-12-08","note":"เอาช่องทีมงานออกจากหน้ารายละเอียดงาน"},{"n":7,"d":"2026-12-08","note":"ใบเสนอราคาและบิลเงินสด ไม่สร้างงานเองแล้ว · ถ้าจะลงงาน กดปุ่ม + ลงเป็นงาน ในหน้าบิล"},{"n":8,"d":"2026-12-08","note":"เมนูด้านบนแบบใหม่ สวยและสะอาดขึ้น · กราฟรายได้ย้ายไปหน้ารายงานที่เดียว · งานที่ยังรอยืนยัน ไม่นับเป็นงานและรายได้ (แยกนับเป็น รอยืนยัน)"},{"n":9,"d":"2026-12-08","note":"ซิงค์เร็วขึ้นมาก: ดึงข้อมูลทุกไฟล์พร้อมกัน · ดึงเวอร์ชันล่าสุดตรงๆ ไม่ต้องรอแคช GitHub ~1 นาที · เช็กของใหม่ทุก 5 วินาที"},{"n":10,"d":"2026-12-08","note":"เอาสรุปยอดออกจากหน้าหลัก (ดูได้ที่หน้ารายงาน) · หน้าเช็กคิวว่างของลูกค้าแบบใหม่ สบายตา บอกจำนวนวันว่างในเดือน แตะวันแล้วเห็นชัดว่าว่างไหม"},{"n":11,"d":"2026-12-08","note":"สิทธิ์เข้าร้าน 4 ระดับ: 👑 แอดมิน (คนเดียว ใช้ได้ทุกอย่าง) · เจ้าของร้าน (ทุกอย่าง ยกเว้นเก็บข้อมูล GitHub) · ไม่มีตั้งค่า · ดูได้แค่ตาราง"}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
@@ -9799,9 +9799,11 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(checkUpdate, 800); });
 
   // ================= device type (full / view-only) =================
-  function viewOnly() { var d = lsGet(DKEY, null); return !!(d && d.role === 'view'); }
+  function viewOnly() { var d = lsGet(DKEY, null); return !!(d && d.role === 'view') && !isCrown(); }
   // roles (no extra sign-up): owner = everything · admin/accounts = everything except Settings · staff = schedule only, no money
-  var ROLES = [['full', 'เจ้าของร้าน', 'ทุกหน้า รวมถึงตั้งค่า'], ['noset', 'แอดมิน / บัญชี', 'งาน ลูกค้า บิล รายงาน ยอดเงิน · ไม่มีหน้าตั้งค่า'], ['view', 'พนักงาน', 'ดูตารางงานและรายละเอียดที่ต้องใช้ · ไม่เห็นยอดเงิน แก้ไม่ได้']];
+  // v11: 4 levels. 1 = 👑 แอดมิน (one person, by name: crownName) · 2-4 are set per device
+  var ROLES = [['full', 'เจ้าของร้าน', 'ใช้ได้ทุกอย่าง แต่ไม่เห็นหมวดเก็บข้อมูล GitHub'], ['noset', 'ไม่มีตั้งค่า', 'งาน ลูกค้า บิล รายงาน ยอดเงิน · ไม่มีหน้าตั้งค่า'], ['view', 'ดูได้แค่ตาราง', 'ดูตารางงานและรายละเอียดที่ต้องใช้ · ไม่เห็นยอดเงิน แก้ไม่ได้']];
+  function roleTiers() { return [['admin', '👑 แอดมิน', 'ใช้ได้ทุกอย่าง รวมเก็บข้อมูล GitHub และรหัสลบข้อมูล · มีคนเดียว: ' + crownName()]].concat(ROLES); }
   function roleName(r) { for (var i = 0; i < ROLES.length; i++) if (ROLES[i][0] === r) return ROLES[i][1]; return ROLES[0][1]; }
   function devRoleOf(x) {
     var set = teamRaw().filter(function (e) { return e && e.roleFor === x.id; })[0];
@@ -9843,7 +9845,7 @@
   // before the shop is online there is nobody to hand the setup to, so every device can still connect
   function canSeeSync() { return !syncOn() || isCrown(); }
   function crownTag(n) { return isCrownName(n) ? ' <span class="crown" title="แอดมินหลัก">👑</span>' : ''; }
-  function noSettings() { var d = lsGet(DKEY, null); return !!(d && d.role === 'noset'); }
+  function noSettings() { var d = lsGet(DKEY, null); return !!(d && d.role === 'noset') && !isCrown(); }
   function applyRole() {
     var vo = viewOnly();
     document.body.classList.toggle('viewonly', vo);
