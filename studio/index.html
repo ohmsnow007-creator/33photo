@@ -1322,6 +1322,11 @@
   .lb-result.err { border-color: rgba(229,72,77,.45); background: rgba(229,72,77,.07); }
   .lb-result.busy { border-color: rgba(47,123,246,.45); }
   .lb-result a { color: #2f7bf6; }
+  .lb-result { display: flex; gap: 10px; align-items: flex-start; }
+  .lb-ri { flex: none; display: inline-flex; color: var(--muted); margin-top: 2px; }
+  .lb-rt { min-width: 0; flex: 1; }
+  .lb-result.ok .lb-ri { color: #2f9e44; } .lb-result.err .lb-ri { color: #e5484d; } .lb-result.busy .lb-ri { color: #2f7bf6; }
+  .lb-log-it .st { display: inline-flex; } .lb-log-it .st.ok { color: #2f9e44; } .lb-log-it .st.bad { color: #e5484d; }
   .lb-colors { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .lb-sw { width: 36px; height: 36px; border-radius: 50%; background: var(--c); border: 3px solid #fff; box-shadow: 0 0 0 1px #0002; cursor: pointer; padding: 0; }
   .lb-sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--c), 0 0 0 4px #fff, 0 0 0 5px #0003; }
@@ -1599,6 +1604,65 @@
   .confetti i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; opacity: .95; animation: cfall var(--d, 1.6s) cubic-bezier(.25,.6,.5,1) forwards; }
   @keyframes cfall { to { transform: translate(var(--x, 0), 105vh) rotate(var(--r, 540deg)); opacity: .9; } }
   .list-empty .big { font-size: 1.8rem; display: block; margin-bottom: 2px; }
+  /* home: designed look, line icons instead of emoji */
+  .hi { flex: none; vertical-align: -2px; }
+  .card-h h2 .em, .todo-h h3 .em, #pageHome h2 > .em { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 9px; margin-right: 8px; vertical-align: middle;
+    color: var(--hl); background: color-mix(in srgb, var(--hl) 13%, transparent); }
+  .card-h h2 .em .hi, .todo-h h3 .em .hi, #pageHome h2 > .em .hi { vertical-align: 0; }
+  .todo-h h3 { align-items: center; }
+  .todo-h h3 .em { width: 24px; height: 24px; border-radius: 8px; margin-right: 0; }
+  #homeDeliv .todo-h h3 .em { color: #0f9d8a; background: rgba(15,157,138,.13); }
+  #homeFollowG .todo-h h3 .em, #homePast .todo-h h3 .em { color: #d48a00; background: rgba(229,160,26,.15); }
+  #homeDueG .todo-h h3 .em { color: #2f9e44; background: rgba(47,158,68,.13); }
+  .todo-ok:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .todo-ok .hi { color: #2f9e44; }
+  .list-empty .big .hi { color: var(--muted); opacity: .8; }
+  .urg-pill .hi { margin-right: 1px; }
+  .jc .hi { margin-right: 4px; vertical-align: -1px; }
+  .btn .hi, .mini .hi { margin-right: 6px; vertical-align: -3px; }
+  .fu-exp .hi { vertical-align: -2px; }
+  /* greeting */
+  #pageHome .hello { display: grid; gap: 3px; min-width: 0; }
+  .hello-eye { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); letter-spacing: .01em; }
+  .hello-eye .hi { color: #e5a01a; }
+  #pageHome .page-h1 { font-size: 1.5rem; font-weight: 600; line-height: 1.25; margin: 0; letter-spacing: -.005em; }
+  .hello-who { color: var(--hl); }
+  .hello-g { white-space: nowrap; }
+  #pageHome #homeHello { text-wrap: wrap; }
+  .hello-sum { font-size: 0.88rem; color: var(--muted); }
+  .hello-sum:empty { display: none; }
+  @media (max-width: 520px) { #pageHome .page-h1 { font-size: 1.2rem; } .hello-sum { font-size: 0.8rem; } }
+  /* today / tomorrow */
+  .day-card { border-color: var(--border); }
+  .day-col h2 { align-items: center; font-size: 1.02rem; }
+  .day-ic { width: 30px; height: 30px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .day-ic.sun { color: #d48a00; background: rgba(229,160,26,.16); }
+  .day-ic.moon { color: #6366f1; background: rgba(99,102,241,.15); }
+  .day-col h2 .n:not(:empty) { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--field); font-size: 0.75rem; line-height: 1.5; }
+  .day-time { font-size: 1.02rem; }
+  .day-main { gap: 2px; }
+  .day-main small.day-ln { display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; }
+  .day-ln span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .day-ln .hi { color: var(--muted); }
+  .day-main small.day-ln.no-team { color: #d9480f; font-weight: 500; }
+  .day-ln.no-team .hi { color: inherit; }
+  .day-free { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 10px; background: transparent; border: 1px dashed var(--border); }
+  .day-free .hi { color: #2f9e44; }
+  .day-foot .mini { display: inline-flex; align-items: center; }
+  .day-foot .mini .hi { margin-right: 6px; vertical-align: 0; }
+  /* numbers */
+  #homeStats { background: transparent; border: 0; border-radius: 0; gap: 8px; overflow: visible; }
+  #homeStats .stat { background: var(--surface); border: 1px solid var(--border) !important; border-radius: 14px; text-align: left; padding: 10px 12px;
+    grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 0; align-items: center; }
+  #homeStats .st-ic { grid-row: 1 / span 2; width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+    color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  #homeStats .stat small { font-size: 0.76rem; line-height: 1.3; }
+  #homeStats .stat b { font-size: 1.15rem; line-height: 1.25; }
+  @media (max-width: 700px) { #homeStats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { #homeStats .stat { padding: 9px 10px; column-gap: 9px; } #homeStats .st-ic { width: 30px; height: 30px; } #homeStats .stat b { font-size: 1.05rem; } }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .day-main small.day-ln.no-team { color: #ff8a4c; } :root:not([data-theme="light"]) .day-ic.moon { color: #a5b4fc; } }
+  :root[data-theme="dark"] .day-main small.day-ln.no-team { color: #ff8a4c; }
+  :root[data-theme="dark"] .day-ic.moon { color: #a5b4fc; }
   @media (prefers-reduced-motion: reduce) { .page > *, .hello-wave, .confetti i { animation: none !important; } .btn:active, .job-row:hover { transform: none; } .confetti { display: none; } }
 
   /* ===== settings on wide screens: side menu | one section | live bill ===== */
@@ -1793,7 +1857,7 @@
 
 <main class="page" id="pageHome" hidden>
   <div class="home-head">
-    <div><h1 class="page-h1" id="homeHello">สวัสดี</h1><div class="muted" id="homeToday"></div></div>
+    <div class="hello"><div class="hello-eye" id="homeToday"></div><h1 class="page-h1" id="homeHello">สวัสดี</h1><div class="hello-sum" id="homeSum"></div></div>
     <div class="home-acts">
       <button class="btn" type="button" id="homeNewBill">+ บิลใหม่</button>
       <button class="btn primary" type="button" id="homeNewJob">+ งานใหม่</button>
@@ -1805,8 +1869,8 @@
   <section class="card day-card" id="homeDay"></section>
   <div class="stats" id="homeStats"></div>
   <section class="card todo-card" id="homeTodo">
-    <div class="card-h"><h2 id="homeTodoH"><span class="em">📋</span>ต้องจัดการ</h2></div>
-    <div class="todo-ok" id="homeTodoOk" hidden>🎉 เรียบร้อย ไม่มีงานค้าง</div>
+    <div class="card-h"><h2 id="homeTodoH"><span class="em" data-hi="todo"></span>ต้องจัดการ</h2></div>
+    <div class="todo-ok" id="homeTodoOk" hidden><span data-hi="check"></span>เรียบร้อย ไม่มีงานค้าง</div>
     <div class="todo-g past-card" id="homePast" hidden>
       <div class="todo-h"><h3 id="homePastH">งานผ่านไปแล้ว ยังไม่ปิด</h3><button class="mini" type="button" id="homePastAll">✓ ปิดทั้งหมด</button></div>
       <div class="job-list todo-list" id="homePastList"></div>
@@ -1816,31 +1880,31 @@
       <div class="job-list todo-list" id="homeDelivList"></div>
     </div>
     <div class="todo-g fu-card" id="homeFollowG" hidden>
-      <div class="todo-h"><h3 id="homeFollowH"><span class="em">⏳</span>รอมัดจำ</h3></div>
+      <div class="todo-h"><h3 id="homeFollowH"><span class="em" data-hi="hourglass"></span>รอมัดจำ</h3></div>
       <div class="job-list todo-list" id="homeFollow"></div>
     </div>
     <div class="todo-g" id="homeDueG" hidden>
-      <div class="todo-h"><h3><span class="em">💰</span>ตามเก็บเงิน</h3><span class="muted" id="homeDueSum"></span></div>
+      <div class="todo-h"><h3><span class="em" data-hi="wallet"></span>ตามเก็บเงิน</h3><span class="muted" id="homeDueSum"></span></div>
       <div class="job-list todo-list" id="homeDue"></div>
     </div>
   </section>
   <section class="card install-card" id="homeInstall" hidden></section>
   <section class="card" id="homeMine" hidden>
-    <div class="card-h"><h2><span class="em">📌</span>งานของฉัน</h2><button class="mini" type="button" data-gomine="1">ดูทั้งหมด</button></div>
+    <div class="card-h"><h2><span class="em" data-hi="tack"></span>งานของฉัน</h2><button class="mini" type="button" data-gomine="1">ดูทั้งหมด</button></div>
     <div class="job-list" id="homeMineList"></div>
   </section>
   <section class="card" id="homeNext">
-    <div class="card-h"><h2><span class="em">🗓️</span>งานถัดไป<small class="h-sub">หลังจากพรุ่งนี้</small></h2><button class="mini" type="button" data-go="jobs">ดูทั้งหมด</button></div>
+    <div class="card-h"><h2><span class="em" data-hi="cal"></span>งานถัดไป<small class="h-sub">หลังจากพรุ่งนี้</small></h2><button class="mini" type="button" data-go="jobs">ดูทั้งหมด</button></div>
     <div class="job-list" id="homeUpcoming"></div>
     <div class="st-legend" aria-hidden="true"><span><i style="background:#2f7bf6"></i>รอลูกค้ายืนยัน</span><span><i style="background:#2fb35a"></i>จองแล้ว พร้อมทำงาน</span></div>
   </section>
   <section class="card sync-card" id="homeSync" hidden>
-    <h2><span class="em">☁️</span>เก็บข้อมูลออนไลน์บน GitHub</h2>
+    <h2><span class="em" data-hi="cloud"></span>เก็บข้อมูลออนไลน์บน GitHub</h2>
     <p>เชื่อมครั้งเดียว ข้อมูลบันทึกขึ้น GitHub เอง เปิดเครื่องไหนก็เห็นเหมือนกัน</p>
     <div class="btnrow" style="margin:0"><button class="btn primary" type="button" id="homeSyncBtn">ตั้งค่าการเชื่อม</button><button class="btn" type="button" data-pastelink="1">มีลิงก์จากเจ้าของร้าน? วางลิงก์</button></div>
   </section>
   <section class="card bk-card" id="homeBk" hidden>
-    <h2><span class="em">📁</span><span id="homeBkT">ถึงเวลาสำรองข้อมูลเป็นไฟล์</span></h2>
+    <h2><span class="em" data-hi="archive"></span><span id="homeBkT">ถึงเวลาสำรองข้อมูลเป็นไฟล์</span></h2>
     <p>เก็บไว้ในคอมหรือ Google Drive เผื่อ GitHub มีปัญหา</p>
     <div class="btnrow" style="margin:0"><button class="btn primary" type="button" id="homeBkBtn">สำรองข้อมูลเป็นไฟล์</button></div>
   </section>
@@ -4281,6 +4345,38 @@
     backup: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>',
     sys: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
   };
+  // line icons for home + bot (Lucide shapes, no emoji)
+  var HI = {
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+    cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    calCheck: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+    week: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
+    layers: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+    todo: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+    hourglass: '<path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/>',
+    wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    x: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>',
+    cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+    archive: '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>',
+    tack: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+    send: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
+    megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+    msg: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    refresh: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
+    stop: '<circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>'
+  };
+  function hico(n, sz, cls) {
+    return '<svg class="hi' + (cls ? ' ' + cls : '') + '" width="' + (sz || 16) + '" height="' + (sz || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (HI[n] || '') + '</svg>';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-hi]'), function (el) { el.innerHTML = hico(el.getAttribute('data-hi'), el.parentNode.className === 'todo-ok' ? 18 : 16); });
   var SEC_COLOR = { sys: '#7c8594', sync: '#2f7bf6', company: '#2f7bf6', brand: '#8b5cf6', theme: '#e0558a', docs: '#0f9d8a', services: '#e08a16', pays: '#2f9e44', tax: '#e5484d', sheetL: '#2f7bf6', share: '#06c755', attach: '#06c755', ui: '#7c8594', custs: '#8b5cf6', backup: '#7c8594', staff: '#0f9d8a', kit: '#e08a16', lock: '#e5484d', linebot: '#06c755', cal: '#2f7bf6' };
   var GROUPS = [
     ['🏪 ร้านของคุณ', ['company', 'brand', 'theme']],
@@ -5060,7 +5156,11 @@
   }
   function jobName(j) { return j.title || (j.cName ? 'งาน' + j.cName : 'งานไม่มีชื่อ'); }
   function byDate(a, b) { return String(a.evDate || '9999') + (a.evStart || '') < String(b.evDate || '9999') + (b.evStart || '') ? -1 : 1; }
-  function jc(text, tone) { return '<span class="jc' + (tone ? ' ' + tone : '') + '">' + esc(text) + '</span>'; }
+  var JC_IC = { '⚠️': 'alert', '❌': 'x', '🚫': 'x', '🎒': 'layers', '✓': 'check' };
+  function jc(text, tone) {
+    var m = /^(⚠️|❌|🚫|🎒|✓) /.exec(String(text)), ic = m ? hico(JC_IC[m[1]], 12) : '';
+    return '<span class="jc' + (tone ? ' ' + tone : '') + '">' + ic + esc(m ? String(text).slice(m[0].length) : text) + '</span>';
+  }
   function jobChips(j, m) {
     var st = jstat(j.status), out = jc(st[1], st[2]);
     if (j.status === 'cancel' || viewOnly()) return out;
@@ -5098,12 +5198,12 @@
   function jobRow(j, opt) {
     var m = jobMoney(j), p = isoParts(j.evDate), d = dayDiff(j.evDate);
     var dt = p ? new Date(p.y, p.m - 1, p.d) : null;
-    var st = j.staff || [], sub = [eventTime(j), String(j.evVenue || '').split('\n')[0], st.length ? '👥 ' + st.join(', ') : ''].filter(Boolean).join(' · ');
+    var st = j.staff || [], sub = [eventTime(j), String(j.evVenue || '').split('\n')[0], st.length ? 'ทีม ' + st.join(', ') : ''].filter(Boolean).join(' · ');
     var amt = viewOnly() ? 0 : opt && opt.due ? m.due : m.total;
     var urg = j.status !== 'cancel' && j.status !== 'done' && d != null && d >= 0 && d <= urgentDays();
     return '<button type="button" class="job-row' + (j.status === 'cancel' ? ' cancel' : '') + (urg ? ' urgent' : '') + '" ' + (opt && opt.due ? 'data-payjob' : 'data-job') + '="' + esc(j.id) + '">' +
       '<div class="job-date' + (d === 0 ? ' today' : '') + (j.status === 'tentative' ? ' st-wait' : j.status === 'booked' || j.status === 'done' ? ' st-ok' : '') + '" title="' + (j.status === 'tentative' ? 'รอลูกค้ายืนยัน' : j.status === 'cancel' ? 'ยกเลิก' : 'จองแล้ว พร้อมทำงาน') + '">' + (p ? '<small>' + ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'][dt.getDay()] + '.</small><b>' + p.d + '</b><small>' + MSHORT[p.m - 1] + '</small>' : '<b>–</b><small>ไม่มีวัน</small>') + '</div>' +
-      '<div class="job-main">' + (urg ? '<div><span class="urg-pill">⚡ ด่วน · ' + (d === 0 ? 'วันนี้' : d === 1 ? 'พรุ่งนี้' : 'อีก ' + d + ' วัน') + '</span></div>' : '') + '<div class="job-t">' + esc(jobName(j)) + (j.title && j.cName ? ' · ' + esc(j.cName) : '') + '</div>' +
+      '<div class="job-main">' + (urg ? '<div><span class="urg-pill">' + hico('clock', 12) + 'ด่วน · ' + (d === 0 ? 'วันนี้' : d === 1 ? 'พรุ่งนี้' : 'อีก ' + d + ' วัน') + '</span></div>' : '') + '<div class="job-t">' + esc(jobName(j)) + (j.title && j.cName ? ' · ' + esc(j.cName) : '') + '</div>' +
         (sub ? '<div class="job-sub">' + esc(sub) + '</div>' : '') +
         rowChips(j, m) + '</div>' +
       '<div class="job-amt">' + (amt ? '฿' + money(amt) : viewOnly() ? '' : '<span class="muted">–</span>') +
@@ -5177,22 +5277,26 @@
     all.forEach(function (j) { (j.payments || []).forEach(function (p) { if (String(p.date).slice(0, 7) === ym) got += num(p.amt); }); });
     var up = live.filter(function (j) { return j.evDate && j.evDate >= today && j.status !== 'done'; }).sort(byDate);
     var week = up.filter(function (j) { return dayDiff(j.evDate) <= 7; }).length;
-    var hr = new Date().getHours(), greet = hr < 5 ? ['ดึกแล้วนะ', '🌙'] : hr < 12 ? ['อรุณสวัสดิ์', '☀️'] : hr < 17 ? ['สวัสดีตอนบ่าย', '🌤️'] : hr < 20 ? ['สวัสดีตอนเย็น', '🌇'] : ['สวัสดีตอนค่ำ', '🌙'];
-    $('homeHello').innerHTML = esc(greet[0] + ' ' + (meRaw() || S.company.name || '')) + ' <span class="hello-wave">' + (hr >= 5 && hr < 20 ? '👋' : greet[1]) + '</span>';
-    $('homeToday').textContent = 'วัน' + eventDate(today, false).replace(/^วัน/, '').replace(/ \d{4}$/, '');
+    var hr = new Date().getHours(), greet = hr < 5 ? 'ดึกแล้วนะ' : hr < 12 ? 'อรุณสวัสดิ์' : hr < 17 ? 'สวัสดีตอนบ่าย' : hr < 20 ? 'สวัสดีตอนเย็น' : 'สวัสดีตอนค่ำ';
+    var who = meRaw() || S.company.name || '';
+    $('homeHello').innerHTML = '<span class="hello-g">' + esc(greet) + '</span>' + (who ? ' <span class="hello-who">' + esc(who) + '</span>' : '');
+    $('homeToday').innerHTML = hico(hr >= 6 && hr < 18 ? 'sun' : 'moon', 14) + '<span>วัน' + esc(eventDate(today, false).replace(/^วัน/, '').replace(/ \d{4}$/, '')) + '</span>';
+    var nT = live.filter(function (j) { return j.evDate === today; }).length, nM = live.filter(function (j) { return j.evDate === addDaysISO(today, 1); }).length;
+    $('homeSum').textContent = nT ? 'วันนี้มี ' + nT + ' งาน' + (nM ? ' · พรุ่งนี้อีก ' + nM + ' งาน' : '') : nM ? 'วันนี้ว่าง · พรุ่งนี้มี ' + nM + ' งาน' : 'วันนี้และพรุ่งนี้ยังว่าง';
     // one slim strip: whole baht only (exact amount in the tooltip)
     var baht = function (n) { return '฿' + Math.round(num(n)).toLocaleString('en-US'); };
+    var stI = function (ic, c) { return '<span class="st-ic" style="--c:' + c + '">' + hico(ic, 15) + '</span>'; };
     $('homeStats').innerHTML =
-      '<div class="stat"><small>งาน' + MSHORT[+ym.slice(5) - 1] + '</small><b>' + month + '</b></div>' +
-      '<div class="stat"><small>ใน 7 วัน</small><b>' + week + '</b></div>' +
-      '<div class="stat' + (due ? ' warn' : '') + '" title="รอเก็บเงิน ฿' + money(due) + ' · ' + dueList.length + ' งาน"><small>รอเก็บ</small><b>' + baht(due) + '</b></div>' +
-      '<div class="stat" title="รับเงินเดือนนี้ ฿' + money(got) + '"><small>รับแล้ว</small><b>' + baht(got) + '</b></div>';
+      '<div class="stat">' + stI('layers', '#2f7bf6') + '<small>งาน' + MSHORT[+ym.slice(5) - 1] + '</small><b>' + month + '</b></div>' +
+      '<div class="stat">' + stI('week', '#8b5cf6') + '<small>ใน 7 วัน</small><b>' + week + '</b></div>' +
+      '<div class="stat' + (due ? ' warn' : '') + '" title="รอเก็บเงิน ฿' + money(due) + ' · ' + dueList.length + ' งาน">' + stI('wallet', '#e08a16') + '<small>รอเก็บ</small><b>' + baht(due) + '</b></div>' +
+      '<div class="stat" title="รับเงินเดือนนี้ ฿' + money(got) + '">' + stI('check', '#2f9e44') + '<small>รับแล้ว</small><b>' + baht(got) + '</b></div>';
     // today and tomorrow are in the day card above: list what comes after
     var next = up.filter(function (j) { return dayDiff(j.evDate) >= 2; });
     $('homeUpcoming').innerHTML = next.length ? next.slice(0, 5).map(function (j) { return jobRow(j); }).join('') +
       (next.length > 5 ? '<button class="btn dashed" type="button" data-go="jobs">ดูอีก ' + (next.length - 5) + ' งาน</button>' : '')
       : up.length ? '<div class="list-empty">ไม่มีงานหลังจากพรุ่งนี้</div>'
-      : '<div class="list-empty"><span class="big">🌴</span>ยังไม่มีงานที่กำลังจะถึง<br><button class="btn" type="button" data-newjob="1" style="margin-top:8px">+ เพิ่มงานแรก</button></div>';
+      : '<div class="list-empty"><span class="big">' + hico('calCheck', 28) + '</span>ยังไม่มีงานที่กำลังจะถึง<br><button class="btn" type="button" data-newjob="1" style="margin-top:8px">+ เพิ่มงานแรก</button></div>';
     dueList.sort(byDate);
     var mine = meRaw() ? up.filter(isMine) : [];
     $('homeMine').hidden = true; // "my jobs" lives on the jobs page (filter button)
@@ -5204,14 +5308,14 @@
       .sort(function (a, b) { return a.d.due < b.d.due ? -1 : 1; });
     var late = dvl.filter(function (x) { return x.d.late; }).length;
     $('homeDeliv').hidden = !dvl.length;
-    $('homeDelivH').innerHTML = '<span class="em">📷</span>ต้องส่งรูปลูกค้า<small>' + dvl.length + ' งาน</small>' + (late ? '<small class="late">เลยกำหนด ' + late + '</small>' : '');
+    $('homeDelivH').innerHTML = '<span class="em">' + hico('camera') + '</span>ต้องส่งรูปลูกค้า<small>' + dvl.length + ' งาน</small>' + (late ? '<small class="late">เลยกำหนด ' + late + '</small>' : '');
     $('homeDelivList').innerHTML = dvl.map(function (x) { return todoRow(x.j, '<span class="todo-x ' + (x.d.late ? 'bad' : 'warn') + '">' + esc(delivText(x.j)) + '</span>'); }).join('');
     $('homeDueSum').textContent = dueList.length ? 'รวม ฿' + money(due) : '';
     $('homeDueG').hidden = !dueList.length;
     $('homeDue').innerHTML = dueList.length ? dueList.map(function (j) { return todoRow(j, '<span class="todo-x warn">฿' + money(jobMoney(j).due) + '</span>', true); }).join('')
-      : '<div class="list-empty"><span class="big">🎉</span>ไม่มียอดค้าง เก็บเงินครบทุกงานแล้ว</div>';
+      : '<div class="list-empty"><span class="big">' + hico('check', 28) + '</span>ไม่มียอดค้าง เก็บเงินครบทุกงานแล้ว</div>';
     var todoN = pastOpen(live).length + dvl.length + (viewOnly() ? 0 : dueList.length + fuN);
-    $('homeTodoH').innerHTML = '<span class="em">📋</span>ต้องจัดการ' + (todoN ? '<span class="n-badge">' + todoN + '</span>' : '');
+    $('homeTodoH').innerHTML = '<span class="em">' + hico('todo') + '</span>ต้องจัดการ' + (todoN ? '<span class="n-badge">' + todoN + '</span>' : '');
     $('homeTodoOk').hidden = !!todoN;
     todoMore();
     var orphan = orphanBills();
@@ -5248,13 +5352,13 @@
   function renderFollow(live) {
     var L = viewOnly() ? [] : followList(live);
     $('homeFollowG').hidden = !L.length;
-    $('homeFollowH').innerHTML = '<span class="em">⏳</span>ใบเสนอราคา รอมัดจำ<small>' + L.length + ' งาน</small>';
+    $('homeFollowH').innerHTML = '<span class="em">' + hico('hourglass') + '</span>ใบเสนอราคา รอมัดจำ<small>' + L.length + ' งาน</small>';
     $('homeFollow').innerHTML = L.map(function (x) {
       var j = x.j, m = jobMoney(j);
       var tag = 'ส่งไป ' + x.days + ' วัน' + (x.fu ? ' · ตามแล้ว ' + Math.floor((Date.now() - x.fu) / 86400000) + ' วันก่อน' : '') + (m.total ? ' · ฿' + money(m.total).replace(/\.00$/, '') : '');
       return '<div class="fu-row">' + todoRow(j, '<span class="todo-x warn">' + esc(tag) + '</span>') +
-        (x.expired ? '<div class="fu-exp">⏳ เลยวันยืนราคาแล้ว · ถ้าจะตามต่อ ทำใบเสนอราคาใหม่หรือแจ้งราคาเดิมให้ลูกค้า</div>' : '') +
-        '<div class="fu-btns"><button class="btn" type="button" data-fumsg="' + esc(j.id) + '">💬 ส่งข้อความตาม</button>' +
+        (x.expired ? '<div class="fu-exp">' + hico('alert', 13) + ' เลยวันยืนราคาแล้ว · ถ้าจะตามต่อ ทำใบเสนอราคาใหม่หรือแจ้งราคาเดิมให้ลูกค้า</div>' : '') +
+        '<div class="fu-btns"><button class="btn" type="button" data-fumsg="' + esc(j.id) + '">' + hico('msg', 15) + 'ส่งข้อความตาม</button>' +
         '<button class="btn" type="button" data-fuok="' + esc(j.id) + '">✓ จองแล้ว</button>' +
         '<button class="btn fu-no" type="button" data-funo="' + esc(j.id) + '" aria-label="ลูกค้าไม่เอา ' + esc(jobName(j)) + '">✕ ไม่เอา</button></div></div>';
     }).join('');
@@ -5275,7 +5379,7 @@
     var pl = pastOpen(live);
     $('homePast').hidden = !pl.length;
     if (!pl.length) return;
-    $('homePastH').innerHTML = '<span class="em">⏳</span>งานผ่านไปแล้ว ยังไม่ปิด<small>' + pl.length + ' งาน</small>';
+    $('homePastH').innerHTML = '<span class="em">' + hico('clock') + '</span>งานผ่านไปแล้ว ยังไม่ปิด<small>' + pl.length + ' งาน</small>';
     $('homePastAll').hidden = pl.length < 2;
     $('homePastList').innerHTML = pl.map(function (j) { return '<div class="past-row">' + todoRow(j, '') + '<button class="btn past-done" type="button" data-pastdone="' + esc(j.id) + '" aria-label="ปิดงาน ' + esc(jobName(j)) + ' เสร็จแล้ว">✓ เสร็จ</button></div>'; }).join('');
   }
@@ -7257,51 +7361,51 @@
     return fCheck('เปิดบอท LINE แจ้งเตือน', 'lineBot.on', 'ปิดแล้วบอทจะไม่ส่งข้อความอัตโนมัติเลย') +
       sub('ส่งอะไรบ้าง') +
       fCheck('🆕 แจ้งเมื่อมีงานใหม่', 'lineBot.newJob', 'ส่งภายในประมาณ 1 นาทีหลังมีคนเพิ่มงาน') +
-      fCheck('🔁 แจ้งเมื่องานถูกยกเลิกหรือเลื่อนวัน/เวลา', 'lineBot.change', 'รวมถึงงานที่ถูกลบ เฉพาะงานที่ยังไม่ผ่านไป') +
-      fCheck('☀️ สรุปงานตอนเช้า', 'lineBot.morning', 'รายละเอียดเต็มของงานวันนี้ พรุ่งนี้ มะรืนนี้ และรายการงาน 7 วันข้างหน้า') +
+      fCheck('แจ้งเมื่องานถูกยกเลิกหรือเลื่อนวัน/เวลา', 'lineBot.change', 'รวมถึงงานที่ถูกลบ เฉพาะงานที่ยังไม่ผ่านไป') +
+      fCheck('สรุปงานตอนเช้า', 'lineBot.morning', 'รายละเอียดเต็มของงานวันนี้ พรุ่งนี้ มะรืนนี้ และรายการงาน 7 วันข้างหน้า') +
       '<div class="field"><label>เวลาส่งสรุปเช้า</label><div class="seg" id="lbHour" role="group" aria-label="เวลาส่งสรุปเช้า" style="--n:3">' +
         [0, 7, 8, 9, 10, 11].map(function (h) { return '<button type="button" data-h="' + h + '" aria-pressed="' + (c.hour === h) + '">' + hourTx(h) + '</button>'; }).join('') +
       '</div><div class="hint">GitHub มักส่งช้า 1–5 ชม. · เที่ยงคืน = ทุกคนเห็นตอนตื่นเช้า</div></div>' +
       fCheck('ส่งสรุปแม้วันนั้นไม่มีงาน', 'lineBot.empty', 'ปิดไว้จะประหยัดโควตาข้อความ') +
-      fCheck('📷 เตือนส่งรูปลูกค้าในสรุปเช้า', 'lineBot.deliv', 'งานที่ใกล้ถึงหรือเลยกำหนดส่งรูป') +
-      fCheck('💸 เตือนงานที่ยังเก็บเงินไม่ครบในสรุปเช้า', 'lineBot.unpaid', 'งานที่ผ่านวันงานไปแล้ว บอกแค่ชื่องาน ไม่บอกยอดเงิน') +
-      fCheck('🗺️ ลิงก์แผนที่ของงานวันนี้', 'lineBot.showMap', 'กดแล้วเปิด Google Maps ถ้าช่องสถานที่มีลิงก์แผนที่อยู่แล้ว จะใช้ลิงก์นั้น') +
-      fCheck('📅 งานอีก 7 วันข้างหน้า', 'lineBot.week', 'รวมงานรอยืนยันที่ต้องตามลูกค้า') +
-      fCheck('⏳ งานผ่านไปแล้วที่ยังไม่กดเสร็จ', 'lineBot.pastOpen') +
-      fCheck('⚠️ เตือนงานที่ข้อมูลยังไม่ครบ', 'lineBot.missing', 'งานวันนี้ถึงมะรืนที่ยังไม่มีเวลา สถานที่ หรือเบอร์ลูกค้า') +
+      fCheck('เตือนส่งรูปลูกค้าในสรุปเช้า', 'lineBot.deliv', 'งานที่ใกล้ถึงหรือเลยกำหนดส่งรูป') +
+      fCheck('เตือนงานที่ยังเก็บเงินไม่ครบในสรุปเช้า', 'lineBot.unpaid', 'งานที่ผ่านวันงานไปแล้ว บอกแค่ชื่องาน ไม่บอกยอดเงิน') +
+      fCheck('ลิงก์แผนที่ของงานวันนี้', 'lineBot.showMap', 'กดแล้วเปิด Google Maps ถ้าช่องสถานที่มีลิงก์แผนที่อยู่แล้ว จะใช้ลิงก์นั้น') +
+      fCheck('งานอีก 7 วันข้างหน้า', 'lineBot.week', 'รวมงานรอยืนยันที่ต้องตามลูกค้า') +
+      fCheck('งานผ่านไปแล้วที่ยังไม่กดเสร็จ', 'lineBot.pastOpen') +
+      fCheck('เตือนงานที่ข้อมูลยังไม่ครบ', 'lineBot.missing', 'งานวันนี้ถึงมะรืนที่ยังไม่มีเวลา สถานที่ หรือเบอร์ลูกค้า') +
       lbCardHTML() +
       sub('ข้อมูลที่แสดงในข้อความ') +
-      fCheck('📍 สถานที่', 'lineBot.showVenue') + fCheck('👥 ทีมงาน', 'lineBot.showTeam') + fCheck('✍️ คนที่เพิ่มงาน', 'lineBot.showBy') +
-      fCheck('📞 เบอร์ลูกค้า', 'lineBot.showPhone', 'ทุกคนที่แอดบอทจะเห็นเบอร์') + fCheck('📝 หมายเหตุงาน', 'lineBot.showNote', 'หมายเหตุทั้งหมดของงาน') +
-      fCheck('🏠 ที่อยู่ลูกค้า (ในสรุปเช้า)', 'lineBot.showAddr', 'ทุกคนที่แอดบอทจะเห็นที่อยู่') +
+      fCheck('สถานที่', 'lineBot.showVenue') + fCheck('ทีมงาน', 'lineBot.showTeam') + fCheck('คนที่เพิ่มงาน', 'lineBot.showBy') +
+      fCheck('เบอร์ลูกค้า', 'lineBot.showPhone', 'ทุกคนที่แอดบอทจะเห็นเบอร์') + fCheck('หมายเหตุงาน', 'lineBot.showNote', 'หมายเหตุทั้งหมดของงาน') +
+      fCheck('ที่อยู่ลูกค้า (ในสรุปเช้า)', 'lineBot.showAddr', 'ทุกคนที่แอดบอทจะเห็นที่อยู่') +
       sub('แก้ข้อความบอท') +
       '<div class="field"><label>ตัวอย่างข้อความงานใหม่</label><pre class="lb-preview" id="lbPreview"></pre></div>' +
-      '<details class="lb-tpl"><summary>✏️ แก้คำพูดของบอท</summary>' +
+      '<details class="lb-tpl"><summary>แก้คำพูดของบอท</summary>' +
         '<p class="set-note">ใช้ได้: {ลูกค้า} {เบอร์} {วัน} {เวลา} {สถานที่} {ชื่องาน} {ทีม} {หมายเหตุ} {สถานะ} {คนเพิ่ม} {งาน} · หัวข้อ: {จำนวน} {ร้าน} {วันนี้}</p>' +
         [['tplJob', 'รายละเอียดแต่ละงาน', 8], ['tplNew', 'หัวข้องานใหม่', 2], ['tplCancel', 'หัวข้องานยกเลิก', 2], ['tplMove', 'หัวข้องานเลื่อนวัน/เวลา', 2], ['tplMorning', 'หัวข้อสรุปเช้า', 2], ['tplMorningEnd', 'คำลงท้ายสรุปเช้า (ไม่ใส่ก็ได้)', 2], ['tplFoot', 'ข้อความลงท้ายทุกข้อความ (ไม่ใส่ก็ได้)', 2]].map(function (t) {
-          return fText(t[1], 'lineBot.' + t[0], { area: true, rows: t[2] }) + '<div class="lb-reset"><button type="button" class="mini" data-lbreset="' + t[0] + '">↺ คืนค่าเดิม</button></div>';
+          return fText(t[1], 'lineBot.' + t[0], { area: true, rows: t[2] }) + '<div class="lb-reset"><button type="button" class="mini" data-lbreset="' + t[0] + '">คืนค่าเดิม</button></div>';
         }).join('') +
       '</details>' +
-      sub('📊 สถานะบอท') +
+      sub('สถานะบอท') +
       '<div class="lb-status" id="lbStatus"></div>' +
-      '<div class="btnrow"><button class="btn" type="button" id="lbRefresh">🔄 อัปเดตโควตา</button></div>' +
-      sub('📢 ประกาศถึงทีม') +
+      '<div class="btnrow"><button class="btn" type="button" id="lbRefresh">' + hico('refresh') + 'อัปเดตโควตา</button></div>' +
+      sub('ประกาศถึงทีม') +
       '<div class="field"><textarea id="lbAnn" rows="3" maxlength="1000" placeholder="เช่น พรุ่งนี้ประชุมทีม 9 โมงที่ร้าน"></textarea><div class="hint">ส่งถึงทุกคนที่แอดเพื่อนบอท ใช้โควตาเท่ากับจำนวนคน</div></div>' +
-      '<div class="btnrow"><button class="btn primary" type="button" id="lbAnnSend">📢 ส่งประกาศถึงทีม</button></div>' +
+      '<div class="btnrow"><button class="btn primary" type="button" id="lbAnnSend">' + hico('megaphone') + 'ส่งประกาศถึงทีม</button></div>' +
       sub('ทดสอบบอท') +
-      '<div class="btnrow"><button class="btn primary" type="button" id="lbTest">📨 ส่งข้อความทดสอบ</button><button class="btn" type="button" id="lbMorningNow">☀️ ส่งสรุปเช้าตอนนี้</button></div>' +
+      '<div class="btnrow"><button class="btn primary" type="button" id="lbTest">' + hico('send') + 'ส่งข้อความทดสอบ</button><button class="btn" type="button" id="lbMorningNow">' + hico('sun') + 'ส่งสรุปเช้าตอนนี้</button></div>' +
       '<div class="lb-result" id="lbResult" aria-live="polite"></div>' +
       sub('ให้ทีมแอดเพื่อนบอท') +
       '<div class="lb-qr"><div id="lbQR" class="lb-qr-img">' + qr + '</div><div class="lb-qr-tx"><b>สแกนแล้วกด "เพิ่มเพื่อน"</b>' +
         '<a href="' + esc(lbFriendUrl()) + '" target="_blank" rel="noopener">' + esc(lbFriendUrl().replace('https://', '')) + '</a>' +
         '<span>ส่งให้ทีมงานเท่านั้น ใครแอดเพื่อนจะได้รับข้อความงานของร้าน</span></div></div>' +
-      '<p class="set-note">📊 LINE ฟรี 300 ข้อความ/เดือน นับต่อคนที่ได้รับ หมดแล้วหยุดถึงเดือนใหม่ ไม่เสียเงิน</p>';
+      '<p class="set-note">LINE ฟรี 300 ข้อความ/เดือน นับต่อคนที่ได้รับ หมดแล้วหยุดถึงเดือนใหม่ ไม่เสียเงิน</p>';
   }
   // ----- the morning card (LINE Flex): settings + live preview drawn with the bot's own code (LineCard) -----
   var LB_CARD_COLORS = ['#D7141A', '#E8590C', '#E0A800', '#16A34A', '#0EA5E9', '#2563EB', '#7C3AED', '#DB2777', '#16181D'];
   function lbCardHTML() {
     var cc = lineCfg().card || {};
-    return sub('☀️ หน้าตาสรุปเช้า') +
+    return sub('หน้าตาสรุปเช้า') +
       fCheck('ส่งสรุปเช้าเป็นการ์ด', 'lineBot.card.on', 'ปิด = ส่งเป็นข้อความธรรมดาแบบเดิม') +
       '<div class="lb-card-set" id="lbCardSet">' +
         '<div class="field"><label for="set_lineBot_card_color">สีของการ์ด</label><div class="lb-colors">' +
@@ -7312,11 +7416,11 @@
         fText('บรรทัดใต้ชื่อ', 'lineBot.card.sub', { ph: 'ไม่ใส่ก็ได้' }) +
         fText('คำทักทาย', 'lineBot.card.greet', { ph: 'ไม่ใส่ก็ได้', note: '{ร้าน} = ชื่อร้าน' }) +
         '<div class="field"><label>หัวข้อที่แสดง</label></div>' +
-        fCheck('📊 ตัวเลขงาน วันนี้ / พรุ่งนี้ / 7 วัน / เดือนนี้', 'lineBot.card.stats') +
-        fCheck('📋 รายการที่ต้องดำเนินการ', 'lineBot.card.todo', 'นับจำนวนงานตามตัวเลือกเตือนด้านบน ไม่บอกยอดเงิน') +
-        fCheck('📌 ตารางงานวันนี้', 'lineBot.card.today') + fCheck('🌙 งานพรุ่งนี้', 'lineBot.card.tomorrow') +
-        fCheck('⏭️ งานถัดไป', 'lineBot.card.next') + fCheck('🎞️ งานเดือนนี้ แยกตามบริการ', 'lineBot.card.kinds') +
-        '<div class="btnrow"><button class="btn" type="button" id="lbCardReset">↺ คืนค่าการ์ดเดิม</button></div>' +
+        fCheck('ตัวเลขงาน วันนี้ / พรุ่งนี้ / 7 วัน / เดือนนี้', 'lineBot.card.stats') +
+        fCheck('รายการที่ต้องดำเนินการ', 'lineBot.card.todo', 'นับจำนวนงานตามตัวเลือกเตือนด้านบน ไม่บอกยอดเงิน') +
+        fCheck('ตารางงานวันนี้', 'lineBot.card.today') + fCheck('งานพรุ่งนี้', 'lineBot.card.tomorrow') +
+        fCheck('งานถัดไป', 'lineBot.card.next') + fCheck('งานเดือนนี้ แยกตามบริการ', 'lineBot.card.kinds') +
+        '<div class="btnrow"><button class="btn" type="button" id="lbCardReset">คืนค่าการ์ดเดิม</button></div>' +
         '<div class="field"><label>ตัวอย่างการ์ด (จากงานจริงในแอป)</label><div class="lb-card-pv" id="lbCardPv"></div></div>' +
       '</div>';
   }
@@ -7369,7 +7473,7 @@
     return lbRender(c.tplNew, head) + '\n\n' + (lbRender(c.tplJob, job) || 'งานแต่ง · คุณเอ') + (foot ? '\n\n' + foot : '');
   }
   var lbStat = null, lbStatAt = 0, lbStatErr = '';
-  var LB_KIND = { jobs: '🆕 งานเข้า/เปลี่ยน', morning: '☀️ สรุปเช้า', test: '📨 ทดสอบ', announce: '📢 ประกาศ', job: '📤 ส่งงาน', 'new': '🆕 งานเข้า/เปลี่ยน', schedule: '☀️ สรุปเช้า' };
+  var LB_KIND = { jobs: '🆕 งานเข้า/เปลี่ยน', morning: 'สรุปเช้า', test: 'ทดสอบ', announce: 'ประกาศ', job: 'ส่งงาน', 'new': '🆕 งานเข้า/เปลี่ยน', schedule: 'สรุปเช้า' };
   // data/linebot-status.json is written by the bot after every send (quota used + last 20 sends)
   function lbLoadStatus(force) {
     if (!syncOn() || (!force && Date.now() - lbStatAt < 60000)) return Promise.resolve(lbStat);
@@ -7389,13 +7493,13 @@
       var left = Math.max(0, lim - used), per = +q.reach || 0;
       html += '<div class="lb-q ' + tone + '"><div class="lb-q-top"><b>ใช้ไปแล้ว ' + used + ' / ' + lim + ' ข้อความ</b><span>เดือนนี้ · ' + pc + '%</span></div>' +
         '<div class="lb-bar"><i style="width:' + pc + '%"></i></div>' +
-        '<small>' + (pc >= 100 ? '⛔ โควตาหมดแล้ว บอทจะส่งไม่ได้จนถึงเดือนใหม่' : pc >= 80 ? '⚠️ ใกล้หมดแล้ว ลองปิดการแจ้งเตือนบางอย่าง' : '✅ ยังเหลือพอ') +
+        '<small>' + (pc >= 100 ? 'โควตาหมดแล้ว บอทจะส่งไม่ได้จนถึงเดือนใหม่' : pc >= 80 ? 'ใกล้หมดแล้ว ลองปิดการแจ้งเตือนบางอย่าง' : 'ยังเหลือพอ') +
           (per ? ' · ส่งถึงประมาณ ' + per + ' คนต่อครั้ง เหลือส่งได้อีกราว ' + Math.floor(left / per) + ' ครั้ง' : '') + '</small>' +
         (+q.at ? '<small class="muted">ข้อมูลเมื่อ ' + fmt(+q.at) + '</small>' : '') + '</div>';
     } else if (q.used != null) html += '<div class="lb-q ok"><b>ใช้ไปแล้ว ' + (+q.used || 0) + ' ข้อความเดือนนี้</b><small>แพ็กเกจนี้ไม่จำกัดจำนวน</small></div>';
     var log = (Array.isArray(lbStat.log) ? lbStat.log : []).filter(function (e) { return e && typeof e === 'object'; }).slice(0, 10);
     html += log.length ? '<div class="lb-log">' + log.map(function (e) {
-      return '<div class="lb-log-it"><span class="st">' + (e.ok ? '✅' : '❌') + '</span><span class="grow"><b>' + esc(LB_KIND[e.kind] || e.kind || '') + '</b>' +
+      return '<div class="lb-log-it"><span class="st ' + (e.ok ? 'ok' : 'bad') + '" title="' + (e.ok ? 'ส่งสำเร็จ' : 'ส่งไม่สำเร็จ') + '">' + hico(e.ok ? 'check' : 'x', 16) + '</span><span class="grow"><b>' + esc(LB_KIND[e.kind] || e.kind || '') + '</b>' +
         (e.title ? '<small>' + esc(e.title) + '</small>' : '') + (e.err ? '<small class="err">' + esc(e.err) + '</small>' : '') + '</span><span class="tm">' + (+e.at ? fmt(+e.at) : '') + '</span></div>';
     }).join('') + '</div>' : '<span class="muted">ยังไม่มีประวัติการส่ง</span>';
     el.innerHTML = html;
@@ -7414,16 +7518,17 @@
     var link = function (u, tx) { return u ? ' <a href="' + esc(u) + '" target="_blank" rel="noopener">' + tx + '</a>' : ''; };
     var what = function (m) { return m === 'morning' ? 'สรุปเช้า' : m === 'announce' ? 'ประกาศ' : m === 'status' ? 'อัปเดตโควตา' : 'ข้อความทดสอบ'; };
     box.className = 'lb-result';
-    if (!on) { box.innerHTML = '☁️ เชื่อมข้อมูลออนไลน์ก่อน (ตั้งค่า → เก็บข้อมูลออนไลน์) จึงจะสั่งบอทจากแอปได้'; return; }
-    if (lbBusy) { box.className += ' busy'; box.innerHTML = '⏳ กำลังสั่งบอทส่ง' + what(lbBusy) + '… รอประมาณ 30 วินาที–1 นาที'; return; }
-    if (!r) { box.innerHTML = 'กดปุ่มด้านบนเพื่อเช็กว่าบอทส่งข้อความเข้า LINE ได้'; return; }
-    if (r.ok) { box.className += ' ok'; box.innerHTML = r.mode === 'status' ? '✅ อัปเดตโควตาแล้ว · ' + t(r.at) : '✅ ส่งสำเร็จ · ' + what(r.mode) + ' · ' + t(r.at) + '<small>ดูใน LINE ได้เลย (ต้องแอดเพื่อนบอทไว้ก่อน)</small>'; return; }
+    var rb = function (ic, h) { return '<span class="lb-ri">' + hico(ic, 18) + '</span><div class="lb-rt">' + h + '</div>'; };
+    if (!on) { box.innerHTML = rb('cloud', 'เชื่อมข้อมูลออนไลน์ก่อน (ตั้งค่า → เก็บข้อมูลออนไลน์) จึงจะสั่งบอทจากแอปได้'); return; }
+    if (lbBusy) { box.className += ' busy'; box.innerHTML = rb('clock', 'กำลังสั่งบอทส่ง' + what(lbBusy) + '… รอประมาณ 30 วินาที–1 นาที'); return; }
+    if (!r) { box.innerHTML = rb('msg', 'กดปุ่มด้านบนเพื่อเช็กว่าบอทส่งข้อความเข้า LINE ได้'); return; }
+    if (r.ok) { box.className += ' ok'; box.innerHTML = rb('check', r.mode === 'status' ? 'อัปเดตโควตาแล้ว · ' + t(r.at) : 'ส่งสำเร็จ · ' + what(r.mode) + ' · ' + t(r.at) + '<small>ดูใน LINE ได้เลย (ต้องแอดเพื่อนบอทไว้ก่อน)</small>'); return; }
     box.className += ' err';
-    box.innerHTML = r.why === 'perm' ? '❌ รหัส GitHub ของร้านไม่มีสิทธิ์สั่งบอท<small>ทดสอบแทนได้ที่' + link(r.url, 'หน้า GitHub ของบอท') + ' (กด Run workflow) หรือสร้างรหัส GitHub ใหม่ที่เปิดสิทธิ์ Actions: Read and write</small>'
-      : r.why === 'timeout' ? '⌛ ยังไม่เห็นผลจาก GitHub ภายใน 2 นาที<small>บอทอาจยังทำงานอยู่ ดูผลได้ที่' + link(r.url, 'หน้า GitHub ของบอท') + '</small>'
-      : r.why === 'cancel' ? '⏹️ งานของบอทรอบนี้ถูกยกเลิก<small>ลองกดใหม่อีกครั้ง ดูรายละเอียดได้ที่' + link(r.url, 'หน้า GitHub ของบอท') + '</small>'
-      : r.why === 'fail' ? '❌ บอทส่งไม่สำเร็จ · ' + t(r.at) + '<small>เช็กว่ารหัส LINE_TOKEN ใน GitHub ถูกต้อง หรือโควตาข้อความเดือนนี้หมดหรือยัง' + link(r.url, 'ดูรายละเอียด') + '</small>'
-      : '❌ ติดต่อ GitHub ไม่ได้<small>เช็กอินเทอร์เน็ตแล้วลองใหม่</small>';
+    box.innerHTML = rb(r.why === 'timeout' ? 'clock' : r.why === 'cancel' ? 'stop' : 'x', r.why === 'perm' ? 'รหัส GitHub ของร้านไม่มีสิทธิ์สั่งบอท<small>ทดสอบแทนได้ที่' + link(r.url, 'หน้า GitHub ของบอท') + ' (กด Run workflow) หรือสร้างรหัส GitHub ใหม่ที่เปิดสิทธิ์ Actions: Read and write</small>'
+      : r.why === 'timeout' ? 'ยังไม่เห็นผลจาก GitHub ภายใน 2 นาที<small>บอทอาจยังทำงานอยู่ ดูผลได้ที่' + link(r.url, 'หน้า GitHub ของบอท') + '</small>'
+      : r.why === 'cancel' ? 'งานของบอทรอบนี้ถูกยกเลิก<small>ลองกดใหม่อีกครั้ง ดูรายละเอียดได้ที่' + link(r.url, 'หน้า GitHub ของบอท') + '</small>'
+      : r.why === 'fail' ? 'บอทส่งไม่สำเร็จ · ' + t(r.at) + '<small>เช็กว่ารหัส LINE_TOKEN ใน GitHub ถูกต้อง หรือโควตาข้อความเดือนนี้หมดหรือยัง' + link(r.url, 'ดูรายละเอียด') + '</small>'
+      : 'ติดต่อ GitHub ไม่ได้<small>เช็กอินเทอร์เน็ตแล้วลองใหม่</small>');
   }
   // GitHub often starts the bot's scheduled runs hours late or skips a whole day. Any device that opens the app after the
   // morning time checks the bot's log; if no morning summary went out today it starts the bot once in "schedule" mode,
@@ -7490,7 +7595,7 @@
       lbBusy = null; lbLast = r;
       try { localStorage.setItem('bill33suite.lbLast', JSON.stringify(r)); } catch (x) {}
       lbPaint();
-      if (r.ok) toast(mode === 'status' ? '✅ อัปเดตโควตาแล้ว' : '✅ บอทส่ง' + (mode === 'morning' ? 'สรุปเช้า' : mode === 'announce' ? 'ประกาศ' : mode === 'job' ? 'งานนี้' : 'ข้อความทดสอบ') + 'แล้ว ดูใน LINE ได้เลย');
+      if (r.ok) toast(mode === 'status' ? 'อัปเดตโควตาแล้ว' : 'บอทส่ง' + (mode === 'morning' ? 'สรุปเช้า' : mode === 'announce' ? 'ประกาศ' : mode === 'job' ? 'งานนี้' : 'ข้อความทดสอบ') + 'แล้ว ดูใน LINE ได้เลย');
       if (r.ok && mode === 'announce' && $('lbAnn')) $('lbAnn').value = '';
       lbLoadStatus(true);
       return r;
@@ -7512,7 +7617,7 @@
       var tx = String(($('lbAnn') || {}).value || '').trim();
       if (!tx) { toast('พิมพ์ข้อความประกาศก่อน'); $('lbAnn').focus(); return; }
       var per = lbStat && lbStat.quota && +lbStat.quota.reach;
-      confirmBox('ส่งประกาศถึงทีม?', 'ส่งถึงทุกคนที่แอดเพื่อนบอท' + (per ? ' (ประมาณ ' + per + ' คน ใช้โควตาประมาณ ' + per + ' ข้อความ)' : ' (ใช้โควตา 1 ข้อความต่อคน)'), '📢 ส่งเลย', function () { lineRun('announce', { text: tx.slice(0, 1000), by: meName() }); });
+      confirmBox('ส่งประกาศถึงทีม?', 'ส่งถึงทุกคนที่แอดเพื่อนบอท' + (per ? ' (ประมาณ ' + per + ' คน ใช้โควตาประมาณ ' + per + ' ข้อความ)' : ' (ใช้โควตา 1 ข้อความต่อคน)'), 'ส่งเลย', function () { lineRun('announce', { text: tx.slice(0, 1000), by: meName() }); });
       return;
     }
     if (e.target.closest('#lbTest')) { lineRun('test'); return; }
@@ -8181,7 +8286,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '0f95bf1d103e';
+  var BUILD = '215b9e44cf3b';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
@@ -8306,26 +8411,28 @@
         .sort(function (a, b) { return String(a.evStart || '99') < String(b.evStart || '99') ? -1 : 1; });
     }
     function item(j) {
-      var st = j.staff || [], sub = [String(j.evVenue || '').split('\n')[0], st.length ? 'ทีม: ' + st.join(', ') : ''].filter(Boolean).join(' · ');
+      var st = j.staff || [], ven = String(j.evVenue || '').split('\n')[0].trim();
+      var sub = (ven ? '<small class="day-ln">' + hico('pin', 13) + '<span>' + esc(ven) + '</span></small>' : '') +
+        '<small class="day-ln' + (st.length ? '' : ' no-team') + '">' + hico('users', 13) + '<span>' + (st.length ? esc(st.join(', ')) : 'ยังไม่จัดทีม') + '</span></small>';
       var m = jobMoney(j);
       return '<button type="button" class="day-it' + (j.status === 'tentative' ? ' tentative' : ' st-ok') + '" data-job="' + esc(j.id) + '">' +
         '<span class="day-time">' + esc(j.evStart || 'ทั้งวัน') + (j.evEnd ? '<small>ถึง ' + esc(j.evEnd) + '</small>' : '') + '</span>' +
         '<span class="day-main"><b>' + esc(jobName(j)) + (j.title && j.cName ? ' · ' + esc(j.cName) : '') + '</b>' +
-        (sub ? '<small>' + esc(sub) + '</small>' : '') +
+        sub +
         (unseenChip(j.id) || j.status === 'tentative' ? '<span class="job-chips">' + unseenChip(j.id) + (j.status === 'tentative' ? jc('รอยืนยัน', 'wait') : '') + '</span>' : '') + '</span>' +
         (m.due > 0 && !viewOnly() ? '<span class="day-due" title="เก็บเงินหน้างาน ฿' + money(m.due) + '"><small>เก็บเงิน</small>฿' + Math.round(m.due).toLocaleString('en-US') + '</span>' : '') + '</button>';
     }
     function col(label, iso, arr) {
-      return '<div class="day-col"><h2><span class="em">' + (label === 'วันนี้' ? '☀️' : '🌙') + '</span>' + label + '<small>' + esc(eventDate(iso, false).replace(/^วัน/, '').replace(/ \d{4}$/, '')) + '</small><span class="n">' + (arr.length ? arr.length + ' งาน' : '') + '</span></h2>' +
-        (arr.length ? arr.map(item).join('') : '<div class="day-free">😌 ว่าง ไม่มีงาน</div>') + '</div>';
+      return '<div class="day-col"><h2><span class="day-ic ' + (label === 'วันนี้' ? 'sun' : 'moon') + '">' + hico(label === 'วันนี้' ? 'sun' : 'moon', 16) + '</span>' + label + '<small>' + esc(eventDate(iso, false).replace(/^วัน/, '').replace(/ \d{4}$/, '')) + '</small><span class="n">' + (arr.length ? arr.length + ' งาน' : '') + '</span></h2>' +
+        (arr.length ? arr.map(item).join('') : '<div class="day-free">' + hico('calCheck', 18) + '<span>ว่าง ไม่มีงาน</span></div>') + '</div>';
     }
     var a = list(t0), b = list(t1), foot = '';
     var dv = all.map(delivOf).filter(function (d) { return d && !d.done; });
     var late = dv.filter(function (d) { return d.late; }).length, dueToday = dv.filter(function (d) { return d.left === 0; }).length;
-    if (late) foot += '<button type="button" class="mini bad" data-daydeliv="1">📷 เลยกำหนดส่งรูป ' + late + ' งาน</button>';
-    if (dueToday) foot += '<button type="button" class="mini warn" data-daydeliv="1">📷 ต้องส่งรูปวันนี้ ' + dueToday + ' งาน</button>';
+    if (late) foot += '<button type="button" class="mini bad" data-daydeliv="1">' + hico('camera', 14) + 'เลยกำหนดส่งรูป ' + late + ' งาน</button>';
+    if (dueToday) foot += '<button type="button" class="mini warn" data-daydeliv="1">' + hico('camera', 14) + 'ต้องส่งรูปวันนี้ ' + dueToday + ' งาน</button>';
     var conf = b.filter(function (j) { return j.cPhone || j.cName; }).length;
-    if (conf && !viewOnly()) foot += '<button type="button" class="mini" data-dayconfirm="1">📅 ส่งยืนยันนัดงานพรุ่งนี้ (' + conf + ')</button>';
+    if (conf && !viewOnly()) foot += '<button type="button" class="mini" data-dayconfirm="1">' + hico('send', 14) + 'ส่งยืนยันนัดงานพรุ่งนี้ (' + conf + ')</button>';
     $('homeDay').innerHTML = '<div class="day-cols">' + col('วันนี้', t0, a) + col('พรุ่งนี้', t1, b) + '</div>' + (foot ? '<div class="day-foot">' + foot + '</div>' : '');
   }
   $('homeDay').addEventListener('click', function (e) {
