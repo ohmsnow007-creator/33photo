@@ -1884,6 +1884,61 @@
   .bill-top #jobSelHint { grid-column: 1 / -1; margin: 0; }
   .bill-top .draft-row { padding-top: 8px !important; }
   @media (max-width: 640px) { .bill-top #jobSelHint { display: none; } }
+  /* ===== bill start: new or old ===== */
+  .bst { display: none; }
+  body.bst-on[data-page="bill"] .bst { display: block; }
+  body.bst-on .app, body.bst-on .savebar, body.bst-on .tabbar { display: none !important; }
+  .bst-in { max-width: 880px; margin: 0 auto; padding: 18px 16px 40px; display: grid; gap: 18px; }
+  .bst-hero { display: flex; align-items: center; gap: 12px; }
+  .bst-hero small { display: block; color: var(--muted); font-size: 0.86rem; }
+  .bst-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .bst-grid { grid-template-columns: 1.25fr 1fr; } }
+  .bst-card { position: relative; display: grid; gap: 4px; align-content: start; text-align: left; font: inherit; color: var(--fg); padding: 18px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  button.bst-card { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .12s, border-color .15s, box-shadow .15s; }
+  button.bst-card:hover { border-color: color-mix(in srgb, var(--fg) 25%, var(--border)); box-shadow: 0 6px 18px rgba(0,0,0,.06); }
+  button.bst-card:active { transform: scale(.985); }
+  .bst-card:focus-visible { outline: 2px solid var(--brand, #D7141A); outline-offset: 2px; }
+  .bst-ic { width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 8px; background: var(--field); color: var(--fg); }
+  .bst-new .bst-ic { background: var(--brand, #D7141A); color: #fff; }
+  .bst-new { border-color: color-mix(in srgb, var(--brand, #D7141A) 35%, var(--border)); background: linear-gradient(180deg, color-mix(in srgb, var(--brand, #D7141A) 6%, var(--surface)), var(--surface) 70%); }
+  .bst-t { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; }
+  .bst-card small { color: var(--muted); font-size: 0.86rem; line-height: 1.45; }
+  .bst-docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 12px; }
+  .bst-docs .btn { min-height: 52px; justify-content: center; font-size: 1rem; }
+  .bst-go { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 1.8rem; color: var(--muted); }
+  .bst-old { padding-right: 44px; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; }
+  .bst-old .bst-ic { grid-row: span 2; margin: 0; }
+  .bst-old .bst-t, .bst-old small { grid-column: 2; }
+  .bst-sec { display: grid; gap: 8px; }
+  .bst-sec h2 { margin: 0; font-family: var(--font-display); font-size: 0.95rem; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .bst-n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #e5a01a; color: #fff; font-size: 0.72rem; display: inline-flex; align-items: center; justify-content: center; }
+  .bst-list { display: grid; gap: 6px; }
+  .bst-list .draft-item, .bst-cont { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+  .bst-cont { border-color: color-mix(in srgb, #e5a01a 45%, var(--border)); }
+  .bst-cont .grow, .bst-row .grow { min-width: 0; display: grid; }
+  .bst-cont small, .bst-row small { color: var(--muted); font-size: 0.8rem; }
+  .bst-cont .btn, .bst-list .draft-item .btn { min-height: 46px; flex: none; }
+  .bst-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; color: var(--fg); padding: 10px 12px; min-height: 60px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); cursor: pointer; touch-action: manipulation; }
+  .bst-row:hover { border-color: color-mix(in srgb, var(--fg) 25%, var(--border)); }
+  .bst-row b, .bst-cont b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .bst-rd { flex: none; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--field); color: var(--muted); }
+  .bst-rd.warn { background: color-mix(in srgb, #e5a01a 14%, var(--surface)); color: #b26a00; }
+  .bst-amt { flex: none; font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bst-all { width: 100%; min-height: 48px; }
+  .bst-back { flex: none; }
+  .app > .appbar { min-width: 0; }
+  .appbar .bh-t { min-width: 0; flex: 1 1 0; }
+  .appbar .bh-t > div { min-width: 0; }
+  #brandSub, #billStat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 520px) {
+    .appbar { gap: 8px; }
+    .appbar .bh-ic { display: none; }
+    .appbar .bst-back { width: 42px; min-height: 42px; }
+    .appbar .appbar-actions { gap: 6px; }
+    .draft-chip .cl { display: none; }
+    #histBtn { display: none; }
+    #newBill { padding: 0 12px; }
+  }
   .pkg-lines li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 8px; background: var(--field); }
   @media (prefers-reduced-motion: reduce) { .page > *, .hello-wave, .confetti i { animation: none !important; } .btn:active, .job-row:hover { transform: none; } .confetti { display: none; } }
 
@@ -2213,9 +2268,10 @@
   <div class="calpg" id="calPage"></div>
 </main>
 
+<div class="bst" id="billStart" hidden></div>
 <div class="app">
   <header class="appbar">
-    <div class="bh-t"><span class="bh-ic"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><div><h1 class="page-h1" id="brandSub">บิลเงินสด</h1><small id="billStat">ใบใหม่</small></div></div>
+    <div class="bh-t"><button class="icon-btn bst-back" id="billBack" type="button" aria-label="กลับไปหน้าเลือกบิล" title="เลือกบิลอื่น"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><span class="bh-ic"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><div><h1 class="page-h1" id="brandSub">บิลเงินสด</h1><small id="billStat">ใบใหม่</small></div></div>
     <div class="appbar-actions">
       <button class="chipbtn draft-chip" id="draftChip" type="button" hidden><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="cl">ยังไม่เสร็จ</span><span class="hist-badge" id="draftCount">0</span></button>
       <button class="chipbtn" id="histBtn" type="button">
@@ -3887,7 +3943,7 @@
     var nav = $('billSteps'); if (!nav) return;
     var ids = ['stCust', 'stItems', 'stEvent', 'stSum'], cur = ids[0];
     ids.forEach(function (id) { var el = $(id); if (el && el.getBoundingClientRect().top < 190) cur = id; });
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = 'stSum';
+    if (window.scrollY > 40 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = 'stSum';
     Array.prototype.forEach.call(nav.children, function (b) {
       var id = b.getAttribute('data-jump'), el = $(id);
       b.classList.toggle('done', !!(el && el.classList.contains('done')) && id !== 'stEvent' || id === 'stEvent' && !!state.evDate);
@@ -5789,6 +5845,7 @@
     if (PAGES.indexOf(p) < 0 || (viewOnly() && (p === 'bill' || p === 'report'))) p = 'home';
     page = p;
     document.body.setAttribute('data-page', p);
+    if (p !== 'bill') { document.body.classList.remove('bst-on'); $('billStart').hidden = true; }
     $('pageHome').hidden = p !== 'home';
     $('pageJobs').hidden = p !== 'jobs';
     $('pageReport').hidden = p !== 'report';
@@ -5801,7 +5858,7 @@
     if (p === 'jobs') renderJobs();
     if (p === 'report') renderReport();
     if (p === 'cal') renderCalPage();
-    if (p === 'bill') { renderJobSel(); updateEvHint(); draw(); renderDrafts(); setTimeout(fitPreview, 30); setTimeout(growAll, 0); }
+    if (p === 'bill') { setBillStart(false); renderJobSel(); updateEvHint(); draw(); renderDrafts(); setTimeout(fitPreview, 30); setTimeout(growAll, 0); }
     window.scrollTo(0, 0);
   }
   document.addEventListener('click', function (e) {
@@ -5809,11 +5866,63 @@
     if (b) {
       // the bill tab starts "not linked to a job"; only "ออกบิลจากงาน" or opening a saved bill keeps a job
       if (b.getAttribute('data-go') === 'bill' && state.jobId) { state.jobId = ''; persist(); }
-      goPage(b.getAttribute('data-go')); return;
+      goPage(b.getAttribute('data-go'));
+      if (page === 'bill') setBillStart(true);
+      return;
     }
     var r = e.target.closest('[data-job]');
     if (r && !e.target.closest('#jobModal') && !e.target.closest('#custModal')) openJob(r.getAttribute('data-job'));
   });
+  // ================= bill page start: choose a new bill or open an old one =================
+  var BST_IC = {
+    plus: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg>',
+    old: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>',
+    edit: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+    doc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>'
+  };
+  function setBillStart(on) {
+    on = !!on && !viewOnly();
+    document.body.classList.toggle('bst-on', on);
+    $('billStart').hidden = !on;
+    if (on) { renderBillStart(); window.scrollTo(0, 0); }
+  }
+  function renderBillStart() {
+    var H = hist(), done = H.filter(function (h) { return !h.draft; }).sort(function (a, b) { return num(b.ts) - num(a.ts); });
+    var drafts = draftList(), openOne = drafts.filter(function (x) { return x.open; })[0], others = drafts.filter(function (x) { return !x.open; });
+    var editing = !openOne && state.hid && H.some(function (h) { return h.id === state.hid && !h.draft; }) ? H.filter(function (h) { return h.id === state.hid; })[0] : null;
+    var row = function (h) {
+      var d = docById(h.docType) || { th: 'บิล' };
+      return '<button type="button" class="bst-row" data-bstopen="' + esc(h.id) + '"><span class="bst-rd">' + BST_IC.doc + '</span><span class="grow"><b>' + esc(h.cName || 'ไม่มีชื่อลูกค้า') + '</b><small>' + esc(d.th + ' ' + h.no + (h.date ? ' · ' + thaiShort(h.date) : '')) + '</small></span><span class="bst-amt">฿' + money(num(h.grand)) + '</span></button>';
+    };
+    var html = '<div class="bst-in">' +
+      '<header class="bst-hero"><span class="bh-ic">' + BST_IC.doc.replace(/18/g, '24') + '</span><div><h1 class="page-h1">บิลและใบเสนอราคา</h1><small>เลือกทำใบใหม่ หรือเปิดใบที่ทำไว้แล้ว</small></div></header>' +
+      '<div class="bst-grid">' +
+        '<section class="bst-card bst-new"><span class="bst-ic">' + BST_IC.plus + '</span><b class="bst-t">ทำใบใหม่</b><small>เริ่มจากใบเปล่า เลขที่ถัดไปใส่ให้เอง</small>' +
+          '<div class="bst-docs">' + docList().map(function (d, i) { return '<button type="button" class="btn' + (i === 0 ? ' primary' : '') + '" data-bstnew="' + esc(d.id) + '">' + esc(d.th) + '</button>'; }).join('') + '</div></section>' +
+        '<button type="button" class="bst-card bst-old" data-bstold="1"><span class="bst-ic">' + BST_IC.old + '</span><b class="bst-t">เปิดบิลเก่า</b><small>' + (done.length ? 'ค้นหาจากชื่อลูกค้าหรือเลขที่ · ทั้งหมด ' + done.length + ' ใบ' : 'ยังไม่มีบิลที่บันทึกไว้') + '</small><span class="bst-go" aria-hidden="true">›</span></button>' +
+      '</div>';
+    if (openOne || editing) {
+      var t = openOne ? openOne.title + (openOne.who ? ' · ' + openOne.who : '') : (docById(editing.docType) || { th: 'บิล' }).th + ' ' + editing.no + (editing.cName ? ' · ' + editing.cName : '');
+      html += '<section class="bst-sec"><h2>ใบที่เปิดค้างไว้</h2><div class="bst-cont"><span class="bst-rd warn">' + BST_IC.edit + '</span><span class="grow"><b>' + esc(t) + '</b><small>' + (openOne ? 'ยังไม่ได้บันทึกเป็นไฟล์' : 'กำลังแก้ใบที่บันทึกแล้ว') + '</small></span><button type="button" class="btn primary" data-bstcont="1">กรอกต่อ</button></div></section>';
+    }
+    if (others.length) html += '<section class="bst-sec"><h2>ยังกรอกไม่เสร็จ <span class="bst-n">' + others.length + '</span></h2><div class="bst-list">' + others.slice(0, 5).map(draftItemHTML).join('') + '</div></section>';
+    if (done.length) html += '<section class="bst-sec"><h2>ล่าสุด</h2><div class="bst-list">' + done.slice(0, 5).map(row).join('') + '</div>' + (done.length > 5 ? '<button type="button" class="btn dashed bst-all" data-bstold="1">ดูบิลทั้งหมด ' + done.length + ' ใบ</button>' : '') + '</section>';
+    $('billStart').innerHTML = html + '</div>';
+  }
+  $('billStart').addEventListener('click', function (e) {
+    var b;
+    if ((b = e.target.closest('[data-bstnew]'))) {
+      var id = b.getAttribute('data-bstnew'), kept = keepDraft(), wasDraft = !!state.draft;
+      startNew(); state.docType = id; renderDoc(); persist(); draw(); renderDrafts();
+      setBillStart(false); switchTab('form'); window.scrollTo(0, 0);
+      toast((kept ? 'เก็บ' + kept + (wasDraft ? ' ไว้ที่ "ยังไม่เสร็จ"' : ' ไว้ในประวัติ') + ' · ' : '') + 'เริ่ม' + curDoc().th + 'ใหม่ เลขที่ ' + curNo());
+      return;
+    }
+    if (e.target.closest('[data-bstold]')) { openHist(); return; }
+    if (e.target.closest('[data-bstcont]')) { setBillStart(false); switchTab('form'); window.scrollTo(0, 0); return; }
+    if ((b = e.target.closest('[data-bstopen]'))) { openBillEntry(b.getAttribute('data-bstopen')); setBillStart(false); return; }
+  });
+  $('billBack').addEventListener('click', function () { setBillStart(true); });
   function updateNavDot() {
     var u = unseen().length;
     var n = u || jobs().filter(function (j) { var d = dayDiff(j.evDate); return j.status !== 'cancel' && j.status !== 'done' && d != null && d >= 0 && d <= 7; }).length;
@@ -6869,7 +6978,7 @@
     toast('ทำเครื่องหมายว่ากรอกครบแล้ว');
   }
   function goDraft(id) {
-    if (!id || id === state.hid) { if (page !== 'bill') goPage('bill'); switchTab('form'); window.scrollTo(0, 0); return; }
+    if (!id || id === state.hid) { if (page !== 'bill') goPage('bill'); setBillStart(false); switchTab('form'); window.scrollTo(0, 0); return; }
     openBillEntry(id);
     renderDrafts();
   }
@@ -6885,7 +6994,7 @@
   window.addEventListener('beforeunload', flushBill);
   document.addEventListener('visibilitychange', function () { if (document.hidden) flushBill(); });
   setTimeout(function () {
-    var n = viewOnly() ? 0 : draftList().length;
+    var n = viewOnly() || (page === 'bill' && document.body.classList.contains('bst-on')) ? 0 : draftList().length;
     if (n) toast('มีบิลที่ยังกรอกไม่เสร็จ ' + n + ' ใบ · ' + (page === 'home' ? 'กด "กรอกต่อ" ด้านบน' : 'ดูได้ที่ปุ่ม "ยังไม่เสร็จ" ด้านบน'));
   }, 1200);
   function draftDirty() {
@@ -9042,7 +9151,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '4141c71d587f';
+  var BUILD = '3513a82e5eee';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
@@ -9460,7 +9569,7 @@
     var h = hist().filter(function (x) { return x.id === id; })[0];
     if (!h) { toast('ไม่พบบิลนี้ในประวัติ'); return; }
     state = sane(clone(h.state)); state.jobId = jobIdOf(h); state.hid = h.id; persist();
-    goPage('bill'); fillForm(); draw(); switchTab('form');
+    goPage('bill'); setBillStart(false); fillForm(); draw(); switchTab('form');
     toast((kept ? 'เก็บ' + kept + ' ไว้ในประวัติแล้ว: ' : '') + 'เปิด ' + h.no + ' แล้ว');
   }
 
@@ -9688,6 +9797,7 @@
   draw();
   updateHistBadge();
   goPage(lsGet(PKEY, 'home'));
+  if (page === 'bill') setBillStart(true);
   setSync('off');
   // the hosted app works only for devices linked to the shop (owner connected GitHub, or joined from the shop's link)
   function gateNeeded() { return /\.github\.io$/i.test(location.hostname || '') && !syncOn(); }
