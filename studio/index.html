@@ -1663,6 +1663,127 @@
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .day-main small.day-ln.no-team { color: #ff8a4c; } :root:not([data-theme="light"]) .day-ic.moon { color: #a5b4fc; } }
   :root[data-theme="dark"] .day-main small.day-ln.no-team { color: #ff8a4c; }
   :root[data-theme="dark"] .day-ic.moon { color: #a5b4fc; }
+  /* dashboard (33PHOTO: black / red / white / gray) */
+  :root { --brand: #D7141A; }
+  .dash { display: grid; gap: 10px; min-width: 0; }
+  .dash-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .dash-seg { flex: 1 1 280px; max-width: 420px; }
+  .dash-seg button[aria-pressed="true"] { background: var(--ink); color: var(--ink-fg); }
+  .dash-cus { display: flex; align-items: center; gap: 6px; flex: 1 1 260px; }
+  .dash-cus[hidden] { display: none; }
+  .dash-cus input { flex: 1; min-width: 0; min-height: 40px; }
+  .dash-cus span { color: var(--muted); font-size: 0.85rem; }
+  #homeStats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #homeStats button.stat { font: inherit; color: inherit; cursor: pointer; min-height: 64px; transition: border-color .15s, transform .12s, box-shadow .15s; }
+  #homeStats button.stat:hover { border-color: var(--muted) !important; }
+  #homeStats button.stat:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  #homeStats button.stat:active { transform: scale(.98); }
+  #homeStats .stat .sx { grid-column: 2; font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #homeStats .st-ic { grid-row: 1 / span 3; }
+  #homeStats .stat[data-dash="value"] .st-ic, #homeStats .stat[data-dash="jobs"]:first-child .st-ic { color: var(--fg); background: color-mix(in srgb, var(--fg) 9%, transparent); }
+  #homeStats .stat.warn b { color: #c27a00; }
+  @media (max-width: 699px) { #homeStats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .dash-chart { display: grid; gap: 8px; }
+  .dash-chart[hidden] { display: none; }
+  .dch-legend { display: flex; gap: 14px; font-size: 0.78rem; color: var(--muted); }
+  .dch-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .dch-legend .got, .dch .got { background: var(--brand); }
+  .dch-legend .val, .dch .val { background: color-mix(in srgb, var(--fg) 18%, transparent); }
+  .dch { display: flex; align-items: stretch; gap: 6px; height: 150px; padding-top: 4px; }
+  .dch.dense { gap: 2px; }
+  .dch-b { flex: 1 1 0; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 4px; }
+  .dch-c { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid var(--border); }
+  .dch-c span { flex: 1; max-width: 18px; border-radius: 3px 3px 0 0; min-height: 0; }
+  .dch.dense .dch-c span { max-width: none; border-radius: 2px 2px 0 0; }
+  .dch.dense .dch-c .val { position: absolute; left: 0; right: 0; bottom: 0; }
+  .dch.dense .dch-c .got { position: relative; z-index: 1; }
+  .dch-b small { text-align: center; font-size: 0.66rem; color: var(--muted); font-variant-numeric: tabular-nums; height: 1.2em; overflow: visible; white-space: nowrap; }
+  .dch-b.cur small { color: var(--brand); font-weight: 700; }
+  .dch-note { margin: 0; font-size: 0.75rem; color: var(--muted); }
+  .dash-top .grow { flex: 1; min-width: 0; display: grid; }
+  .dash-top .grow b { font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; }
+  .dash-top .grow small { color: var(--muted); font-size: 0.8rem; }
+  .dash-row { cursor: default; } .dash-row[data-job] { cursor: pointer; }
+  .dash-row .amt { flex: none; font-variant-numeric: tabular-nums; color: var(--fg); }
+  #dashRes .job-list { display: grid; gap: 6px; }
+  .hello-who { color: var(--brand) !important; }
+  #homeNewJob.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  /* jobs page: status summary, filters, progress, money apart from work status */
+  .jsum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .jsum-it { font: inherit; color: inherit; cursor: pointer; text-align: left; display: grid; gap: 0; padding: 9px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); border-left: 4px solid var(--c, var(--border)); min-height: 56px; }
+  .jsum-it b { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .jsum-it small { color: var(--muted); font-size: 0.74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jsum-it[aria-pressed="true"] { background: var(--ink); color: var(--ink-fg); border-color: var(--ink); }
+  .jsum-it[aria-pressed="true"] small { color: inherit; opacity: .75; }
+  .js-all { --c: var(--fg); } .js-tentative { --c: #2f7bf6; } .js-booked { --c: #e08a16; } .js-done { --c: #2f9e44; }
+  @media (max-width: 520px) { .jsum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .jflt { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; }
+  .jflt select { flex: 1 1 140px; min-width: 0; min-height: 40px; }
+  .jflt select[hidden] { display: none; }
+  .jprog { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 0.74rem; color: var(--muted); }
+  .jprog .ws { font-weight: 600; white-space: nowrap; }
+  .ws-tentative { color: #2f7bf6; } .ws-booked { color: #c27a00; } .ws-done { color: #2f9e44; } .ws-cancel { color: #e5484d; }
+  .jprog-bar { flex: 1; max-width: 120px; height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 12%, transparent); overflow: hidden; }
+  .jprog-bar i { display: block; height: 100%; background: var(--brand); border-radius: inherit; }
+  .jprog small { font-variant-numeric: tabular-nums; }
+  .job-amt .jc.money { margin-top: 4px; justify-self: end; white-space: nowrap; }
+  .prog-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  @media (max-width: 520px) { .prog-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .prog-it { font: inherit; font-size: 0.82rem; color: var(--muted); display: flex; align-items: center; gap: 6px; padding: 7px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--field); text-align: left; min-height: 40px; }
+  .prog-it:disabled { opacity: 1; cursor: default; }
+  .prog-it.man { border-style: dashed; cursor: pointer; }
+  .prog-it.on { color: var(--fg); background: color-mix(in srgb, #2f9e44 10%, var(--surface)); border-color: rgba(47,158,68,.45); }
+  .prog-dot { flex: none; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; background: color-mix(in srgb, var(--fg) 10%, transparent); }
+  .prog-it.on .prog-dot { background: #2f9e44; color: #fff; }
+  .prog-it.on .prog-dot .hi { width: 12px; height: 12px; }
+  /* bill form: customer search, packages, money summary */
+  .cust-find { position: relative; }
+  .cust-res { display: grid; gap: 2px; margin-top: 6px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+  .cust-res[hidden] { display: none; }
+  .pkg-row { display: grid; gap: 6px; }
+  .pkg-row[hidden] { display: none; }
+  .pkg-chip { border-color: color-mix(in srgb, var(--brand) 45%, var(--border)); }
+  .item-acts { margin: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .item-acts #addItem { flex: 1 1 200px; }
+  .item-acts #pkgSave[hidden] { display: none; }
+  .bill-sum { display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px; background: var(--field); border: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  .bs-r { display: flex; justify-content: space-between; gap: 10px; font-size: 0.88rem; color: var(--muted); }
+  .bs-r b { color: var(--fg); font-weight: 600; }
+  .bs-r.grand { padding-top: 6px; margin-top: 2px; border-top: 1px solid var(--border); color: var(--fg); font-size: 1rem; }
+  .bs-r.grand b { font-family: var(--font-display); font-size: 1.1rem; }
+  .bs-r.left b { color: var(--brand); }
+  /* settings: group notes, connection status, undo/default, danger zone */
+  .so-gh small, .set-group-h small { display: block; font-family: var(--font-body); font-size: 0.74rem; font-weight: 400; color: var(--muted); letter-spacing: 0; opacity: .85; margin-top: 1px; }
+  .cn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+  .cn-it { font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); min-height: 52px; }
+  .cn-it i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #9ca3af; box-shadow: 0 0 0 4px color-mix(in srgb, #9ca3af 20%, transparent); }
+  .cn-it.ok i { background: #2f9e44; box-shadow: 0 0 0 4px rgba(47,158,68,.18); }
+  .cn-it.off i { background: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); }
+  .cn-it span { display: grid; min-width: 0; }
+  .cn-it b { font-family: var(--font-display); font-weight: 500; font-size: 0.9rem; }
+  .cn-it small { color: var(--muted); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sec-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .sec-foot .btn { min-height: 40px; font-size: 0.85rem; }
+  .sec-foot .btn:disabled { opacity: .5; }
+  .danger-zone { border-color: color-mix(in srgb, var(--brand) 45%, transparent); gap: 0; padding: 0; overflow: hidden; }
+  .dz-it { display: flex; align-items: center; gap: 12px; padding: 12px; }
+  .dz-it + .dz-it { border-top: 1px solid var(--border); }
+  .dz-it > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .dz-it small { color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
+  .dz-it .btn { flex: none; }
+  .pkg-lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.86rem; }
+  .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  .role-it { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--field); }
+  .role-it b { font-family: var(--font-display); font-weight: 600; font-size: 0.9rem; }
+  .role-it small { color: var(--muted); font-size: 0.76rem; line-height: 1.45; }
+  .dv-list { display: grid; gap: 6px; }
+  .dv-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px; border: 1px solid var(--border); border-radius: 12px; }
+  .dv-row .av { flex: none; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: var(--ink-fg); font-family: var(--font-display); font-weight: 600; }
+  .dv-row .grow { flex: 1 1 160px; min-width: 0; display: grid; }
+  .dv-row .grow small { color: var(--muted); font-size: 0.76rem; }
+  .dv-row select { flex: 1 1 150px; min-height: 40px; }
+  .dv-row .dv-off { min-height: 40px; font-size: 0.84rem; }
+  .pkg-lines li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 8px; background: var(--field); }
   @media (prefers-reduced-motion: reduce) { .page > *, .hello-wave, .confetti i { animation: none !important; } .btn:active, .job-row:hover { transform: none; } .confetti { display: none; } }
 
   /* ===== settings on wide screens: side menu | one section | live bill ===== */
@@ -1866,8 +1987,20 @@
   <div id="notiHome"></div>
   <section class="card draft-card" id="draftHome" hidden></section>
   <div id="homeAlert"></div>
+  <section class="dash" id="homeDash" aria-label="ภาพรวมธุรกิจ">
+    <div class="dash-bar">
+      <div class="seg dash-seg" id="dashSeg" role="group" aria-label="ช่วงเวลา" style="--n:4">
+        <button type="button" data-r="today" aria-pressed="false">วันนี้</button>
+        <button type="button" data-r="month" aria-pressed="true">เดือนนี้</button>
+        <button type="button" data-r="year" aria-pressed="false">ปีนี้</button>
+        <button type="button" data-r="custom" aria-pressed="false">กำหนดเอง</button>
+      </div>
+      <div class="dash-cus" id="dashCus" hidden><input type="date" id="dashA" aria-label="ตั้งแต่วันที่"><span>ถึง</span><input type="date" id="dashB" aria-label="ถึงวันที่"></div>
+    </div>
+    <div class="stats" id="homeStats"></div>
+    <section class="card dash-chart" id="dashChart"></section>
+  </section>
   <section class="card day-card" id="homeDay"></section>
-  <div class="stats" id="homeStats"></div>
   <section class="card todo-card" id="homeTodo">
     <div class="card-h"><h2 id="homeTodoH"><span class="em" data-hi="todo"></span>ต้องจัดการ</h2></div>
     <div class="todo-ok" id="homeTodoOk" hidden><span data-hi="check"></span>เรียบร้อย ไม่มีงานค้าง</div>
@@ -1934,6 +2067,7 @@
   </div>
   <div id="notiJobs"></div>
   <div class="cal-wrap" id="jobsCal" hidden></div>
+  <div class="jsum" id="jobsSum" role="group" aria-label="สรุปสถานะงาน"></div>
   <div class="jobs-tools" id="jobsTools">
     <input id="jobsQ" type="search" placeholder="ค้นหาชื่องาน ลูกค้า เบอร์โทร หรือสถานที่" autocomplete="off" aria-label="ค้นหางาน">
     <div class="seg" id="jobsFilter" role="group" aria-label="ช่วงเวลา" style="--n:4">
@@ -1942,8 +2076,14 @@
       <button type="button" data-f="past" aria-pressed="false">ผ่านมาแล้ว</button>
       <button type="button" data-f="all" aria-pressed="false">ทั้งหมด</button>
     </div>
+    <div class="jflt" id="jobsFlt">
+      <select id="jfSt" aria-label="กรองตามสถานะ"><option value="">ทุกสถานะ</option><option value="tentative">รอยืนยัน</option><option value="booked">กำลังดำเนินการ</option><option value="done">เสร็จแล้ว</option><option value="cancel">ยกเลิก</option><option value="todo">ยังมีสิ่งที่ต้องทำ</option></select>
+      <select id="jfKind" aria-label="กรองตามบริการ"><option value="">ทุกบริการ</option></select>
+      <select id="jfStaff" aria-label="กรองตามทีมงาน"><option value="">ทุกคนในทีม</option></select>
+      <button class="mini" type="button" id="jfClear" hidden>ล้างตัวกรอง</button>
+    </div>
   </div>
-  <div class="st-legend" aria-hidden="true"><span><i style="background:#2f7bf6"></i>รอลูกค้ายืนยัน</span><span><i style="background:#2fb35a"></i>จองแล้ว พร้อมทำงาน</span><span>❌ ยังไม่รับเงิน</span></div>
+  <div class="st-legend" aria-hidden="true"><span><i style="background:#2f7bf6"></i>รอลูกค้ายืนยัน</span><span><i style="background:#2fb35a"></i>จองแล้ว พร้อมทำงาน</span><span><i style="background:#e5484d"></i>ยังไม่รับเงิน</span></div>
   <div class="job-list" id="jobsList"></div>
   <div class="trash-link"><button class="btn dashed" id="jobsTrash" type="button" hidden>🗑️ ถังขยะ</button></div>
 </main>
@@ -2015,6 +2155,11 @@
         <div class="lbl" data-l="favCust">ลูกค้าที่ใช้บ่อย</div>
         <div class="chips-row" id="custChips"></div>
       </div>
+      <div class="field cust-find">
+        <label for="custQ">ค้นหาลูกค้าเดิม</label>
+        <input id="custQ" type="search" autocomplete="off" placeholder="พิมพ์ชื่อหรือเบอร์โทร แล้วกดเลือก" aria-controls="custRes">
+        <div class="cust-res" id="custRes" role="listbox" hidden></div>
+      </div>
       <div class="field">
         <label for="cName" data-l="fCName">ชื่อลูกค้า / บริษัท</label>
         <div style="display:flex;gap:8px;align-items:center">
@@ -2030,15 +2175,8 @@
       </div>
     </section>
 
-    <section class="card step" id="stItems">
-      <h2><span class="step-n" aria-hidden="true">2</span><span data-l="secItems">รายการ</span><small class="step-v" id="stItemsV"></small></h2>
-      <div class="svc-chips" id="svcChips" aria-label="แตะเพื่อเพิ่มบริการ"></div>
-      <div id="items" style="display:grid;gap:10px"></div>
-      <button class="btn dashed" id="addItem" type="button" data-l="addItem">+ เพิ่มรายการ</button>
-    </section>
-
     <section class="card step" id="stEvent">
-      <h2><span class="step-n" aria-hidden="true">3</span><span data-l="secEvent">รายละเอียดงาน</span><small class="step-v" id="stEventV"></small></h2>
+      <h2><span class="step-n" aria-hidden="true">2</span><span data-l="secEvent">รายละเอียดงาน</span><small class="step-v" id="stEventV"></small></h2>
       <div class="field">
         <label for="evDate" data-l="fEvDate">วันงาน</label>
         <div style="display:flex;gap:8px;align-items:center">
@@ -2056,11 +2194,20 @@
       <div class="field"><label for="evVenue" data-l="fEvVenue">สถานที่จัดงาน</label><textarea id="evVenue" rows="1" data-grow="1" placeholder="เช่น โรงแรม... ห้องบอลรูม ชั้น 2"></textarea></div>
     </section>
 
+    <section class="card step" id="stItems">
+      <h2><span class="step-n" aria-hidden="true">3</span><span data-l="secItems">รายการ</span><small class="step-v" id="stItemsV"></small></h2>
+      <div class="pkg-row" id="pkgWrap" hidden><span class="lbl">แพ็กเกจ</span><div class="svc-chips" id="pkgChips" aria-label="แตะเพื่อใส่แพ็กเกจ"></div></div>
+      <div class="svc-chips" id="svcChips" aria-label="แตะเพื่อเพิ่มบริการ"></div>
+      <div id="items" style="display:grid;gap:10px"></div>
+      <div class="btnrow item-acts"><button class="btn dashed" id="addItem" type="button" data-l="addItem">+ เพิ่มรายการ</button><button class="btn" id="pkgSave" type="button" hidden>บันทึกเป็นแพ็กเกจ</button></div>
+    </section>
+
     <section class="card step" id="stSum">
       <h2><span class="step-n" aria-hidden="true">4</span><span data-l="secSum">สรุปยอด</span><small class="step-v" id="stSumV"></small></h2>
       <div class="field"><label for="discount" data-l="fDisc">ส่วนลด (บาท)</label><input id="discount" class="num" type="text" inputmode="decimal" placeholder="0"></div>
       <label class="toggle sw"><input type="checkbox" id="vat"> <span class="tg-tx"><span id="vatLbl">คิดภาษีมูลค่าเพิ่ม 7%</span><small id="vatAmt"></small></span></label>
       <label class="toggle sw"><input type="checkbox" id="wht"> <span class="tg-tx"><span id="whtLbl">หักภาษี ณ ที่จ่าย 3%</span><small id="whtAmt"></small></span></label>
+      <div class="bill-sum" id="billSum" aria-live="polite"></div>
     </section>
 
     <details class="card more-opts" id="billMore">
@@ -2232,6 +2379,11 @@
       <div class="field">
         <span class="lbl">สถานะ</span>
         <div class="seg" id="jStatus" role="group" aria-label="สถานะงาน" style="--n:4"></div>
+      </div>
+      <div class="field" id="jProgWrap" hidden>
+        <span class="lbl">ความคืบหน้า <small class="muted" id="jProgN"></small></span>
+        <div class="prog-list" id="jProg"></div>
+        <div class="hint">ขั้นที่มีกรอบเส้นประ กดติ๊กเองได้ ขั้นอื่นระบบติ๊กให้จากข้อมูลงาน</div>
       </div>
       <div class="field">
         <span class="lbl">ทีมงาน</span>
@@ -2430,6 +2582,12 @@
   </div>
 </div>
 
+<div class="hist-modal search-modal" id="dashModal" hidden>
+  <div class="hist-sheet" role="dialog" aria-modal="true" aria-labelledby="dashT">
+    <div class="search-top dash-top"><div class="grow"><b id="dashT"></b><small id="dashS"></small></div><button class="mini" id="dashClose" type="button">ปิด</button></div>
+    <div class="search-res" id="dashRes"></div>
+  </div>
+</div>
 <div class="hist-modal search-modal" id="searchModal" hidden>
   <div class="hist-sheet" role="dialog" aria-modal="true" aria-label="ค้นหา">
     <div class="search-top">
@@ -2912,7 +3070,7 @@
   if (!S.docs.some(function (d) { return d.on; })) S.docs[0].on = true;
   if (S.msgs && S.msgs.follow && S.msgs.follow.indexOf('{validUntil}') < 0 && S.msgs.follow === DEFAULTS.msgs.follow.replace('\n⏳ ราคานี้ยืนถึง {validUntil}', '')) S.msgs.follow = DEFAULTS.msgs.follow; // add the valid-until line to the untouched default
   var sTimer;
-  function saveS() { clearTimeout(sTimer); sTimer = setTimeout(function () { if (lsSet(SKEY, S) && typeof flashSaved === 'function') flashSaved(); }, 200); }
+  function saveS() { if (typeof secCapture === 'function' && !$('settings').hidden) secCapture(); clearTimeout(sTimer); sTimer = setTimeout(function () { if (lsSet(SKEY, S) && typeof flashSaved === 'function') flashSaved(); }, 200); }
 
   // ================= helpers =================
   function esc(s) {
@@ -3296,7 +3454,7 @@
       renderDraftRow(); renderTaxAmt();
       var no = curNo();
       $('noHint').hidden = !(no && histHas(state.docType, no));
-      renderSvcChips(); billSteps();
+      renderSvcChips(); renderPkgs(); renderBillSum(); billSteps();
       if (page === 'bill') { updateEvHint(); if (!$('vWrap').hidden !== (state.docType === 'quote')) renderValid(); }
     }, 0);
   }
@@ -3526,6 +3684,47 @@
   // ---------- items ----------
   var itemsEl = $('items');
   // tap a service to add it (replaces the untouched starter row)
+  // ready-made packages: a saved set of bill lines (Settings → บริการและแพ็กเกจ, or "บันทึกเป็นแพ็กเกจ" here)
+  function pkgs() { return Array.isArray(S.packages) ? S.packages : []; }
+  function pkgTotal(pk) { var t = 0; (pk.items || []).forEach(function (it) { t += num(it.price); }); return t; }
+  function renderPkgs() {
+    var P = pkgs();
+    $('pkgWrap').hidden = !P.length;
+    $('pkgChips').innerHTML = P.map(function (pk, i) { var t = pkgTotal(pk); return '<button type="button" class="svc-chip pkg-chip" data-pkg="' + i + '">+ ' + esc(pk.name) + (t ? '<b>฿' + esc(money(t)).replace(/\.00$/, '') + '</b>' : '') + '</button>'; }).join('');
+    $('pkgSave').hidden = !state.items.some(function (it) { return num(it.price) > 0; });
+  }
+  function renderBillSum() {
+    var t = totals(), row = function (l, v, cls) { return '<div class="bs-r' + (cls ? ' ' + cls : '') + '"><span>' + l + '</span><b>' + v + '</b></div>'; };
+    var h = row('รวมรายการ', '฿' + money(t.sub));
+    if (t.disc) h += row('ส่วนลด', '−฿' + money(t.disc));
+    if (t.vat) h += row('ภาษีมูลค่าเพิ่ม ' + num(S.tax.vatRate) + '%', '฿' + money(t.vat));
+    if (t.wht) h += row('หัก ณ ที่จ่าย ' + num(S.tax.whtRate) + '%', '−฿' + money(t.wht));
+    h += row('ยอดสุทธิ', '฿' + money(t.grand), 'grand');
+    if (t.depPct) h += row('มัดจำ ' + t.depPct + '%', '฿' + money(t.deposit)) + row('คงเหลือ', '฿' + money(r2(t.grand - t.deposit)), 'left');
+    $('billSum').innerHTML = h;
+  }
+  $('pkgChips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pkg]'), pk = b && pkgs()[+b.getAttribute('data-pkg')];
+    if (!pk) return;
+    var add = (pk.items || []).map(function (it) { return clone(it); });
+    var only = state.items.length === 1 && JSON.stringify(state.items[0]) === JSON.stringify(blankItem());
+    state.items = only || !state.items.length ? add : state.items.concat(add);
+    persist(); renderItems(); draw();
+    toast('ใส่แพ็กเกจ ' + pk.name + ' แล้ว');
+  });
+  $('pkgSave').addEventListener('click', function () {
+    var lines = state.items.filter(function (it) { return num(it.price) > 0 || String(it.custom || '').trim(); });
+    if (!lines.length) { toast('ใส่รายการก่อน'); return; }
+    askText('บันทึกเป็นแพ็กเกจ', lines.length + ' รายการ รวม ฿' + money(pkgTotal({ items: lines })) + ' · ตั้งชื่อแพ็กเกจ', '', function (name) {
+      name = String(name || '').trim(); if (!name) return;
+      var P = pkgs().slice(), i = -1;
+      P.forEach(function (pk, n) { if (pk.name === name) i = n; });
+      var pk = { name: name, items: lines.map(function (it) { return clone(it); }) };
+      if (i >= 0) P[i] = pk; else P.push(pk);
+      S.packages = P; saveS(); renderPkgs();
+      toast((i >= 0 ? 'อัปเดต' : 'บันทึก') + 'แพ็กเกจ ' + name + ' แล้ว');
+    });
+  });
   function renderSvcChips() {
     var box = $('svcChips');
     if (!box) return;
@@ -3671,6 +3870,27 @@
     ['cName', 'cAddr', 'cPhone', 'cTax'].forEach(function (id) { $(id).value = state[id]; });
     persist(); draw(); updateStar();
   }
+  function findCusts(q) {
+    q = String(q || '').trim().toLowerCase(); var qd = q.replace(/\D/g, '');
+    if (!q) return [];
+    return custList().filter(function (c) { return c.name.toLowerCase().indexOf(q) >= 0 || (qd.length >= 3 && String(c.phone || '').replace(/\D/g, '').indexOf(qd) >= 0); })
+      .sort(function (a, b) { return (b.last || '') > (a.last || '') ? 1 : -1; }).slice(0, 6);
+  }
+  $('custQ').addEventListener('input', function () {
+    var L = findCusts(this.value), box = $('custRes');
+    box.hidden = !this.value.trim();
+    box.innerHTML = L.length ? L.map(function (c, i) {
+      return '<button type="button" class="s-row" role="option" data-cq="' + i + '"><span class="grow"><b>' + esc(c.name) + '</b><small>' + esc([c.phone, c.jobs.length ? c.jobs.length + ' งาน' : '', c.bills.length ? c.bills.length + ' บิล' : ''].filter(Boolean).join(' · ')) + '</small></span></button>';
+    }).join('') : '<div class="muted" style="padding:8px">ไม่พบลูกค้าชื่อนี้ กรอกชื่อด้านล่างเป็นลูกค้าใหม่ได้เลย</div>';
+    box._list = L;
+  });
+  $('custRes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cq]'), c = b && this._list && this._list[+b.getAttribute('data-cq')];
+    if (!c) return;
+    fillCustomer({ name: c.name, addr: c.addr, phone: c.phone, tax: c.tax || (c.bills[0] && c.bills[0].state && c.bills[0].state.cTax) || '' });
+    $('custQ').value = ''; this.hidden = true; this.innerHTML = '';
+    toast('ใช้ข้อมูลลูกค้า ' + c.name);
+  });
   $('custChips').addEventListener('click', function (e) {
     var b = e.target.closest('.chip');
     if (b) fillCustomer(custs()[+b.getAttribute('data-ci')]);
@@ -4161,6 +4381,7 @@
     if (e.key === 'Escape') {
       if (!modal.hidden) closeModal(mIsText ? null : false);
       else if (!$('calModal').hidden) closeCal();
+      else if (!$('dashModal').hidden) closeDash();
       else if (!$('searchModal').hidden) closeSearch();
       else if (!$('msgModal').hidden) closeMsg();
       else if (!$('sellModal').hidden) closeSell();
@@ -4377,14 +4598,49 @@
     return '<svg class="hi' + (cls ? ' ' + cls : '') + '" width="' + (sz || 16) + '" height="' + (sz || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (HI[n] || '') + '</svg>';
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-hi]'), function (el) { el.innerHTML = hico(el.getAttribute('data-hi'), el.parentNode.className === 'todo-ok' ? 18 : 16); });
-  var SEC_COLOR = { sys: '#7c8594', sync: '#2f7bf6', company: '#2f7bf6', brand: '#8b5cf6', theme: '#e0558a', docs: '#0f9d8a', services: '#e08a16', pays: '#2f9e44', tax: '#e5484d', sheetL: '#2f7bf6', share: '#06c755', attach: '#06c755', ui: '#7c8594', custs: '#8b5cf6', backup: '#7c8594', staff: '#0f9d8a', kit: '#e08a16', lock: '#e5484d', linebot: '#06c755', cal: '#2f7bf6' };
+  ICONS.danger = '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/>';
+  ICONS.devs = '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>';
+  var SEC_COLOR = { danger: '#D7141A', devs: '#1c1c1c', sys: '#7c8594', sync: '#2f7bf6', company: '#2f7bf6', brand: '#8b5cf6', theme: '#e0558a', docs: '#0f9d8a', services: '#e08a16', pays: '#2f9e44', tax: '#e5484d', sheetL: '#2f7bf6', share: '#06c755', attach: '#06c755', ui: '#7c8594', custs: '#8b5cf6', backup: '#7c8594', staff: '#0f9d8a', kit: '#e08a16', lock: '#e5484d', linebot: '#06c755', cal: '#2f7bf6' };
   var GROUPS = [
-    ['🏪 ร้านของคุณ', ['company', 'brand', 'theme']],
-    ['🧾 เอกสารและการคิดเงิน', ['docs', 'services', 'pays', 'tax']],
-    ['💬 ข้อความและการส่ง', ['sheetL', 'share', 'attach', 'linebot', 'ui']],
-    ['🗂️ ข้อมูลและทีมงาน', ['sync', 'staff', 'lock', 'custs', 'backup']],
-    ['⚙️ ระบบ', ['sys']]
+    ['ข้อมูลร้านและโลโก้', ['company', 'brand', 'theme'], 'ชื่อร้าน ที่อยู่ โลโก้ ลายเซ็น และสี'],
+    ['บัญชีผู้ใช้และสิทธิ์', ['devs', 'lock'], 'เครื่องที่เข้าใช้ สิทธิ์แต่ละคน และ PIN เจ้าของร้าน'],
+    ['ทีมงาน', ['staff'], 'รายชื่อทีมและการส่งรูปให้ลูกค้า'],
+    ['บริการและแพ็กเกจ', ['services'], 'ราคาตั้งต้น รายละเอียดบนบิล และแพ็กเกจสำเร็จรูป'],
+    ['การเงินและเอกสาร', ['docs', 'pays', 'tax', 'sheetL', 'attach', 'ui'], 'ประเภทเอกสาร การชำระเงิน ภาษี และข้อความบนบิล'],
+    ['LINE และการเชื่อมต่อระบบ', ['sync', 'share', 'cal'], 'เก็บข้อมูลออนไลน์ การส่งให้ลูกค้า และปฏิทิน'],
+    ['การแจ้งเตือน', ['linebot', 'sys'], 'บอท LINE แจ้งทีม และการเตือนในแอป'],
+    ['สำรองและกู้คืนข้อมูล', ['backup', 'custs'], 'สำรองเป็นไฟล์ กู้คืน และลูกค้าที่บันทึกไว้'],
+    ['ความปลอดภัย', ['danger'], 'ลบข้อมูลและรีเซ็ต แยกไว้ต่างหาก ต้องยืนยันก่อนทุกครั้ง']
   ];
+  // what each section edits (dotted = one field inside an object): used by "ย้อนกลับ" and "ค่าเริ่มต้น"
+  var SEC_KEYS = { company: ['company'], brand: ['showLogo', 'signer.label', 'signer.labelEn', 'signer.name', 'signer.nameEn', 'signer.showDate', 'signer.showSign'], theme: ['theme'], docs: ['docs'], services: ['services', 'packages'], pays: ['pays'],
+    tax: ['tax', 'layout.minRows', 'layout.defaultNotes'], sheetL: ['sheetL', 'sheetLEn', 'layout.lang'], linebot: ['lineBot'], share: ['share', 'msgs', 'followDays', 'quoteDays'],
+    ui: ['ui'], staff: ['delivDays'], sys: ['sys'] };
+  // sections whose app defaults are safe to bring back (never shop info, services, prices, document numbers, team or passwords)
+  var SEC_DEF_OK = { theme: 1, tax: 1, sheetL: 1, linebot: 1, share: 1, ui: 1, sys: 1 };
+  var UNDO_KEY = 'bill33suite.setUndo', secBase = {}, secTaken = {};
+  function secPick(id) { var o = {}; (SEC_KEYS[id] || []).forEach(function (k) { var v = getP(S, k); o[k] = v === undefined ? null : v; }); return o; }
+  function secBaseline() { secBase = {}; secTaken = {}; Object.keys(SEC_KEYS).forEach(function (id) { secBase[id] = JSON.stringify(secPick(id)); }); }
+  function secCapture() {
+    if (!secBase.company) return;
+    var U = lsGet(UNDO_KEY, {}), ch = false;
+    Object.keys(SEC_KEYS).forEach(function (id) {
+      if (secTaken[id] || secBase[id] === undefined || JSON.stringify(secPick(id)) === secBase[id]) return;
+      U[id] = { at: Date.now(), v: JSON.parse(secBase[id]) }; secTaken[id] = true; ch = true;
+      var ft = setBody && setBody.querySelector('.set-sec[data-sec="' + id + '"] .sec-foot'); if (ft) setTimeout(function () { var f2 = setBody.querySelector('.set-sec[data-sec="' + id + '"] .sec-foot'); if (f2) f2.outerHTML = secFoot(id); }, 0);
+    });
+    if (ch) rawSet(UNDO_KEY, U);
+  }
+  function secApply(id, vals) {
+    Object.keys(vals).forEach(function (k) { var v = vals[k]; if (v === null) { if (k.indexOf('.') < 0) delete S[k]; else setP(S, k, ''); } else setP(S, k, clone(v)); });
+  }
+  function secFoot(id) {
+    if (!SEC_KEYS[id]) return '';
+    var u = lsGet(UNDO_KEY, {})[id], t = u && new Date(u.at);
+    return '<div class="sec-foot">' +
+      '<button type="button" class="btn" data-secundo="' + id + '"' + (u ? '' : ' disabled') + '>' + hico('refresh', 15) + (u ? 'ย้อนกลับเป็นแบบก่อนแก้ (' + thaiShort(isoOf(t)) + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ')' : 'ยังไม่มีการแก้ให้ย้อนกลับ') + '</button>' +
+      (SEC_DEF_OK[id] ? '<button type="button" class="btn" data-secdef="' + id + '">คืนค่าเริ่มต้นของหมวดนี้</button>' : '') + '</div>';
+  }
   var SL_GROUPS = [
     ['ข้อมูลลูกค้าและเอกสาร', ['customer', 'address', 'phone', 'tax', 'no', 'date', 'pay', 'contact', 'coTax']],
     ['รายละเอียดงาน', ['evDate', 'evTime', 'evVenue', 'evTimeUnit']],
@@ -4404,7 +4660,7 @@
     SEC_META[id] = { title: title, sub: subTx };
     secs[id] = '<details class="set-sec" data-sec="' + id + '"' + (openSecs[id] ? ' open' : '') + ' style="--c:' + SEC_COLOR[id] + '"><summary>' +
       '<span class="sec-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[id] + '</svg></span>' +
-      '<span class="sec-tx">' + esc(title) + '<small>' + esc(subTx) + '</small></span></summary><div class="set-in">' + body + '</div></details>';
+      '<span class="sec-tx">' + esc(title) + '<small>' + esc(subTx) + '</small></span></summary><div class="set-in">' + body + secFoot(id) + '</div></details>';
   }
   function chip(text, tone) { return text ? '<span class="rchip' + (tone ? ' ' + tone : '') + '">' + esc(text) + '</span>' : ''; }
   function listRow(listName, i, len, canDel, title, chips, body) {
@@ -4500,7 +4756,15 @@
           '<div class="grid2">' + fText('ราคาตั้งต้น (บาท)', 'services.' + i + '.price', { mode: 'decimal', ph: 'ไม่ใส่ก็ได้' }) + fText('จำนวนตั้งต้น', 'services.' + i + '.hours', { ph: 'เช่น 3 หรือ 1.30' }) + '</div>' +
           fText('รายละเอียดบนบิล (บรรทัดละ 1 ข้อ)', 'services.' + i + '.details', { lines: true, rows: 3, ph: 'ไม่ใส่ก็ได้' }) +
           fText('รายละเอียด (English)', 'services.' + i + '.detailsEn', { lines: true, rows: 3, note: (!s.detailsEn || !s.detailsEn.length) && SVC_EN[s.name] && SVC_EN[s.name][1] ? 'ตอนนี้ใช้คำแปลที่เตรียมไว้ให้ พิมพ์ที่นี่เพื่อแก้เอง' : '' }));
-      }).join('') + '<button class="btn dashed" type="button" data-add="services">+ เพิ่มบริการ</button>');
+      }).join('') + '<button class="btn dashed" type="button" data-add="services">+ เพิ่มบริการ</button>' +
+      sub('แพ็กเกจสำเร็จรูป') +
+      (pkgs().length ? pkgs().map(function (pk, i) {
+        return listRow('packages', i, pkgs().length, true, pk.name || '(ไม่มีชื่อ)', chip('฿' + money(pkgTotal(pk))) + chip((pk.items || []).length + ' รายการ'),
+          fText('ชื่อแพ็กเกจ', 'packages.' + i + '.name') +
+          '<ul class="pkg-lines">' + (pk.items || []).map(function (it) { return '<li><span>' + esc(it.service === OTHER ? it.custom : it.service || it.custom || '') + '</span><b>' + (num(it.price) ? '฿' + money(num(it.price)) : '–') + '</b></li>'; }).join('') + '</ul>' +
+          '<p class="set-note">แก้รายการในแพ็กเกจ: ใส่แพ็กเกจในบิล แก้รายการ แล้วกด "บันทึกเป็นแพ็กเกจ" ด้วยชื่อเดิม</p>');
+      }).join('') : '') +
+      '<p class="set-note">สร้างแพ็กเกจ: ที่หน้าบิล ใส่รายการให้ครบ แล้วกด "บันทึกเป็นแพ็กเกจ" · แพ็กเกจจะขึ้นเป็นปุ่มเหนือรายการบริการ</p>');
 
     sec('pays', 'วิธีชำระเงิน', S.pays.map(function (p) { return p.t; }).join(' · '),
       S.pays.map(function (p, i) {
@@ -4564,6 +4828,21 @@
       }).join('') : '<div class="set-empty-box">กดดาว ☆ ข้างช่องชื่อลูกค้า เพื่อบันทึกลูกค้าไว้ใช้ครั้งหน้า</div>'));
 
     var stf = teamNames();
+    var dvs = shopDevices();
+    sec('devs', 'เครื่องและสิทธิ์', syncOn() ? dvs.length + ' เครื่อง · เปลี่ยนสิทธิ์หรือปิดการใช้งานได้' : 'ต้องเชื่อมข้อมูลออนไลน์ก่อน',
+      '<div class="role-grid">' + ROLES.map(function (r) { return '<div class="role-it"><b>' + r[1] + '</b><small>' + r[2] + '</small></div>'; }).join('') + '</div>' +
+      (!syncOn() ? '<p class="set-note">เชื่อมข้อมูลออนไลน์ก่อน แล้วจึงเพิ่มเครื่องพนักงานด้วย QR ได้</p>' :
+        '<div class="btnrow" style="margin:0"><button class="btn primary" type="button" data-adddev="1">เพิ่มเครื่อง (QR)</button></div>' +
+        (dvs.length ? '<div class="dv-list">' + dvs.map(function (x) {
+          var me = x.id === devId(), r = devRoleOf(x);
+          return '<div class="dv-row"><span class="av">' + esc(String(x.name || '?').replace(/^(พี่|น้อง|คุณ)/, '').slice(0, 1) || '?') + '</span>' +
+            '<span class="grow"><b>' + esc(x.name || 'ไม่มีชื่อ') + (me ? ' (เครื่องนี้)' : '') + '</b><small>' + esc((x.dev || 'เครื่อง') + (x.app ? ' · แอป' : '') + (x.seen ? ' · ออนไลน์ล่าสุด ' + ago(x.seen) : '')) + '</small></span>' +
+            (me ? '<span class="rchip">' + roleName(r) + '</span>' :
+              '<select data-devrole="' + esc(x.id) + '" data-dname="' + esc(x.name || '') + '" aria-label="สิทธิ์ของ ' + esc(x.name || '') + '">' + ROLES.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === r ? ' selected' : '') + '>' + q[1] + '</option>'; }).join('') + '</select>' +
+              '<button type="button" class="btn danger dv-off" data-kick="' + esc(x.id) + '" data-kname="' + esc(x.name || '') + '">ปิดการใช้งาน</button>') + '</div>';
+        }).join('') + '</div>' : '<p class="set-note">ยังไม่มีเครื่องอื่นเข้าร้าน</p>')) +
+      '<p class="set-note">ปิดการใช้งาน = ล้างข้อมูลร้านในเครื่องนั้นทันทีที่ออนไลน์ จะกลับมาใช้ต้องสแกน QR ใหม่ · ' +
+      'สิทธิ์ควบคุมที่หน้าแอป เพราะทุกเครื่องใช้รหัสร้านชุดเดียวกัน ถ้าต้องการล็อกถึงฐานข้อมูลจริง ต้องย้ายไปใช้ระบบบัญชีออนไลน์ (ต้องสมัครบริการเพิ่ม)</p>');
     sec('staff', 'ทีมงานและการส่งงาน', stf.length ? stf.length + ' คน · ' + stf.slice(0, 4).join(', ') : 'ยังไม่มีรายชื่อ',
       '<p class="set-note">ใช้มอบหมายงาน · ชื่อในเครื่องพนักงานต้องตรงกับรายชื่อนี้ ถึงจะเห็น "งานของฉัน"</p>' +
       '<div class="btnrow" style="margin:0"><button class="btn primary" type="button" data-adddev="1">📱 เพิ่มเครื่องพนักงาน (QR)</button></div>' +
@@ -4612,10 +4891,15 @@
         '<div id="bkCloud" class="bk-list"></div><div class="btnrow"><button class="btn" type="button" id="bkCloudList">☁️ ดูรายการสำรอง / กู้คืน</button></div>' + sub('📁 ไฟล์ในเครื่อง') : '') +
       '<div class="btnrow"><button class="btn primary" type="button" id="bkSave">สำรองข้อมูลเป็นไฟล์</button><button class="btn" type="button" id="bkLoad">กู้คืนจากไฟล์</button></div>' +
       '<div class="btnrow"><button class="btn" type="button" id="bkOld">นำเข้าจากเวอร์ชันออนไลน์ (เครื่องนี้)</button></div>' +
-      '<div class="danger-zone"><div class="set-sub">โซนอันตราย</div><div class="btnrow"><button class="btn danger" type="button" id="bkReset">คืนค่าตั้งค่าเริ่มต้น</button><button class="btn danger" type="button" id="bkWipe">ลบข้อมูลทั้งหมด</button></div></div>');
+      '<p class="set-note">ปุ่มลบข้อมูลและรีเซ็ต อยู่ที่หมวด "ความปลอดภัย"</p>');
+    sec('danger', 'ลบข้อมูลและรีเซ็ต', 'แยกไว้ต่างหาก ต้องยืนยันก่อนทุกครั้ง',
+      '<p class="set-note">ปุ่มในหมวดนี้ย้อนกลับไม่ได้ ข้อมูลร้าน ราคา เลขที่เอกสาร และทีมงานจะไม่ถูกรีเซ็ต</p>' +
+      '<div class="danger-zone"><div class="dz-it"><div><b>คืนค่าการแสดงผลเป็นค่าเริ่มต้น</b><small>สี ข้อความบนบิล ปุ่ม ภาษี และการแจ้งเตือน · ไม่แตะข้อมูลร้าน บริการ เลขที่เอกสาร ทีม</small></div><button class="btn danger" type="button" id="bkReset">คืนค่า</button></div>' +
+      (syncOn() ? '<div class="dz-it"><div><b>ออกจากระบบและล้างข้อมูลในเครื่องนี้</b><small>ข้อมูลบน GitHub ยังอยู่ครบ ใช้เมื่อเลิกใช้เครื่องนี้</small></div><button class="btn danger" type="button" id="syOffWipe">ออกจากระบบ</button></div>' : '') +
+      '<div class="dz-it"><div><b>ลบข้อมูลทั้งหมดในเครื่องนี้</b><small>ต้องพิมพ์คำว่า ลบ เพื่อยืนยัน' + (syncOn() ? ' · ข้อมูลบน GitHub ยังอยู่' : ' · ควรสำรองเป็นไฟล์ก่อน') + '</small></div><button class="btn danger" type="button" id="bkWipe">ลบทั้งหมด</button></div></div>');
 
     $('setBody').innerHTML = overviewHTML() + setupHTML() + GROUPS.map(function (g) {
-      return '<div class="set-group"><div class="set-group-h">' + esc(g[0]) + '</div>' + g[1].map(function (id) { return secs[id] || ''; }).join('') + '</div>';
+      return '<div class="set-group"><div class="set-group-h">' + esc(g[0]) + '<small>' + esc(g[2] || '') + '</small></div>' + g[1].map(function (id) { return secs[id] || ''; }).join('') + '</div>';
     }).join('');
     applySearch();
     enhanceDT(setBody);
@@ -4697,6 +4981,7 @@
   }
   function openSettings() { if (gateNeeded()) { gateOwner(true); return; } if (noSettings()) { toast('เครื่องนี้เข้าหน้าตั้งค่าไม่ได้ ให้เจ้าของร้านแก้'); return; } if (viewOnly()) { openLock(openSettingsNow); return; } if (unlocked()) openSettingsNow(); else openLock(openSettingsNow); }
   function openSettingsNow() {
+    secBaseline();
     if (!setJump) curSec = 'home';
     setJump = false; setEntry = curSec;
     renderSettings();
@@ -5002,6 +5287,25 @@
     if (b.hasAttribute('data-cdel')) {
       var cs = custs(); cs.splice(+b.getAttribute('data-cdel'), 1); lsSet(CKEY, cs); renderCustomers(); renderSettings(); return;
     }
+    if (b.hasAttribute('data-secundo')) {
+      var uid0 = b.getAttribute('data-secundo'), U0 = lsGet(UNDO_KEY, {}), u0 = U0[uid0];
+      if (!u0) return;
+      confirmBox('ย้อนกลับหมวด "' + (SEC_META[uid0] ? SEC_META[uid0].title : '') + '"?', 'กลับไปใช้ค่าก่อนแก้ครั้งล่าสุด', 'ย้อนกลับ', function () {
+        var now0 = JSON.parse(JSON.stringify(secPick(uid0))); secApply(uid0, u0.v);
+        U0[uid0] = { at: Date.now(), v: now0 }; rawSet(UNDO_KEY, U0);
+        secBase[uid0] = JSON.stringify(secPick(uid0)); secTaken[uid0] = true;
+        saveS(); applyAll(true); toast('ย้อนกลับแล้ว · กดอีกครั้งเพื่อกลับไปค่าที่เพิ่งแก้');
+      });
+      return;
+    }
+    if (b.hasAttribute('data-secdef')) {
+      var did = b.getAttribute('data-secdef');
+      confirmBox('คืนค่าเริ่มต้นหมวด "' + (SEC_META[did] ? SEC_META[did].title : '') + '"?', 'ถ้าเปลี่ยนใจ กด "ย้อนกลับเป็นแบบก่อนแก้" ได้', 'คืนค่าเริ่มต้น', function () {
+        var dv = {}; (SEC_KEYS[did] || []).forEach(function (k) { var v = getP(DEFAULTS, k); dv[k] = v === undefined ? null : v; });
+        secApply(did, dv); saveS(); applyAll(true); toast('คืนค่าเริ่มต้นแล้ว');
+      });
+      return;
+    }
     switch (b.id) {
       case 'syConnect': syncConnect(); break;
       case 'syDevice': openDevice(); break;
@@ -5021,14 +5325,19 @@
       case 'bkLoad': pickFile('.json,application/json', restore); break;
       case 'bkOld': importOld(); break;
       case 'bkReset':
-        confirmBox('คืนค่าตั้งค่าเริ่มต้น?', 'ชื่อร้าน บริการ ข้อความ สี จะกลับเป็นค่าเดิม ประวัติบิลและลูกค้ายังอยู่', 'คืนค่า', function () {
-          lsSet(SKEY, {}); location.reload();
+        confirmBox('คืนค่าการแสดงผลเป็นค่าเริ่มต้น?', 'สี ข้อความบนบิล ปุ่ม ภาษี และการแจ้งเตือน กลับเป็นค่าเริ่มต้น · ข้อมูลร้าน บริการ ราคา เลขที่เอกสาร และทีมงานยังอยู่ครบ', 'คืนค่า', function () {
+          var keep = clone(S);
+          ['theme', 'ui', 'sheetL', 'sheetLEn', 'layout', 'tax', 'sys', 'lineBot', 'msgs', 'share', 'followDays', 'quoteDays'].forEach(function (k) { delete keep[k]; });
+          lsSet(SKEY, keep); location.reload();
         });
         break;
       case 'bkWipe':
+        askText('ลบข้อมูลทั้งหมดในเครื่องนี้?', 'พิมพ์คำว่า ลบ แล้วกดปุ่ม เพื่อยืนยัน · ย้อนกลับไม่ได้', '', function (v) {
+          if (String(v || '').trim() !== 'ลบ') { if (v != null) toast('ไม่ได้ลบ: ต้องพิมพ์คำว่า ลบ'); return; }
         confirmBox('ลบข้อมูลทั้งหมด?', syncOn() ? 'ล้างข้อมูลในเครื่องนี้และเลิกเชื่อม · ข้อมูลบน GitHub ยังอยู่' : 'ข้อมูลทั้งหมดในเครื่องจะหาย กู้คืนไม่ได้ถ้าไม่ได้สำรอง', 'ลบทั้งหมด', function () {
           [SKEY, KEY, HKEY, CKEY, BKEY, JKEY, PKEY, YKEY, UKEY, TKEY].forEach(function (k) { localStorage.removeItem(k); });
           location.reload();
+        });
         });
         break;
     }
@@ -5176,6 +5485,39 @@
   }
   // at most 2 chips per row, most important first; the rest is inside the job
   var ROW_CHIPS = 2;
+  // 8 steps from booking to closing; most come from the job data, two are ticked by hand (j.prog)
+  function jobSteps(j) {
+    var m = jobMoney(j), d = dayDiff(j.evDate), dv = delivOf(j), pr = j.prog || {}, live = j.status !== 'cancel' && j.status !== 'tentative';
+    return [
+      { k: 'confirm', t: 'ยืนยันงาน', on: live },
+      { k: 'deposit', t: 'รับมัดจำ', on: m.paid > 0 },
+      { k: 'team', t: 'จัดทีม', on: (j.staff || []).length > 0 },
+      { k: 'prep', t: 'เตรียมอุปกรณ์', on: !!pr.prep || j.status === 'done', man: true },
+      { k: 'go', t: 'ออกงาน', on: !!pr.go || j.status === 'done' || (live && d != null && d < 0), man: true },
+      { k: 'deliv', t: 'ส่งรูป', on: dv ? dv.done : j.status === 'done' },
+      { k: 'paid', t: 'รับเงินครบ', on: m.total > 0 && m.paid >= m.total },
+      { k: 'close', t: 'ปิดงาน', on: j.status === 'done' }
+    ];
+  }
+  function stepsDone(j) { return jobSteps(j).filter(function (x) { return x.on; }).length; }
+  function jobTodo(j) { return j.status !== 'cancel' && stepsDone(j) < 8; }
+  var WSTAT = { tentative: 'รอยืนยัน', booked: 'กำลังดำเนินการ', done: 'เสร็จแล้ว', cancel: 'ยกเลิก' };
+  function progLine(j) {
+    var n = stepsDone(j), st = j.status || 'booked';
+    return '<div class="jprog" title="ความคืบหน้า ' + n + ' จาก 8 ขั้น"><span class="ws ws-' + esc(st) + '">' + (WSTAT[st] || '') + '</span>' +
+      (st === 'cancel' ? '' : '<span class="jprog-bar" aria-hidden="true"><i style="width:' + Math.round(n / 8 * 100) + '%"></i></span><small>' + n + '/8</small>') + '</div>';
+  }
+  function moneyChip(m) {
+    var s = moneyState(m);
+    if (!s[1]) return '';
+    return jc((s[1] === 'ok' ? '✓ ' : s[1] === 'bad' ? '❌ ' : '') + s[0], s[1] + ' money');
+  }
+  function moneyState(m) {
+    if (!m.total && !m.paid) return ['ยังไม่ใส่ราคา', ''];
+    if (m.total && m.paid >= m.total) return ['ชำระครบ', 'ok'];
+    if (m.paid > 0) return ['ค้าง ฿' + money(m.due), 'warn'];
+    return ['ยังไม่รับเงิน', 'bad'];
+  }
   // numbers from Settings → ระบบอัตโนมัติ, kept inside a safe range (bad input falls back to the default)
   function sysN(k, lo, hi) { var v = parseInt(S.sys && S.sys[k], 10); if (isNaN(v)) v = DEFAULTS.sys[k]; return Math.min(hi, Math.max(lo, v)); }
   function urgentDays() { return sysN('urgentDays', 0, 7); }
@@ -5188,11 +5530,6 @@
     if (j.status === 'cancel') c.push(jc('ยกเลิก', 'bad'));
     else if (j.status === 'booked' && d != null && d < 0) c.push(jc('ยังไม่ปิดงาน', 'warn'));
     var dv = delivOf(j); if (dv && !dv.done) c.push(delivChip(j));
-    if (j.status !== 'cancel' && !viewOnly()) {
-      if (m.total && m.paid >= m.total) c.push(jc('✓ ชำระครบ', 'ok'));
-      else if (m.paid > 0) c.push(jc('ค้าง ฿' + money(m.due), 'warn'));
-      else if (m.total) c.push(jc('❌ ยังไม่รับเงิน', d != null && d <= 7 ? 'bad' : 'warn'));
-    }
     return c.length ? '<div class="job-chips">' + c.slice(0, ROW_CHIPS).join('') + '</div>' : '';
   }
   function jobRow(j, opt) {
@@ -5205,9 +5542,10 @@
       '<div class="job-date' + (d === 0 ? ' today' : '') + (j.status === 'tentative' ? ' st-wait' : j.status === 'booked' || j.status === 'done' ? ' st-ok' : '') + '" title="' + (j.status === 'tentative' ? 'รอลูกค้ายืนยัน' : j.status === 'cancel' ? 'ยกเลิก' : 'จองแล้ว พร้อมทำงาน') + '">' + (p ? '<small>' + ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'][dt.getDay()] + '.</small><b>' + p.d + '</b><small>' + MSHORT[p.m - 1] + '</small>' : '<b>–</b><small>ไม่มีวัน</small>') + '</div>' +
       '<div class="job-main">' + (urg ? '<div><span class="urg-pill">' + hico('clock', 12) + 'ด่วน · ' + (d === 0 ? 'วันนี้' : d === 1 ? 'พรุ่งนี้' : 'อีก ' + d + ' วัน') + '</span></div>' : '') + '<div class="job-t">' + esc(jobName(j)) + (j.title && j.cName ? ' · ' + esc(j.cName) : '') + '</div>' +
         (sub ? '<div class="job-sub">' + esc(sub) + '</div>' : '') +
-        rowChips(j, m) + '</div>' +
+        rowChips(j, m) + progLine(j) + '</div>' +
       '<div class="job-amt">' + (amt ? '฿' + money(amt) : viewOnly() ? '' : '<span class="muted">–</span>') +
-        '<small class="' + (d != null && d >= 0 && d <= 7 && j.status !== 'cancel' && j.status !== 'done' ? 'soon' : '') + '">' + (opt && opt.due ? 'ค้างรับ' : whenText(d)) + '</small></div>' +
+        '<small class="' + (d != null && d >= 0 && d <= 7 && j.status !== 'cancel' && j.status !== 'done' ? 'soon' : '') + '">' + (opt && opt.due ? 'ค้างรับ' : whenText(d)) + '</small>' +
+        (viewOnly() || j.status === 'cancel' ? '' : moneyChip(m)) + '</div>' +
     '</button>';
   }
 
@@ -5260,6 +5598,121 @@
     var last = lsGet(BKEY, 0), days = last ? Math.floor((Date.now() - last) / 86400000) : 9999;
     return days >= every ? days : -1;
   }
+  // ================= dashboard: money + jobs for a chosen period =================
+  var DRKEY = 'bill33suite.dashR', dashR = lsGet(DRKEY, null) || { k: 'month' }, dashKind = '';
+  function dashRange() {
+    var t = todayISO(), y = t.slice(0, 4), k = dashR.k;
+    if (k === 'today') return { a: t, b: t, lbl: 'วันนี้ ' + thaiShort(t) };
+    if (k === 'year') return { a: y + '-01-01', b: y + '-12-31', lbl: 'ปี ' + (+y + 543) };
+    if (k === 'custom' && dashR.a && dashR.b) {
+      var a = dashR.a < dashR.b ? dashR.a : dashR.b, b = dashR.a < dashR.b ? dashR.b : dashR.a;
+      return { a: a, b: b, lbl: thaiShort(a) + ' – ' + thaiShort(b) };
+    }
+    return { a: t.slice(0, 7) + '-01', b: t.slice(0, 7) + '-31', lbl: 'เดือน' + MONTHS[+t.slice(5, 7) - 1] + ' ' + (+y + 543) };
+  }
+  // money received in a period: same sources as the income report (paid bills by bill date + job payments by pay date)
+  function gotRows(a, b) {
+    var rows = [], inR = function (d) { d = String(d || '').slice(0, 10); return d >= a && d <= b; };
+    hist().forEach(function (h) { var v = paidOf(h); if (v && inR(h.date)) { var d = docById(h.docType) || { th: h.docType }; rows.push({ date: String(h.date).slice(0, 10), amt: v, what: d.th + ' ' + h.no, cName: h.cName || '' }); } });
+    jobs().forEach(function (j) { (j.payments || []).forEach(function (p) { if (inR(p.date)) rows.push({ date: String(p.date).slice(0, 10), amt: num(p.amt), what: 'รับเงินงาน ' + jobName(j), cName: j.cName || '', job: j.id }); }); });
+    return rows.sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; });
+  }
+  function dashData(all) {
+    var R = dashRange(), live = all.filter(function (j) { return j.status !== 'cancel'; });
+    var js = live.filter(function (j) { return j.evDate && j.evDate >= R.a && j.evDate <= R.b; }).sort(byDate);
+    var value = 0; js.forEach(function (j) { value += jobMoney(j).total; });
+    var rows = gotRows(R.a, R.b), got = 0; rows.forEach(function (r) { got += r.amt; });
+    return { R: R, jobs: js, value: r2(value), rows: rows, got: r2(got), wait: js.filter(function (j) { return j.status === 'tentative'; }).length };
+  }
+  function renderDash(all, due, dueList) {
+    var D = dashData(all), vo = viewOnly(), baht = function (n) { return '฿' + Math.round(num(n)).toLocaleString('en-US'); };
+    Array.prototype.forEach.call($('dashSeg').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-r') === dashR.k)); });
+    $('dashCus').hidden = dashR.k !== 'custom';
+    if (dashR.k === 'custom') { $('dashA').value = dashR.a || ''; $('dashB').value = dashR.b || ''; }
+    var card = function (kind, ic, c, lbl, val, sub, cls, tip) {
+      return '<button type="button" class="stat' + (cls ? ' ' + cls : '') + '" data-dash="' + kind + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '><span class="st-ic" style="--c:' + c + '">' + hico(ic, 15) + '</span><small>' + lbl + '</small><b>' + val + '</b>' + (sub ? '<span class="sx">' + esc(sub) + '</span>' : '') + '</button>';
+    };
+    var wk = all.filter(function (j) { var d = dayDiff(j.evDate); return j.status !== 'cancel' && j.status !== 'done' && d != null && d >= 0 && d <= 7; }).length;
+    $('homeStats').innerHTML = vo
+      ? card('jobs', 'layers', '#1c1c1c', 'จำนวนงาน', D.jobs.length, D.R.lbl) + card('wait', 'hourglass', '#e08a16', 'รอยืนยัน', D.wait, 'ในช่วงนี้') +
+        card('week', 'week', '#6b7280', 'ใน 7 วัน', wk, 'งานที่กำลังจะถึง') + card('jobs', 'calCheck', '#D7141A', 'งานวันนี้', all.filter(function (j) { return j.status !== 'cancel' && j.evDate === todayISO(); }).length, '')
+      : card('value', 'layers', '#1c1c1c', 'รายได้', baht(D.value), 'มูลค่างานตามวันงาน', '', 'รายได้ ฿' + money(D.value) + ' · ' + D.jobs.length + ' งาน') +
+        card('got', 'wallet', '#D7141A', 'รับเงินจริง', baht(D.got), D.rows.length + ' รายการ', '', 'รับเงินจริง ฿' + money(D.got)) +
+        card('due', 'alert', '#e08a16', 'ค้างชำระ', baht(due), dueList.length ? 'ทั้งหมด ' + dueList.length + ' งาน' : 'เก็บครบทุกงาน', due ? 'warn' : '', 'รอเก็บเงิน ฿' + money(due) + ' · ' + dueList.length + ' งาน') +
+        card('jobs', 'calCheck', '#6b7280', 'จำนวนงาน', D.jobs.length, D.wait ? 'รอยืนยัน ' + D.wait : D.R.lbl);
+    $('dashChart').hidden = vo;
+    if (!vo) $('dashChart').innerHTML = dashChartHTML(D);
+  }
+  function dashChartHTML(D) {
+    var R = D.R, a = R.a, b = R.b, B = [], i, days = Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5) + 1;
+    if (dashR.k === 'today') { a = todayISO().slice(0, 7) + '-01'; b = todayISO().slice(0, 7) + '-31'; days = 31; }
+    var daily = days <= 45;
+    if (daily) {
+      for (i = 0; i < days; i++) { var d = addDaysISO(a, i); if (d > b || (dashR.k !== 'custom' && d.slice(0, 7) !== a.slice(0, 7))) break; B.push({ k: d, lbl: String(+d.slice(8)), got: 0, val: 0 }); }
+    } else {
+      var y = +a.slice(0, 4), m = +a.slice(5, 7);
+      while (y * 100 + m <= +b.slice(0, 4) * 100 + +b.slice(5, 7) && B.length < 60) { var mk = y + '-' + String(m).padStart(2, '0'); B.push({ k: mk, lbl: MSHORT[m - 1], got: 0, val: 0 }); m++; if (m > 12) { m = 1; y++; } }
+    }
+    var idx = {}; B.forEach(function (x, n) { idx[x.k] = n; });
+    var key = function (d) { return daily ? String(d).slice(0, 10) : String(d).slice(0, 7); };
+    gotRows(a, b).forEach(function (r) { var n = idx[key(r.date)]; if (n != null) B[n].got += r.amt; });
+    jobs().forEach(function (j) { if (j.status === 'cancel' || !j.evDate || j.evDate < a || j.evDate > b) return; var n = idx[key(j.evDate)]; if (n != null) B[n].val += jobMoney(j).total; });
+    var max = 0; B.forEach(function (x) { max = Math.max(max, x.got, x.val); }); max = max || 1;
+    var cur = key(todayISO()), step = B.length > 16 ? 5 : 1;
+    return '<div class="card-h"><h2><span class="em">' + hico('layers') + '</span>รายได้' + (daily ? 'รายวัน' : 'รายเดือน') + '<small class="h-sub">' + esc(dashR.k === 'today' ? 'เดือนนี้' : R.lbl) + '</small></h2></div>' +
+      '<div class="dch-legend"><span><i class="got"></i>รับเงินจริง</span><span><i class="val"></i>มูลค่างาน</span></div>' +
+      '<div class="dch' + (B.length > 16 ? ' dense' : '') + '" role="img" aria-label="กราฟรายได้">' + B.map(function (x, n) {
+        return '<div class="dch-b' + (x.k === cur ? ' cur' : '') + '" title="' + esc((daily ? thaiShort(x.k) : MONTHS[+x.k.slice(5) - 1] + ' ' + (+x.k.slice(0, 4) + 543)) + ' · รับเงิน ฿' + money(x.got) + ' · มูลค่างาน ฿' + money(x.val)) + '">' +
+          '<div class="dch-c"><span class="val" style="height:' + (x.val / max * 100).toFixed(1) + '%"></span><span class="got" style="height:' + (x.got / max * 100).toFixed(1) + '%"></span></div>' +
+          '<small>' + (n % step === 0 || x.k === cur ? x.lbl : '') + '</small></div>';
+      }).join('') + '</div>' +
+      '<p class="dch-note">ยังไม่มีข้อมูลค่าใช้จ่ายในระบบ กราฟจึงแสดงเฉพาะรายได้</p>';
+  }
+  function closeDash() { $('dashModal').hidden = true; if ($('settings').hidden) document.body.style.overflow = ''; }
+  function openDash(kind) {
+    var all = jobs(), D = dashData(all), html = '', t = '', sub = D.R.lbl;
+    var live = all.filter(function (j) { return j.status !== 'cancel'; });
+    if (kind === 'got') {
+      t = 'รับเงินจริง ฿' + money(D.got);
+      html = D.rows.length ? '<div class="s-grp">' + D.rows.map(function (r) {
+        return '<div class="s-row dash-row"' + (r.job ? ' data-job="' + esc(r.job) + '"' : '') + '><span class="grow"><b>' + esc(r.what) + '</b><small>' + esc(thaiShort(r.date) + (r.cName ? ' · ' + r.cName : '')) + '</small></span><b class="amt">฿' + money(r.amt) + '</b></div>';
+      }).join('') + '</div>' : '<div class="list-empty">ยังไม่มีรายการรับเงินในช่วงนี้</div>';
+    } else if (kind === 'due') {
+      var dl = live.filter(function (j) { return jobMoney(j).due > 0 && j.status !== 'tentative'; }).sort(byDate);
+      t = 'ค้างชำระ'; sub = 'ทุกงานที่ยังเก็บเงินไม่ครบ ' + dl.length + ' งาน';
+      html = dl.length ? '<div class="job-list">' + dl.map(function (j) { return jobRow(j, { due: true }); }).join('') + '</div>' : '<div class="list-empty">เก็บเงินครบทุกงานแล้ว</div>';
+    } else if (kind === 'week') {
+      var wl = live.filter(function (j) { var d = dayDiff(j.evDate); return j.status !== 'done' && d != null && d >= 0 && d <= 7; }).sort(byDate);
+      t = 'งานใน 7 วัน'; sub = wl.length + ' งาน';
+      html = wl.length ? '<div class="job-list">' + wl.map(function (j) { return jobRow(j); }).join('') + '</div>' : '<div class="list-empty">ไม่มีงานใน 7 วันนี้</div>';
+    } else {
+      var L = kind === 'wait' ? D.jobs.filter(function (j) { return j.status === 'tentative'; }) : D.jobs;
+      t = (kind === 'value' ? 'รายได้ ฿' + money(D.value) : kind === 'wait' ? 'งานรอยืนยัน' : 'งาน') + ' · ' + L.length + ' งาน';
+      html = L.length ? '<div class="job-list">' + L.map(function (j) { return jobRow(j); }).join('') + '</div>' : '<div class="list-empty">ไม่มีงานในช่วงนี้</div>';
+    }
+    dashKind = kind;
+    $('dashT').textContent = t; $('dashS').textContent = sub; $('dashRes').innerHTML = html;
+    $('dashModal').hidden = false; document.body.style.overflow = 'hidden';
+    setTimeout(function () { $('dashClose').focus(); }, 30);
+  }
+  $('homeDash').addEventListener('click', function (e) {
+    var r = e.target.closest('[data-r]');
+    if (r) {
+      dashR.k = r.getAttribute('data-r');
+      if (dashR.k === 'custom' && !dashR.a) { var t = todayISO(); dashR.a = t.slice(0, 7) + '-01'; dashR.b = t; }
+      lsSet(DRKEY, dashR); renderHome(); return;
+    }
+    var c = e.target.closest('[data-dash]');
+    if (c) openDash(c.getAttribute('data-dash'));
+  });
+  ['dashA', 'dashB'].forEach(function (id) {
+    $(id).addEventListener('change', function () { if (!this.value) return; dashR[id === 'dashA' ? 'a' : 'b'] = this.value; lsSet(DRKEY, dashR); renderHome(); });
+  });
+  $('dashClose').addEventListener('click', closeDash);
+  $('dashModal').addEventListener('click', function (e) {
+    if (e.target === this) { nudge(this.firstElementChild); return; }
+    if (e.target.closest('[data-job],[data-payjob]')) closeDash();
+  });
   function renderHome() {
     renderNoti(); renderDrafts();
     var bd = bkDue(); $('homeBk').hidden = bd < 0;
@@ -5285,12 +5738,7 @@
     $('homeSum').textContent = nT ? 'วันนี้มี ' + nT + ' งาน' + (nM ? ' · พรุ่งนี้อีก ' + nM + ' งาน' : '') : nM ? 'วันนี้ว่าง · พรุ่งนี้มี ' + nM + ' งาน' : 'วันนี้และพรุ่งนี้ยังว่าง';
     // one slim strip: whole baht only (exact amount in the tooltip)
     var baht = function (n) { return '฿' + Math.round(num(n)).toLocaleString('en-US'); };
-    var stI = function (ic, c) { return '<span class="st-ic" style="--c:' + c + '">' + hico(ic, 15) + '</span>'; };
-    $('homeStats').innerHTML =
-      '<div class="stat">' + stI('layers', '#2f7bf6') + '<small>งาน' + MSHORT[+ym.slice(5) - 1] + '</small><b>' + month + '</b></div>' +
-      '<div class="stat">' + stI('week', '#8b5cf6') + '<small>ใน 7 วัน</small><b>' + week + '</b></div>' +
-      '<div class="stat' + (due ? ' warn' : '') + '" title="รอเก็บเงิน ฿' + money(due) + ' · ' + dueList.length + ' งาน">' + stI('wallet', '#e08a16') + '<small>รอเก็บ</small><b>' + baht(due) + '</b></div>' +
-      '<div class="stat" title="รับเงินเดือนนี้ ฿' + money(got) + '">' + stI('check', '#2f9e44') + '<small>รับแล้ว</small><b>' + baht(got) + '</b></div>';
+    renderDash(all, due, dueList);
     // today and tomorrow are in the day card above: list what comes after
     var next = up.filter(function (j) { return dayDiff(j.evDate) >= 2; });
     $('homeUpcoming').innerHTML = next.length ? next.slice(0, 5).map(function (j) { return jobRow(j); }).join('') +
@@ -5482,8 +5930,14 @@
     if (jobsV === 'cal') { renderCal(); return; }
     var q = $('jobsQ').value.trim().toLowerCase(), today = todayISO(), all = jobs();
     $('jobsMine').setAttribute('aria-pressed', String(mineOn));
+    renderJobsSum(all); fillJobFilters();
+    var fSt = $('jfSt').value, fK = $('jfKind').value, fP = $('jfStaff').value;
+    $('jfClear').hidden = !(fSt || fK || fP);
     var arr = all.filter(function (j) {
       if (mineOn && !isMine(j)) return false;
+      if (fSt === 'todo' ? !jobTodo(j) : fSt && (j.status || 'booked') !== fSt) return false;
+      if (fK && kindsOf(j).indexOf(fK) < 0) return false;
+      if (fP && (j.staff || []).indexOf(fP) < 0) return false;
       if (q && [j.title, j.cName, j.cPhone, j.evVenue, j.note, (j.staff || []).join(' ')].join(' ').toLowerCase().indexOf(q) < 0) return false;
       if (jobsF === 'deliv') { var dd = delivOf(j); return !!dd && !dd.done; }
       if (jobsF === 'up') return !j.evDate || (j.evDate >= today);
@@ -5511,6 +5965,31 @@
     $('jobsList').innerHTML = html;
   }
   $('jobsQ').addEventListener('input', renderJobs);
+  function renderJobsSum(all) {
+    var c = { all: 0, tentative: 0, booked: 0, done: 0 }, cur = $('jfSt').value;
+    all.forEach(function (j) { if (j.status === 'cancel') return; c.all++; if (c[j.status || 'booked'] != null) c[j.status || 'booked']++; });
+    var b = function (k, lbl, n) { return '<button type="button" class="jsum-it js-' + k + '" data-js="' + k + '" aria-pressed="' + ((k === 'all' && !cur) || k === cur) + '"><b>' + n + '</b><small>' + lbl + '</small></button>'; };
+    $('jobsSum').innerHTML = b('all', 'งานทั้งหมด', c.all) + b('tentative', 'รอยืนยัน', c.tentative) + b('booked', 'กำลังดำเนินการ', c.booked) + b('done', 'เสร็จแล้ว', c.done);
+  }
+  function fillJobFilters() {
+    var keep = function (el, opts, first) {
+      var v = el.value, sig = opts.join('|');
+      if (el.getAttribute('data-sig') !== sig) { el.innerHTML = '<option value="">' + first + '</option>' + opts.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join(''); el.setAttribute('data-sig', sig); }
+      el.value = opts.indexOf(v) >= 0 ? v : '';
+      el.hidden = !opts.length;
+    };
+    keep($('jfKind'), teamKinds().map(function (k) { return k.name; }), 'ทุกบริการ');
+    keep($('jfStaff'), staffNames(), 'ทุกคนในทีม');
+  }
+  $('jobsSum').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-js]'); if (!b) return;
+    var k = b.getAttribute('data-js');
+    $('jfSt').value = k === 'all' ? '' : k;
+    if (k !== 'all' && jobsF !== 'all') { jobsF = 'all'; Array.prototype.forEach.call($('jobsFilter').children, function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-f') === 'all')); }); }
+    renderJobs();
+  });
+  ['jfSt', 'jfKind', 'jfStaff'].forEach(function (id) { $(id).addEventListener('change', renderJobs); });
+  $('jfClear').addEventListener('click', function () { $('jfSt').value = $('jfKind').value = $('jfStaff').value = ''; renderJobs(); });
   $('jobsView').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     jobsV = b.getAttribute('data-v'); lsSet('bill33suite.jview', jobsV); renderJobs();
@@ -5661,7 +6140,7 @@
     $('jCal').hidden = !j.id || j.status === 'cancel' || !isoParts(j.evDate);
     $('jLine').hidden = !j.id || ro || !syncOn(); $('jLine').disabled = false; $('jLine').textContent = '📤 ส่งงานนี้ให้ทีมทาง LINE';
     $('j_dvDue').value = (j.deliv && j.deliv.due) || ''; $('j_dvLink').value = (j.deliv && j.deliv.link) || '';
-    renderJStatus(); renderJStaff(); renderJKinds(); renderJDeliv(); updJobHint(); updCustHint(); renderJDocs();
+    renderJStatus(); renderJStaff(); renderJKinds(); renderJDeliv(); updJobHint(); updCustHint(); renderJDocs(); renderJProg();
     jSnap = jobSnap();
     $('jobModal').hidden = false; document.body.style.overflow = 'hidden';
     $('jobBody').scrollTop = 0;
@@ -5678,7 +6157,27 @@
   function renderJStatus() {
     $('jStatus').innerHTML = JSTAT.map(function (s) { return '<button type="button" data-st="' + s[0] + '" aria-pressed="' + (jEdit.status === s[0]) + '">' + s[1] + '</button>'; }).join('');
   }
-  $('jStatus').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || viewOnly()) return; jEdit.status = b.getAttribute('data-st'); renderJStatus(); });
+  $('jStatus').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || viewOnly()) return; jEdit.status = b.getAttribute('data-st'); renderJStatus(); renderJProg(); });
+  function renderJProg() {
+    var j = jEdit; if (!j) return;
+    $('jProgWrap').hidden = !j.id || j.status === 'cancel';
+    if ($('jProgWrap').hidden) return;
+    var live = clone(j); live.price = $('j_price').value;
+    var st = jobSteps(live), n = st.filter(function (x) { return x.on; }).length;
+    $('jProgN').textContent = n + '/8';
+    $('jProg').innerHTML = st.map(function (x, i) {
+      return '<button type="button" class="prog-it' + (x.on ? ' on' : '') + (x.man ? ' man' : '') + '"' + (x.man ? ' data-prog="' + x.k + '" aria-pressed="' + x.on + '"' : ' disabled') + '>' +
+        '<span class="prog-dot">' + (x.on ? hico('check', 14) : i + 1) + '</span><span>' + x.t + '</span></button>';
+    }).join('');
+  }
+  ['click', 'input'].forEach(function (ev) { $('jobBody').addEventListener(ev, function (e) { if (!e.target.closest('#jProg')) setTimeout(renderJProg, 0); }); });
+  $('jProg').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-prog]'); if (!b || !jEdit || viewOnly()) return;
+    var k = b.getAttribute('data-prog'), pr = clone(jEdit.prog || {});
+    if (pr[k]) delete pr[k]; else pr[k] = true;
+    if (Object.keys(pr).length) jEdit.prog = pr; else delete jEdit.prog;
+    renderJProg();
+  });
   function updJobHint() {
     var v = $('j_evDate').value, d = dayDiff(v);
     $('jDateHint').textContent = v ? '📅 ' + eventDate(v, false) + ' · ' + whenText(d) + (d != null && d < 0 && jEdit && !jEdit.id ? ' · ⚠️ วันนี้ผ่านมาแล้ว' : '') : 'ยังไม่ระบุวัน';
@@ -5991,7 +6490,7 @@
     if (calShouldAsk(j, old)) setTimeout(function () { openCalAdd(j, true); }, 300);
   }
   var jSnap = '';
-  function jobSnap() { return JSON.stringify(JF.map(function (k) { return $('j_' + k).value; }).concat([jEdit ? jEdit.status : '', jEdit ? (jEdit.staff || []).join('|') : '', jEdit ? ((jEdit.deliv || {}).stage || '') : '', $('j_dvDue').value, $('j_dvLink').value])); }
+  function jobSnap() { return JSON.stringify(JF.map(function (k) { return $('j_' + k).value; }).concat([jEdit ? jEdit.status : '', jEdit ? (jEdit.staff || []).join('|') : '', jEdit ? ((jEdit.deliv || {}).stage || '') : '', jEdit ? JSON.stringify(jEdit.prog || {}) : '', $('j_dvDue').value, $('j_dvLink').value])); }
   function jobDirty() { return !!jEdit && jobSnap() !== jSnap; }
   function askCloseJob() {
     if (!jobDirty()) { closeJob(); return; }
@@ -6821,6 +7320,7 @@
     }
     updateHistBadge(); renderCustomers();
     if (names.indexOf('team') >= 0 && checkKicked()) return;
+    if (names.indexOf('team') >= 0) applyRemoteRole();
     if ($('jobModal').hidden) refreshPages(); else { updateNavDot(); if (names.indexOf('team') >= 0 && jEdit) renderJStaff(); }
     if (page === 'bill') { renderJobSel(); updateEvHint(); }
     if (page === 'cal') renderCalPage();
@@ -6860,7 +7360,7 @@
         '<div class="field"><label for="syMe">ชื่อของคุณในเครื่องนี้</label><input id="syMe" type="text" autocomplete="off" placeholder="เช่น พี่โอ, น้องเบล" value="' + esc(meRaw()) + '"><div class="hint">เครื่องอื่นจะเห็นว่าใครเพิ่มหรือแก้งาน ถ้าเว้นว่างจะขึ้นเป็น "' + esc(device()) + '"</div></div>' +
         '<div class="btnrow"><button class="btn primary" type="button" id="syDevice">เพิ่มเครื่องอื่น (QR / ลิงก์)</button></div>' +
         '<div class="btnrow"><button class="btn" type="button" id="syNow">ซิงก์ตอนนี้</button><button class="btn" type="button" id="syOff">ยกเลิกการเชื่อม</button></div>' +
-        '<div class="btnrow"><button class="btn danger" type="button" id="syOffWipe">ออกจากระบบและล้างข้อมูลในเครื่องนี้</button></div>' +
+        '<div class="btnrow" hidden><button class="btn danger" type="button" id="syOffWipeX">ออกจากระบบและล้างข้อมูลในเครื่องนี้</button></div>' +
         '<p class="set-note">ใช้ปุ่มนี้เมื่อเปิดจากเครื่องคนอื่น ข้อมูลทั้งหมดยังอยู่บน GitHub</p>';
     }
     var c = SY.cfg || {};
@@ -7158,7 +7658,7 @@
       return connectCfg(cfg).then(function (msg) {
         if (msg) { fail(msg); return; }
         // save the device type first, so the team list shows it right away
-        var dv = devInfo(); dv.join = joinBlob; dv.role = role === 'view' || role === 'noset' ? role : 'full'; rawSet(DKEY, dv); applyRole();
+        var dv = devInfo(); dv.join = joinBlob; dv.role = role === 'view' || role === 'noset' ? role : 'full'; dv.roleAt = Date.now(); rawSet(DKEY, dv); applyRole();
         if ($('joinName').value.trim()) { setMe($('joinName').value); ensureStaff(meRaw()); }
         if (!$('settings').hidden) { $('settings').hidden = true; }
         joinBlob = null; closeJoin(); goPage('home');
@@ -7756,9 +8256,10 @@
       return;
     }
     if (b.hasAttribute('data-kick')) {
+      if (b.classList.contains('dv-off')) openSecs = { devs: true };
       var kid = b.getAttribute('data-kick'), kn = b.getAttribute('data-kname');
       confirmBox('นำเครื่องของ ' + kn + ' ออกจากร้าน?', 'ข้อมูลร้านในเครื่องนั้นจะถูกล้าง ต้องสแกน QR ใหม่ถึงจะกลับมาได้', 'นำเครื่องออก', function () {
-        teamKick(kid); openSecs = { staff: true }; renderSettings(); toast('นำเครื่องของ ' + kn + ' ออกจากร้านแล้ว');
+        teamKick(kid); if (!openSecs.devs) openSecs = { staff: true }; renderSettings(); toast('นำเครื่องของ ' + kn + ' ออกจากร้านแล้ว');
       });
       return;
     }
@@ -8093,14 +8594,24 @@
     });
     $('setNav').innerHTML = html;
   }
+  function connHTML() {
+    var lb = lineCfg(), it = function (ok, t, v, nav) { return '<button type="button" class="cn-it ' + (ok ? 'ok' : 'off') + '" data-nav="' + nav + '"><i></i><span><b>' + t + '</b><small>' + v + '</small></span></button>'; };
+    return '<div class="so-gh">สถานะการเชื่อมต่อ<small>กดเพื่อไปตั้งค่า</small></div><div class="cn-grid">' +
+      it(syncOn(), 'ข้อมูลออนไลน์', syncOn() ? 'เชื่อมแล้ว · ' + (syncState === 'ok' ? 'ซิงก์ล่าสุดเรียบร้อย' : syncState === 'err' ? 'ซิงก์ไม่สำเร็จ' : 'กำลังซิงก์') : 'ยังไม่เชื่อม', 'sync') +
+      it(syncOn() && lb.on, 'บอท LINE', !syncOn() ? 'ต้องเชื่อมข้อมูลออนไลน์ก่อน' : lb.on ? 'เปิดอยู่' : 'ปิดอยู่', 'linebot') +
+      it(!!S.tokenExp && S.tokenExp > todayISO(), 'รหัส GitHub', S.tokenExp ? 'หมดอายุ ' + thaiShort(S.tokenExp) : 'ยังไม่ได้ใส่วันหมดอายุ', 'sync') +
+      '</div>';
+  }
   function overviewHTML() {
     var hr = new Date().getHours(), c = setupCount();
     var tiles = GROUPS.map(function (g) {
-      return '<div class="so-gh">' + esc(g[0]) + '</div><div class="so-grid">' + g[1].map(function (id) {
+      if (!g[1].some(function (id) { return SEC_META[id]; })) return '';
+      return '<div class="so-gh">' + esc(g[0]) + '<small>' + esc(g[2] || '') + '</small></div><div class="so-grid">' + g[1].map(function (id) {
         var m = SEC_META[id]; if (!m) return '';
         return '<button type="button" class="so-tile" data-nav="' + id + '" style="--c:' + SEC_COLOR[id] + '"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[id] + '</svg></span><span class="tx"><b>' + esc(m.title) + '</b><small>' + esc(m.sub || '') + '</small></span></button>';
       }).join('') + '</div>';
     }).join('');
+    tiles = connHTML() + tiles;
     return '<div class="set-over" id="setOver"><div class="so-hello"><span class="big">' + (c[0] === c[1] ? '🎉' : '⚙️') + '</span><span><b>ตั้งค่าร้าน ' + esc(S.company.name || '') + '</b><span>' +
       (c[0] === c[1] ? 'ตั้งค่าครบแล้ว เลือกหมวดที่ต้องการแก้ได้เลย' : 'เหลืออีก ' + (c[1] - c[0]) + ' ข้อจะพร้อมใช้งานเต็มที่ · ' + (isWide() ? 'เลือกหมวดจากเมนูซ้ายหรือการ์ดด้านล่าง' : 'แตะหมวดด้านล่างเพื่อแก้')) + '</span></span></div>' + setupHTML() + tiles + '</div>';
   }
@@ -8281,12 +8792,12 @@
   }
   setTimeout(function () {
     if (syncOn() && !meRaw() && $('joinModal').hidden && $('modal').hidden) askMyName();
-    else if (syncOn()) syncNow({ pull: true }).then(function () { if (checkKicked()) return; if (syncState === 'ok' || syncState === 'pending') { migrateTeam(); ensureStaff(); refreshPages(); } });
+    else if (syncOn()) syncNow({ pull: true }).then(function () { if (checkKicked()) return; applyRemoteRole(); if (syncState === 'ok' || syncState === 'pending') { migrateTeam(); ensureStaff(); refreshPages(); } });
     else { migrateTeam(); ensureStaff(); }
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '215b9e44cf3b';
+  var BUILD = 'f80197d85942';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
@@ -8311,6 +8822,39 @@
 
   // ================= device type (full / view-only) =================
   function viewOnly() { var d = lsGet(DKEY, null); return !!(d && d.role === 'view'); }
+  // roles (no extra sign-up): owner = everything · admin/accounts = everything except Settings · staff = schedule only, no money
+  var ROLES = [['full', 'เจ้าของร้าน', 'ทุกหน้า รวมถึงตั้งค่า'], ['noset', 'แอดมิน / บัญชี', 'งาน ลูกค้า บิล รายงาน ยอดเงิน · ไม่มีหน้าตั้งค่า'], ['view', 'พนักงาน', 'ดูตารางงานและรายละเอียดที่ต้องใช้ · ไม่เห็นยอดเงิน แก้ไม่ได้']];
+  function roleName(r) { for (var i = 0; i < ROLES.length; i++) if (ROLES[i][0] === r) return ROLES[i][1]; return ROLES[0][1]; }
+  function devRoleOf(x) {
+    var set = teamRaw().filter(function (e) { return e && e.roleFor === x.id; })[0];
+    return set ? set.role : x.role === 'view' || x.role === 'noset' ? x.role : 'full';
+  }
+  function shopDevices() {
+    var kk = kickedIds();
+    return teamRaw().filter(function (e) { return e && e.id && !/^[nkr]:/.test(e.id) && !e.hide && !kk[e.id] && e.dev; })
+      .sort(function (a, b) { return (a.id === devId() ? -1 : 0) - (b.id === devId() ? -1 : 0) || (b.seen || 0) - (a.seen || 0); });
+  }
+  // the owner changes another device's role: a hidden team entry the device reads on its next sync
+  function setDevRole(id, name, role) { teamPut('r:' + id, name || '', true, { roleFor: id, role: role }); }
+  setBody.addEventListener('change', function (e) {
+    var sel = e.target.closest && e.target.closest('[data-devrole]'); if (!sel) return;
+    var id = sel.getAttribute('data-devrole'), nm = sel.getAttribute('data-dname'), r = sel.value;
+    openModal('เปลี่ยนสิทธิ์ของ ' + (nm || 'เครื่องนี้') + ' เป็น ' + roleName(r) + '?', 'มีผลเมื่อเครื่องนั้นออนไลน์ครั้งถัดไป', false, '', 'เปลี่ยนสิทธิ์', function (ok) {
+      if (ok) { setDevRole(id, nm, r); syncNow({}); toast('เปลี่ยนสิทธิ์ ' + (nm || '') + ' เป็น ' + roleName(r) + ' แล้ว'); }
+      openSecs = { devs: true }; renderSettings();
+    });
+  });
+  function applyRemoteRole() {
+    if (!syncOn()) return false;
+    var e = teamRaw().filter(function (x) { return x && x.roleFor === devId(); })[0];
+    if (!e) return false;
+    var d = devInfo(), cur = d.role === 'view' || d.role === 'noset' ? d.role : 'full';
+    if (cur === e.role || (d.roleAt || 0) >= (e.ts || 0)) return false;
+    d.role = e.role === 'full' ? 'full' : e.role; d.roleAt = e.ts || Date.now(); rawSet(DKEY, d);
+    applyRole(); ensureStaff();
+    setTimeout(function () { toast('เจ้าของร้านเปลี่ยนสิทธิ์เครื่องนี้เป็น ' + roleName(d.role)); }, 300);
+    return true;
+  }
   // staff device made from the "ไม่มีตั้งค่า" QR: everything except the Settings page
   function noSettings() { var d = lsGet(DKEY, null); return !!(d && d.role === 'noset'); }
   function applyRole() {
