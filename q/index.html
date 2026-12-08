@@ -11,80 +11,90 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f4f3ef; --surface: #ffffff; --field: #f0efea; --fg: #1d1d1f; --muted: #6b6b70; --border: #e2e0da;
-    --free: #1f9d55; --free-bg: #e3f5ea; --part: #c77700; --part-bg: #fff1d9; --full: #d93b40; --full-bg: #fde4e4; --off: #6b6b70; --off-bg: #e9e8e4;
-    --ink: #1d1d1f; --ink-fg: #fff; --line: #06c755;
+    --bg: #f6f5f2; --surface: #ffffff; --field: #f3f2ee; --fg: #1c1c1e; --muted: #77767c; --border: #e9e7e1;
+    --free: #1f9d55; --free-bg: #e6f6ec; --part: #c77700; --part-bg: #fff3dc; --full: #d93b40; --full-bg: #fde8e8; --off: #8a8a90; --off-bg: #efeeea;
+    --ink: #1c1c1e; --ink-fg: #fff; --acc: #1c1c1e; --line: #06c755; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.06);
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #131315; --surface: #1c1c1f; --field: #26262a; --fg: #f2f2f3; --muted: #a1a1a8; --border: #313136;
-      --free: #4ade80; --free-bg: rgba(74,222,128,.14); --part: #f5b041; --part-bg: rgba(245,176,65,.16); --full: #ff6b6f; --full-bg: rgba(255,107,111,.16); --off: #8e8e95; --off-bg: #2a2a2e;
-      --ink: #f2f2f3; --ink-fg: #131315; }
+    :root { --bg: #111113; --surface: #1b1b1e; --field: #242428; --fg: #f2f2f3; --muted: #a1a1a8; --border: #2c2c31;
+      --free: #4ade80; --free-bg: rgba(74,222,128,.13); --part: #f5b041; --part-bg: rgba(245,176,65,.15); --full: #ff6b6f; --full-bg: rgba(255,107,111,.15); --off: #8e8e95; --off-bg: #26262a;
+      --ink: #f2f2f3; --ink-fg: #111113; --acc: #f2f2f3; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.3); }
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { margin: 0; background: var(--bg); color: var(--fg); }
   body { font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.5; -webkit-text-size-adjust: 100%;
-    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
-  main { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
-  .head { display: flex; align-items: center; gap: 12px; }
-  .logo { width: 48px; height: 48px; border-radius: 14px; background: var(--ink); color: var(--ink-fg); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.15rem; flex: none; }
-  .head h1 { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
-  .head p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px; }
-  .mnav { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .mnav h2 { flex: 1; margin: 0; text-align: center; font-size: 1.05rem; font-weight: 600; }
-  .nb { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--field); color: var(--fg); font: inherit; font-size: 1.3rem; cursor: pointer; }
-  .nb:disabled { opacity: .35; cursor: default; }
-  .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
-  .dow { text-align: center; font-size: 0.78rem; color: var(--muted); padding: 2px 0 4px; }
-  .d { aspect-ratio: 1 / 1.05; min-height: 44px; border-radius: 12px; border: 1.5px solid transparent; font: inherit; color: var(--fg); background: var(--field); cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; transition: transform .12s, border-color .15s; }
+    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  main { max-width: 520px; margin: 0 auto; display: grid; gap: 16px; }
+  .head { display: flex; align-items: center; gap: 14px; padding: 4px 2px; }
+  .logo { width: 52px; height: 52px; border-radius: 16px; background: var(--ink); color: var(--ink-fg); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; flex: none; box-shadow: var(--shadow); }
+  .head h1 { margin: 0; font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
+  .head p { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); }
+  .sum { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+  .sum .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--free-bg); color: var(--free); font-size: 1.2rem; flex: none; }
+  .sum b { display: block; font-size: 1.02rem; } .sum small { color: var(--muted); font-size: 0.85rem; }
+  .mnav { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .mnav h2 { flex: 1; margin: 0; text-align: center; font-size: 1.1rem; font-weight: 700; }
+  .nb { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font: inherit; font-size: 1.35rem; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+  .nb:disabled { opacity: .3; cursor: default; }
+  .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .dow { text-align: center; font-size: 0.76rem; color: var(--muted); padding: 0 0 6px; font-weight: 500; }
+  .d { aspect-ratio: 1 / 1; min-height: 42px; border-radius: 50%; border: 0; font: inherit; color: var(--fg); background: none; cursor: pointer; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; transition: transform .12s, background-color .15s, color .15s; -webkit-tap-highlight-color: transparent; }
   .d b { font-size: 1rem; font-weight: 600; line-height: 1; }
-  .d i { width: 7px; height: 7px; border-radius: 50%; }
-  .d.free { background: var(--free-bg); } .d.free i { background: var(--free); }
+  .d i { position: absolute; bottom: 14%; width: 6px; height: 6px; border-radius: 50%; }
+  .d.free i { background: var(--free); }
   .d.part { background: var(--part-bg); } .d.part i { background: var(--part); }
   .d.full { background: var(--full-bg); } .d.full i { background: var(--full); } .d.full b { color: var(--full); }
-  .d.off { background: var(--off-bg); } .d.off b { color: var(--off); text-decoration: line-through; } .d.off i { background: var(--off); }
-  .d.past, .d.blank { background: none; cursor: default; } .d.past b { color: var(--muted); opacity: .45; } .d.past i, .d.blank i { display: none; }
-  .d.today { border-color: var(--ink); }
-  .d.sel { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink) inset; }
-  .d:not(.past):not(.blank):active { transform: scale(.94); }
+  .d.off b { color: var(--off); text-decoration: line-through; } .d.off i { display: none; }
+  .d.past, .d.blank { cursor: default; } .d.past b { color: var(--muted); opacity: .4; font-weight: 500; } .d.past i, .d.blank i { display: none; }
+  .d.today { box-shadow: inset 0 0 0 1.5px var(--muted); }
+  .d.sel { background: var(--ink) !important; } .d.sel b { color: var(--ink-fg) !important; text-decoration: none; } .d.sel i { background: var(--ink-fg) !important; display: block; }
+  @media (hover: hover) { .d[data-d]:hover:not(.sel) { background: var(--field); } .d.part[data-d]:hover:not(.sel) { background: var(--part-bg); } .d.full[data-d]:hover:not(.sel) { background: var(--full-bg); } }
+  .d:not(.past):not(.blank):active { transform: scale(.92); }
   .d:focus-visible, .nb:focus-visible, .btn:focus-visible { outline: 3px solid #5b9bff; outline-offset: 2px; }
-  .legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; font-size: 0.86rem; color: var(--muted); }
-  .legend span { display: flex; align-items: center; gap: 8px; }
-  .legend i { width: 12px; height: 12px; border-radius: 4px; flex: none; }
-  .pick { display: grid; gap: 10px; }
-  .pick h3 { margin: 0; font-size: 1.05rem; font-weight: 600; }
-  .st { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; padding: 4px 12px; border-radius: 999px; font-size: 0.92rem; width: fit-content; }
-  .st.free { color: var(--free); background: var(--free-bg); } .st.part { color: var(--part); background: var(--part-bg); } .st.full { color: var(--full); background: var(--full-bg); } .st.off { color: var(--off); background: var(--off-bg); }
-  .pick p { margin: 0; color: var(--muted); font-size: 0.9rem; }
-  .slots { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--field); }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 0.82rem; color: var(--muted); margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .pick { display: grid; gap: 12px; animation: up .22s ease-out; }
+  @keyframes up { from { opacity: 0; transform: translateY(8px); } }
+  .pick-h { display: flex; align-items: center; gap: 12px; }
+  .pick-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 1.35rem; flex: none; }
+  .pick-ic.free { background: var(--free-bg); } .pick-ic.part { background: var(--part-bg); } .pick-ic.full { background: var(--full-bg); } .pick-ic.off { background: var(--off-bg); }
+  .pick h3 { margin: 0; font-size: 1.02rem; font-weight: 600; line-height: 1.35; }
+  .st { display: inline-block; font-weight: 700; font-size: 1.05rem; }
+  .st.free { color: var(--free); } .st.part { color: var(--part); } .st.full { color: var(--full); } .st.off { color: var(--off); }
+  .pick p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .hint { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 0.92rem; }
+  .hint .pick-ic { background: var(--field); }
+  .slots { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--field); }
   .slots b { font-size: 0.9rem; }
   .slots ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .slots li { padding: 4px 10px; border-radius: 999px; background: var(--part-bg); color: var(--part); font-weight: 600; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
-  .slots small { color: var(--muted); font-size: 0.82rem; }
-  .kinds { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--field); }
-  .kinds b.h { font-size: 0.9rem; }
-  .kind { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--surface); min-width: 0; }
+  .slots li { padding: 4px 12px; border-radius: 999px; background: var(--surface); color: var(--part); font-weight: 600; font-size: 0.9rem; font-variant-numeric: tabular-nums; border: 1px solid var(--border); }
+  .kinds { display: grid; gap: 6px; padding: 12px; border-radius: 14px; background: var(--field); }
+  .kinds b.h { font-size: 0.9rem; padding: 0 2px 2px; }
+  .kind { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface); min-width: 0; }
   .kind span { font-weight: 600; overflow-wrap: anywhere; }
-  .kind em { font-style: normal; font-weight: 700; font-size: 0.86rem; padding: 3px 10px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .kind em { font-style: normal; font-weight: 700; font-size: 0.86rem; padding: 3px 12px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .kind em.free { color: var(--free); background: var(--free-bg); } .kind em.part { color: var(--part); background: var(--part-bg); } .kind em.full { color: var(--full); background: var(--full-bg); }
-  .kind small { color: var(--muted); font-weight: 500; margin-left: 4px; }
+  .kind small { display: block; color: var(--muted); font-weight: 500; font-size: 0.8rem; }
   .acts { display: grid; gap: 8px; }
   .btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; border-radius: 14px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid var(--border); background: var(--field); color: var(--fg); }
   .btn.line { background: var(--line); border-color: var(--line); color: #fff; }
-  .foot { text-align: center; color: var(--muted); font-size: 0.8rem; }
+  .foot { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 0; }
   .msg { text-align: center; color: var(--muted); padding: 30px 10px; }
   .msg .btn { margin: 12px auto 0; max-width: 220px; }
-  @media (prefers-reduced-motion: reduce) { .d { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .d, .pick { transition: none; animation: none; } }
 </style>
 </head>
 <body>
 <main>
   <header class="head">
     <div class="logo" id="logo" aria-hidden="true">33</div>
-    <div><h1 id="shop">เช็กคิวว่าง</h1><p>แตะวันที่เพื่อดูว่าว่างไหม</p></div>
+    <div><h1 id="shop">เช็กคิวว่าง</h1><p>เลือกวันที่อยากจอง เพื่อดูว่าคิวว่างไหม</p></div>
   </header>
+  <section class="card sum" id="sum" hidden aria-live="polite"></section>
   <section class="card" aria-label="ปฏิทินคิว">
     <div class="mnav">
       <button class="nb" type="button" id="prev" aria-label="เดือนก่อน">‹</button>
@@ -92,14 +102,14 @@
       <button class="nb" type="button" id="next" aria-label="เดือนถัดไป">›</button>
     </div>
     <div class="grid" id="grid"><div class="msg" style="grid-column:1/-1">⏳ กำลังโหลด…</div></div>
+    <div class="legend" aria-label="ความหมายของสี">
+      <span><i style="background:var(--free)"></i>ว่าง</span>
+      <span><i style="background:var(--part)"></i>มีงานแล้ว ยังรับได้</span>
+      <span><i style="background:var(--full)"></i>เต็ม</span>
+      <span><i style="background:var(--off)"></i>ปิดรับงาน</span>
+    </div>
   </section>
-  <section class="card legend" aria-label="ความหมายของสี">
-    <span><i style="background:var(--free)"></i>ว่าง</span>
-    <span><i style="background:var(--part)"></i>มีงานแล้ว · ยังรับได้</span>
-    <span><i style="background:var(--full)"></i>เต็ม</span>
-    <span><i style="background:var(--off)"></i>ปิดรับงาน</span>
-  </section>
-  <section class="card pick" id="pick" hidden aria-live="polite"></section>
+  <section class="card pick" id="pick" aria-live="polite"><div class="hint"><span class="pick-ic" aria-hidden="true">👆</span><span>แตะวันที่ในปฏิทิน เพื่อดูว่าวันนั้นว่างไหม</span></div></section>
   <p class="foot" id="foot"></p>
 </main>
 <script>
@@ -131,12 +141,12 @@
   function kindsHTML(d) {
     var ks = kinds(); if (!ks.length) return '';
     var b = (A.byKind && A.byKind[d]) || {}, other = (A.other && A.other[d]) || 0;
-    return '<div class="kinds"><b class="h">📋 บริการวันนี้</b>' + ks.map(function (k) {
+    return '<div class="kinds"><b class="h">ทีมที่ว่างวันนี้</b>' + ks.map(function (k) {
       var used = b[k.name] || 0, left = k.n - used, tone = left <= 0 ? 'full' : used ? 'part' : 'free';
-      return '<div class="kind"><span>' + esc(k.name) + (used ? '<small>จองแล้ว ' + used + ' งาน</small>' : '') + '</span><em class="' + tone + '">' + (left <= 0 ? 'เต็ม' : 'ว่าง ' + left + ' ทีม') + '</em></div>';
+      return '<div class="kind"><span>' + esc(k.name) + (used ? ' <small>จองแล้ว ' + used + ' งาน</small>' : '') + '</span><em class="' + tone + '">' + (left <= 0 ? 'เต็ม' : 'ว่าง ' + left + ' ทีม') + '</em></div>';
     }).join('') + (other ? '<div class="kind"><span>งานอื่น<small>' + other + ' งาน</small></span></div>' : '') + '</div>';
   }
-  var ST = { free: 'ว่าง ✅', part: 'มีงานแล้ว · ยังรับได้', full: 'เต็มแล้ว', off: 'ปิดรับงาน', past: '' };
+  var ST = { free: 'ว่าง จองได้', part: 'มีงานแล้ว · ยังรับได้', full: 'เต็มแล้ว', off: 'ปิดรับงาน', past: '' };
   function render() {
     var y = cur[0], m = cur[1], first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate(), t = today(), h = '';
     $('mon').textContent = MONTHS[m - 1] + ' ' + (y + 543);
@@ -148,6 +158,10 @@
         ' aria-label="' + esc(thai(k) + (ST[s] ? ' ' + ST[s] : '')) + '"><b>' + d + '</b><i></i></button>';
     }
     $('grid').innerHTML = h;
+    var nf = 0, nl = 0;
+    for (var dd = 1; dd <= days; dd++) { var st2 = status(iso(y, m, dd)); if (st2 === 'free') nf++; else if (st2 === 'part') nl++; }
+    $('sum').innerHTML = '<span class="ic" aria-hidden="true">📅</span><span><b>' + MONTHS[m - 1] + ' ว่าง ' + nf + ' วัน' + (nl ? ' · ยังรับได้อีก ' + nl + ' วัน' : '') + '</b><small>' + (nf + nl ? 'วันที่มีจุดสีเขียว จองได้เลย' : 'เดือนนี้คิวเต็มแล้ว ลองดูเดือนถัดไป') + '</small></span>';
+    $('sum').hidden = false;
     var t0 = t.split('-').map(Number), u = (A.until || t).split('-').map(Number);
     $('prev').disabled = y * 12 + m <= t0[0] * 12 + t0[1];
     $('next').disabled = y * 12 + m >= u[0] * 12 + u[1];
@@ -159,7 +173,8 @@
     if ((s === 'part' || s === 'full') && sl.length) slotsH = '<div class="slots"><b>🕐 ช่วงเวลาที่มีงานแล้ว</b><ul>' +
       sl.map(function (x) { return '<li>' + (x ? esc(x.replace('-', '–')) + ' น.' : 'มีงาน (ยังไม่ระบุเวลา)') + '</li>'; }).join('') + '</ul>' +
       '</div>';
-    box.innerHTML = '<h3>' + esc(thai(d)) + '</h3><span class="st ' + s + '">' + esc(ST[s]) + '</span>' + (s === 'off' ? '' : kindsHTML(d)) + slotsH +
+    var IC = { free: '✅', part: '🟠', full: '⛔', off: '🚫' };
+    box.innerHTML = '<div class="pick-h"><span class="pick-ic ' + s + '" aria-hidden="true">' + IC[s] + '</span><div><h3>' + esc(thai(d)) + '</h3><span class="st ' + s + '">' + esc(ST[s]) + '</span></div></div>' + (s === 'off' ? '' : kindsHTML(d)) + slotsH +
       '<p>' + (s === 'free' ? 'วันนี้ยังไม่มีงาน จองได้เลย' : s === 'part' ? (kinds().length ? 'บางบริการยังรับได้ ดูรายการด้านบน' : 'มีงานอยู่แล้ว แต่ช่วงเวลาอื่นยังรับเพิ่มได้') : s === 'full' ? 'วันนี้คิวเต็มแล้ว ลองเลือกวันอื่น' : 'ร้านปิดรับงานวันนี้') + '</p>' +
       (acts ? '<div class="acts">' + acts + '</div>' : '');
     box.hidden = false;
