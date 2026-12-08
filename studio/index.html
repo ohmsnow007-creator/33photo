@@ -2097,20 +2097,20 @@
   .appc-bgb { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: .86rem; cursor: pointer; min-height: 44px; }
   .appc-bgb span { width: 22px; height: 22px; border-radius: 6px; background: var(--b); border: 1px solid rgba(0,0,0,.12); flex: none; }
   .appc-bgb.on { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); font-weight: 600; }
-  /* ===== v5: top menu ===== */
-  .topnav { background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent); box-shadow: 0 8px 24px rgba(0,0,0,.05); }
-  .mainnav { background: var(--field); border: 1px solid color-mix(in srgb, var(--border) 60%, transparent); border-radius: 16px; padding: 4px; gap: 2px; flex: 0 1 auto; margin: 0 auto; }
-  .nav-btn { border-radius: 12px; transition: background-color .18s, color .18s, box-shadow .18s, transform .12s; position: relative; }
-  .nav-btn:hover { background: color-mix(in srgb, var(--surface) 60%, transparent); }
-  .nav-btn[aria-current="page"] { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 2px 10px rgba(0,0,0,.10), 0 0 0 1px color-mix(in srgb, var(--border) 60%, transparent); }
+  /* ===== v8: top menu (tinted pill, no box, no underline) ===== */
+  .topnav { background: color-mix(in srgb, var(--surface) 97%, transparent); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); box-shadow: 0 6px 20px rgba(0,0,0,.06); }
+  .mainnav { background: transparent; border: 0; border-radius: 0; padding: 0; gap: 4px; flex: 0 1 auto; margin: 0 auto; }
+  .nav-btn { border-radius: 14px; color: var(--muted); background: transparent; box-shadow: none; position: relative; transition: background-color .2s ease, color .2s ease, transform .12s ease; -webkit-tap-highlight-color: transparent; }
+  .nav-btn:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg); }
+  .nav-btn:active { transform: scale(.96); }
+  .nav-btn[aria-current="page"] { background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--brand); font-weight: 700; box-shadow: none; }
   .nav-btn[aria-current="page"] svg { color: var(--brand); }
-  .nav-btn[aria-current="page"]::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: var(--brand); }
+  .nav-btn[aria-current="page"]::after { content: none; }
   @media (max-width: 640px) {
-    .mainnav { margin: 2px 0 0; width: 100%; flex: 1 1 100%; }
-    .nav-btn { min-height: 52px; flex: 1 1 0; min-width: 0; }
-    .nav-btn[aria-current="page"]::after { bottom: 2px; }
+    .mainnav { margin: 4px 0 0; width: 100%; flex: 1 1 100%; gap: 2px; }
+    .nav-btn { min-height: 56px; flex: 1 1 0; min-width: 0; gap: 3px; font-size: .78rem; }
+    .nav-btn svg { width: 22px; height: 22px; }
   }
-  @media (min-width: 641px) { .nav-btn[aria-current="page"]::after { display: none; } }
   #searchBtn, #setBtn { border-radius: 14px; min-height: 42px; }
   .sync-pill { min-height: 42px; }
   /* ===== v5: team, presence, crown, wipe code ===== */
@@ -2383,7 +2383,7 @@
       <div class="dash-cus" id="dashCus" hidden><input type="date" id="dashA" aria-label="ตั้งแต่วันที่"><span>ถึง</span><input type="date" id="dashB" aria-label="ถึงวันที่"></div>
     </div>
     <div class="stats" id="homeStats"></div>
-    <section class="card dash-chart" id="dashChart"></section>
+    <section class="card dash-chart" id="dashChart" hidden></section>
   </section>
   <section class="card day-card" id="homeDay"></section>
   <section class="card todo-card" id="homeTodo">
@@ -6287,10 +6287,12 @@
   }
   function dashData(all) {
     var R = dashRange(), live = all.filter(function (j) { return j.status !== 'cancel'; });
-    var js = live.filter(function (j) { return j.evDate && j.evDate >= R.a && j.evDate <= R.b; }).sort(byDate);
+    var inR = live.filter(function (j) { return j.evDate && j.evDate >= R.a && j.evDate <= R.b; }).sort(byDate);
+    // v8: "รอยืนยัน" is not a job yet, so it is left out of the job count and value (shown as its own number)
+    var js = inR.filter(function (j) { return j.status !== 'tentative'; });
     var value = 0; js.forEach(function (j) { value += jobMoney(j).total; });
     var rows = gotRows(R.a, R.b), got = 0; rows.forEach(function (r) { got += r.amt; });
-    return { R: R, jobs: js, value: r2(value), rows: rows, got: r2(got), wait: js.filter(function (j) { return j.status === 'tentative'; }).length };
+    return { R: R, jobs: js, value: r2(value), rows: rows, got: r2(got), wait: inR.length - js.length, waitJobs: inR.filter(function (j) { return j.status === 'tentative'; }) };
   }
   function renderDash(all, due, dueList) {
     var D = dashData(all), vo = viewOnly(), baht = function (n) { return '฿' + Math.round(num(n)).toLocaleString('en-US'); };
@@ -6308,8 +6310,7 @@
         card('got', 'wallet', 'var(--brand)', 'รับเงินจริง', baht(D.got), D.rows.length + ' รายการ', '', 'รับเงินจริง ฿' + money(D.got)) +
         card('due', 'alert', '#e08a16', 'ค้างชำระ', baht(due), dueList.length ? 'ทั้งหมด ' + dueList.length + ' งาน' : 'เก็บครบทุกงาน', due ? 'warn' : '', 'รอเก็บเงิน ฿' + money(due) + ' · ' + dueList.length + ' งาน') +
         card('jobs', 'calCheck', '#6b7280', 'จำนวนงาน', D.jobs.length, D.wait ? 'รอยืนยัน ' + D.wait : D.R.lbl);
-    $('dashChart').hidden = vo;
-    if (!vo) $('dashChart').innerHTML = dashChartHTML(D);
+    $('dashChart').hidden = true; // v8: the income chart lives on the report page only
   }
   function dashChartHTML(D) {
     var R = D.R, a = R.a, b = R.b, B = [], i, days = Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5) + 1;
@@ -6354,7 +6355,7 @@
       t = 'งานใน 7 วัน'; sub = wl.length + ' งาน';
       html = wl.length ? '<div class="job-list">' + wl.map(function (j) { return jobRow(j); }).join('') + '</div>' : '<div class="list-empty">ไม่มีงานใน 7 วันนี้</div>';
     } else {
-      var L = kind === 'wait' ? D.jobs.filter(function (j) { return j.status === 'tentative'; }) : D.jobs;
+      var L = kind === 'wait' ? D.waitJobs : D.jobs;
       t = (kind === 'value' ? 'รายได้ ฿' + money(D.value) : kind === 'wait' ? 'งานรอยืนยัน' : 'งาน') + ' · ' + L.length + ' งาน';
       html = L.length ? '<div class="job-list">' + L.map(function (j) { return jobRow(j); }).join('') + '</div>' : '<div class="list-empty">ไม่มีงานในช่วงนี้</div>';
     }
@@ -9688,9 +9689,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'e9330627971b';
+  var BUILD = '62b1ccfba5b5';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":7,"d":"2026-12-08","log":[{"n":1,"d":"2026-12-08","note":"เริ่มนับเลขเวอร์ชัน · ป๊อปอัพอัปเดตบอกเลขเวอร์ชันและสิ่งที่เปลี่ยน · ดูประวัติการอัปเดตได้ในหน้าตั้งค่า"},{"n":2,"d":"2026-12-08","note":"เพิ่มหมวด \"สีระบบ (แอป)\": เลือกสีหลัก 12 สีหรือเลือกเอง พื้นหลัง 3 แบบ โหมดสว่าง/มืด ซิงค์ทุกเครื่อง · ปุ่มกลับค่าเริ่มต้นขาว-แดง · สีบิลแยกเป็นหมวด \"สีบิล\""},{"n":3,"d":"2026-12-08","note":"ป๊อปอัพอัปเดตแบบใหม่ สวยกว่าเดิม · บอกเวอร์ชันเก่า → ใหม่ และสิ่งที่เปลี่ยนเป็นข้อๆ · แสดงขั้นตอนตอนกำลังอัปเดต · อัปเดตเสร็จมีป๊อปอัพ \"อัปเดตสำเร็จ\" พร้อมพลุ"},{"n":4,"d":"2026-12-08","note":"ปุ่มข้างช่องชื่อลูกค้าเปลี่ยนเป็น \"× ล้าง\" ชัดเจนขึ้น · ขึ้นเฉพาะตอนมีข้อมูลลูกค้า กดแล้วล้างเพื่อกรอกลูกค้าคนใหม่"},{"n":5,"d":"2026-12-08","note":"เมนูด้านบนใหม่ สวยขึ้น · หน้าปฏิทินรวมเหลือ 2 การ์ด ใช้ง่ายขึ้น · ทีมงาน: ตั้งชื่อและจำนวนทีมเองได้ ไม่ต้องตามบิล · เห็นใครออนไลน์ (เขียว) / ออฟไลน์ (แดง) · แยกหมวด ทีมงาน กับ การส่งงาน · สำรองออนไลน์ได้ทันทีด้วยปุ่มเดียว · หมวดลบข้อมูลต้องใส่รหัส 8 หลัก ใส่ผิดแจ้งเตือนทีม · หน้าข้อมูลออนไลน์ (GitHub) เห็นเฉพาะ 👑 แอดมินหลัก"},{"n":6,"d":"2026-12-08","note":"เอาช่องทีมงานออกจากหน้ารายละเอียดงาน"},{"n":7,"d":"2026-12-08","note":"ใบเสนอราคาและบิลเงินสด ไม่สร้างงานเองแล้ว · ถ้าจะลงงาน กดปุ่ม + ลงเป็นงาน ในหน้าบิล"}]}, LATEST = null;
+  var VER = {"n":8,"d":"2026-12-08","log":[{"n":1,"d":"2026-12-08","note":"เริ่มนับเลขเวอร์ชัน · ป๊อปอัพอัปเดตบอกเลขเวอร์ชันและสิ่งที่เปลี่ยน · ดูประวัติการอัปเดตได้ในหน้าตั้งค่า"},{"n":2,"d":"2026-12-08","note":"เพิ่มหมวด \"สีระบบ (แอป)\": เลือกสีหลัก 12 สีหรือเลือกเอง พื้นหลัง 3 แบบ โหมดสว่าง/มืด ซิงค์ทุกเครื่อง · ปุ่มกลับค่าเริ่มต้นขาว-แดง · สีบิลแยกเป็นหมวด \"สีบิล\""},{"n":3,"d":"2026-12-08","note":"ป๊อปอัพอัปเดตแบบใหม่ สวยกว่าเดิม · บอกเวอร์ชันเก่า → ใหม่ และสิ่งที่เปลี่ยนเป็นข้อๆ · แสดงขั้นตอนตอนกำลังอัปเดต · อัปเดตเสร็จมีป๊อปอัพ \"อัปเดตสำเร็จ\" พร้อมพลุ"},{"n":4,"d":"2026-12-08","note":"ปุ่มข้างช่องชื่อลูกค้าเปลี่ยนเป็น \"× ล้าง\" ชัดเจนขึ้น · ขึ้นเฉพาะตอนมีข้อมูลลูกค้า กดแล้วล้างเพื่อกรอกลูกค้าคนใหม่"},{"n":5,"d":"2026-12-08","note":"เมนูด้านบนใหม่ สวยขึ้น · หน้าปฏิทินรวมเหลือ 2 การ์ด ใช้ง่ายขึ้น · ทีมงาน: ตั้งชื่อและจำนวนทีมเองได้ ไม่ต้องตามบิล · เห็นใครออนไลน์ (เขียว) / ออฟไลน์ (แดง) · แยกหมวด ทีมงาน กับ การส่งงาน · สำรองออนไลน์ได้ทันทีด้วยปุ่มเดียว · หมวดลบข้อมูลต้องใส่รหัส 8 หลัก ใส่ผิดแจ้งเตือนทีม · หน้าข้อมูลออนไลน์ (GitHub) เห็นเฉพาะ 👑 แอดมินหลัก"},{"n":6,"d":"2026-12-08","note":"เอาช่องทีมงานออกจากหน้ารายละเอียดงาน"},{"n":7,"d":"2026-12-08","note":"ใบเสนอราคาและบิลเงินสด ไม่สร้างงานเองแล้ว · ถ้าจะลงงาน กดปุ่ม + ลงเป็นงาน ในหน้าบิล"},{"n":8,"d":"2026-12-08","note":"เมนูด้านบนแบบใหม่ สวยและสะอาดขึ้น · กราฟรายได้ย้ายไปหน้ารายงานที่เดียว · งานที่ยังรอยืนยัน ไม่นับเป็นงานและรายได้ (แยกนับเป็น รอยืนยัน)"}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
@@ -10306,7 +10307,7 @@
     for (var i = 0; i < 12; i++) M.push({ got: 0, value: 0, due: 0, n: 0 });
     var rows = moneyRows(y);
     rows.forEach(function (r) { var m = +String(r.date).slice(5, 7) - 1; if (M[m]) M[m].got += r.amt; });
-    var js = jobs().filter(function (j) { return j.status !== 'cancel' && String(j.evDate || '').slice(0, 4) === ys; }).sort(byDate);
+    var js = jobs().filter(function (j) { return j.status !== 'cancel' && j.status !== 'tentative' && String(j.evDate || '').slice(0, 4) === ys; }).sort(byDate);
     js.forEach(function (j) {
       var m = +j.evDate.slice(5, 7) - 1, mm = jobMoney(j);
       if (!M[m]) return;
