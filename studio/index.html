@@ -434,9 +434,9 @@
   .s-table td { padding: 9px 10px; border-bottom: 1px solid var(--s-line); height: 42px; vertical-align: middle; }
   .s-table tr:nth-child(even) td { background: #faf9f6; }
   .s-table .c-no { width: 44px; text-align: center; }
-  .s-det { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin-top: 4px; font-size: 12px; line-height: 1.5; color: var(--s-det); }
+  .s-det { column-count: 2; column-gap: 18px; margin-top: 4px; font-size: 12px; line-height: 1.5; color: var(--s-det); }
   /* long detail lines wrap under themselves (bullet hangs) instead of pushing the price column off the page */
-  .s-det div { white-space: normal; overflow-wrap: anywhere; padding-left: .9em; text-indent: -.9em; }
+  .s-det div { break-inside: avoid; white-space: normal; overflow-wrap: anywhere; padding-left: .9em; text-indent: -.9em; }
   .s-table .c-qty { width: 124px; text-align: center; }
   .s-table .c-price { width: 118px; text-align: right; font-variant-numeric: tabular-nums; }
   .s-table th.c-price { text-align: right; }
@@ -8158,7 +8158,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'fdbf829f54fd';
+  var BUILD = '4b809ab2cf3c';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
