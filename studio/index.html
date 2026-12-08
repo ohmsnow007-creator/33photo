@@ -2072,6 +2072,29 @@
   .pw-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--muted); font-size: 1.1rem; width: 40px; height: 40px; cursor: pointer; border-radius: 8px; }
   .inapp-warn { padding: 10px 12px; border-radius: 12px; background: rgba(229,160,26,.12); border: 1px solid rgba(229,160,26,.45); color: var(--fg); font-size: 0.86rem; line-height: 1.55; }
   .inapp-warn b { color: #b06d00; }
+  /* app (system) colours */
+  :root[data-bg="white"] { --bg: #f5f5f6; --field: #fafafa; }
+  :root[data-bg="cool"] { --bg: #e8ecf1; --field: #f5f7fa; }
+  .appc-demo { display: grid; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 4px; }
+  .appc-demo .d-bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .appc-demo .d-bar b { font-family: var(--font-display); font-weight: 800; flex: 1; }
+  .appc-demo .d-bar i { width: 26px; height: 8px; border-radius: 4px; background: var(--border); }
+  .appc-demo .d-body { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--bg); }
+  .appc-demo .d-chip { background: var(--brand); color: var(--brand-on, #fff); border-radius: 10px; padding: 8px 12px; font-size: .82rem; font-weight: 600; }
+  .appc-demo .d-card { flex: 1; display: grid; gap: 5px; background: var(--surface); border-radius: 10px; padding: 8px 10px; border-left: 4px solid var(--brand); }
+  .appc-demo .d-card em { width: 40%; height: 7px; border-radius: 4px; background: var(--brand); opacity: .85; }
+  .appc-demo .d-card u { height: 6px; border-radius: 3px; background: var(--border); }
+  .appc-demo .d-card u + u { width: 70%; }
+  .appc-sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; }
+  .appc-dot { display: grid; justify-items: center; gap: 5px; padding: 8px 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; min-height: 44px; }
+  .appc-dot span { width: 30px; height: 30px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+  .appc-dot small { font-size: .72rem; color: var(--muted); line-height: 1.2; text-align: center; }
+  .appc-dot.on { border-color: var(--c); box-shadow: 0 0 0 2px var(--c); }
+  .appc-dot.on small { color: var(--ink); font-weight: 600; }
+  .appc-bg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .appc-bgb { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: .86rem; cursor: pointer; min-height: 44px; }
+  .appc-bgb span { width: 22px; height: 22px; border-radius: 6px; background: var(--b); border: 1px solid rgba(0,0,0,.12); flex: none; }
+  .appc-bgb.on { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); font-weight: 600; }
   .upd-lock { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 24px; background: rgba(12,12,14,.42); -webkit-backdrop-filter: blur(16px) saturate(120%); backdrop-filter: blur(16px) saturate(120%); animation: updFade .35s ease-out both; touch-action: none; }
   html.upd-on, html.upd-on body { overflow: hidden !important; }
   html.upd-on body > :not(#updLock) { filter: blur(6px); pointer-events: none; user-select: none; }
@@ -3210,7 +3233,8 @@
     ],
     tax: { vatRate: '7', whtRate: '3', vatDefault: false },
     layout: { minRows: '5', defaultNotes: '', lang: 'th' },
-    theme: { ink: '#1f1f1f', soft: '#f4f3ef', det: '#4a90c4', app: 'auto' },
+    theme: { ink: '#1f1f1f', soft: '#f4f3ef', det: '#4a90c4', app: 'light' },
+    appColor: { accent: '#D7141A', bg: 'warm' },
     share: {
       format: 'pdf', merge: true,
       msg: 'สวัสดีครับ {customer}\n{company} ขอส่ง{doc} เลขที่ {no} ครับ\nงานวันที่ {eventDate} {eventTime}\nสถานที่ {venue}\nยอดรวม ฿{total}\nมัดจำ {depPct}% ฿{deposit}\nสอบถามเพิ่มเติม โทร {phone} ครับ',
@@ -3713,11 +3737,28 @@
     fitPreview();
   });
 
+  // ================= app (system) colours: accent + background, synced with the shop settings =================
+  var APP_ACCENTS = [['#D7141A', 'แดง (ค่าเริ่มต้น)'], ['#E8590C', 'ส้ม'], ['#D97706', 'เหลืองทอง'], ['#16A34A', 'เขียว'], ['#0F9D8A', 'เขียวมิ้นต์'], ['#0EA5E9', 'ฟ้า'],
+    ['#2563EB', 'น้ำเงิน'], ['#4F46E5', 'คราม'], ['#7C3AED', 'ม่วง'], ['#DB2777', 'ชมพู'], ['#9A6B2F', 'น้ำตาล'], ['#1F2937', 'ดำเทา']];
+  var APP_BGS = [['warm', 'ครีม (ค่าเริ่มต้น)', '#eceae5'], ['white', 'ขาว', '#f5f5f6'], ['cool', 'เทาฟ้า', '#e8ecf1']];
+  function appC() { var a = S.appColor || {}; return { accent: /^#[0-9a-f]{6}$/i.test(a.accent || '') ? a.accent : '#D7141A', bg: a.bg || 'warm' }; }
+  var darkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function appDark() { return S.theme.app === 'dark' || (S.theme.app !== 'light' && !!(darkMQ && darkMQ.matches)); }
+  function applyAppColor() {
+    if (!S.appColor || typeof S.appColor !== 'object') S.appColor = clone(DEFAULTS.appColor);
+    var root = document.documentElement, c = appC();
+    root.style.setProperty('--brand', c.accent);
+    root.style.setProperty('--brand-on', onColor(c.accent));
+    if (!appDark() && c.bg !== 'warm') root.setAttribute('data-bg', c.bg); else root.removeAttribute('data-bg');
+  }
+  if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener('change', function () { applyAppColor(); });
+
   // ================= apply settings to app chrome =================
   function applyChrome() {
     var root = document.documentElement;
     if (S.theme.app === 'light' || S.theme.app === 'dark') root.setAttribute('data-theme', S.theme.app);
     else root.removeAttribute('data-theme');
+    applyAppColor();
     Array.prototype.forEach.call(document.querySelectorAll('[data-l]'), function (el) {
       var v = S.ui[el.getAttribute('data-l')];
       if (v != null) el.textContent = v;
@@ -4891,6 +4932,7 @@
   }
   function sub(title) { return '<div class="set-sub">' + esc(title) + '</div>'; }
   var ICONS = {
+    appc: '<rect x="3" y="4" width="18" height="14" rx="3"/><path d="M3 9h18"/><circle cx="8" cy="14" r="1.6"/><path d="M12 14h5"/><path d="M9 21h6"/>',
     sync: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/><path d="m9 14 2 2 4-4"/>',
     company: '<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/>',
     brand: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
@@ -4946,9 +4988,9 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-hi]'), function (el) { el.innerHTML = hico(el.getAttribute('data-hi'), el.parentNode.className === 'todo-ok' ? 18 : 16); });
   ICONS.danger = '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/>';
   ICONS.devs = '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>';
-  var SEC_COLOR = { danger: '#D7141A', devs: '#1c1c1c', sys: '#7c8594', sync: '#2f7bf6', company: '#2f7bf6', brand: '#8b5cf6', theme: '#e0558a', docs: '#0f9d8a', services: '#e08a16', pays: '#2f9e44', tax: '#e5484d', sheetL: '#2f7bf6', share: '#06c755', attach: '#06c755', ui: '#7c8594', custs: '#8b5cf6', backup: '#7c8594', staff: '#0f9d8a', kit: '#e08a16', lock: '#e5484d', linebot: '#06c755', cal: '#2f7bf6' };
+  var SEC_COLOR = { danger: '#D7141A', devs: '#1c1c1c', sys: '#7c8594', sync: '#2f7bf6', company: '#2f7bf6', brand: '#8b5cf6', theme: '#e0558a', appc: '#D7141A', docs: '#0f9d8a', services: '#e08a16', pays: '#2f9e44', tax: '#e5484d', sheetL: '#2f7bf6', share: '#06c755', attach: '#06c755', ui: '#7c8594', custs: '#8b5cf6', backup: '#7c8594', staff: '#0f9d8a', kit: '#e08a16', lock: '#e5484d', linebot: '#06c755', cal: '#2f7bf6' };
   var GROUPS = [
-    ['ข้อมูลร้านและโลโก้', ['company', 'brand', 'theme'], 'ชื่อร้าน ที่อยู่ โลโก้ ลายเซ็น และสี'],
+    ['ข้อมูลร้านและโลโก้', ['company', 'brand', 'appc', 'theme'], 'ชื่อร้าน ที่อยู่ โลโก้ ลายเซ็น สีแอป และสีบิล'],
     ['บัญชีผู้ใช้และสิทธิ์', ['devs', 'lock'], 'เครื่องที่เข้าใช้ สิทธิ์แต่ละคน และ PIN เจ้าของร้าน'],
     ['ทีมงาน', ['staff'], 'รายชื่อทีมและการส่งรูปให้ลูกค้า'],
     ['บริการและแพ็กเกจ', ['services'], 'ราคาตั้งต้น รายละเอียดบนบิล และแพ็กเกจสำเร็จรูป'],
@@ -4959,11 +5001,11 @@
     ['ความปลอดภัย', ['danger'], 'ลบข้อมูลและรีเซ็ต แยกไว้ต่างหาก ต้องยืนยันก่อนทุกครั้ง']
   ];
   // what each section edits (dotted = one field inside an object): used by "ย้อนกลับ" and "ค่าเริ่มต้น"
-  var SEC_KEYS = { company: ['company'], brand: ['showLogo', 'signer.label', 'signer.labelEn', 'signer.name', 'signer.nameEn', 'signer.showDate', 'signer.showSign'], theme: ['theme'], docs: ['docs'], services: ['services', 'packages'], pays: ['pays'],
+  var SEC_KEYS = { company: ['company'], brand: ['showLogo', 'signer.label', 'signer.labelEn', 'signer.name', 'signer.nameEn', 'signer.showDate', 'signer.showSign'], theme: ['theme.ink', 'theme.soft', 'theme.det'], appc: ['appColor', 'theme.app'], docs: ['docs'], services: ['services', 'packages'], pays: ['pays'],
     tax: ['tax', 'layout.minRows', 'layout.defaultNotes'], sheetL: ['sheetL', 'sheetLEn', 'layout.lang'], linebot: ['lineBot'], share: ['share', 'msgs', 'followDays', 'quoteDays'],
     ui: ['ui'], staff: ['delivDays'], sys: ['sys'] };
   // sections whose app defaults are safe to bring back (never shop info, services, prices, document numbers, team or passwords)
-  var SEC_DEF_OK = { theme: 1, tax: 1, sheetL: 1, linebot: 1, share: 1, ui: 1, sys: 1 };
+  var SEC_DEF_OK = { appc: 1, theme: 1, tax: 1, sheetL: 1, linebot: 1, share: 1, ui: 1, sys: 1 };
   var UNDO_KEY = 'bill33suite.setUndo', secBase = {}, secTaken = {};
   function secPick(id) { var o = {}; (SEC_KEYS[id] || []).forEach(function (k) { var v = getP(S, k); o[k] = v === undefined ? null : v; }); return o; }
   function secBaseline() { secBase = {}; secTaken = {}; Object.keys(SEC_KEYS).forEach(function (id) { secBase[id] = JSON.stringify(secPick(id)); }); }
@@ -4983,6 +5025,7 @@
   function secFoot(id) {
     if (id === 'company') return '<div class="sec-foot"><button type="button" class="btn" data-secdef="company">' + hico('refresh', 15) + 'ใช้ค่าเริ่มต้น (ชื่อ ' + esc(DEFAULTS.company.name) + ' + โลโก้)</button></div>';
     if (!SEC_KEYS[id]) return '';
+    if (id === 'appc') return '<div class="sec-foot"><button type="button" class="btn" data-secdef="appc">' + hico('refresh', 15) + 'กลับค่าเริ่มต้น (ขาว-แดง)</button></div>';
     var u = lsGet(UNDO_KEY, {})[id], t = u && new Date(u.at);
     return '<div class="sec-foot">' +
       '<button type="button" class="btn" data-secundo="' + id + '"' + (u ? '' : ' disabled') + '>' + hico('refresh', 15) + (u ? 'ย้อนกลับ (' + thaiShort(isoOf(t)) + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ')' : 'ย้อนกลับ') + '</button>' +
@@ -5075,15 +5118,31 @@
       '<div class="grid2">' + fText('ชื่อผู้ลงนาม', 'signer.name') + fText('ชื่อ (English)', 'signer.nameEn') + '</div>' +
       '<div class="grid2">' + fText('หัวข้อช่องลายเซ็น ("ผู้เสนอราคา" = ปรับตามเอกสารให้เอง)', 'signer.label') + fText('หัวข้อ (English)', 'signer.labelEn') + '</div>');
 
-    sec('theme', 'สีและธีม', 'สีบิล · ธีมแอป' + ({ auto: 'ตามเครื่อง', light: 'สว่าง', dark: 'มืด' })[S.theme.app],
+    var ac = appC(), acName = (APP_ACCENTS.filter(function (a) { return a[0].toLowerCase() === ac.accent.toLowerCase(); })[0] || [0, 'สีที่เลือกเอง'])[1];
+    sec('appc', 'สีระบบ (แอป)', acName.replace(' (ค่าเริ่มต้น)', '') + ' · ' + ({ auto: 'ตามเครื่อง', light: 'สว่าง', dark: 'มืด' })[S.theme.app] + ' · ทุกเครื่องในร้านใช้สีเดียวกัน',
+      '<div class="appc-demo" aria-hidden="true"><span class="d-bar"><b>' + esc(S.company.name || '') + '</b><i></i><i></i></span><span class="d-body"><span class="d-chip">ปุ่มสีหลัก</span><span class="d-card"><em></em><u></u><u></u></span></span></div>' +
+      sub('สีหลักของแอป') +
+      '<div class="appc-sw">' + APP_ACCENTS.map(function (a) {
+        var on = ac.accent.toLowerCase() === a[0].toLowerCase();
+        return '<button type="button" class="appc-dot' + (on ? ' on' : '') + '" data-appacc="' + a[0] + '" style="--c:' + a[0] + '" aria-pressed="' + on + '"><span></span><small>' + a[1].replace(' (ค่าเริ่มต้น)', '') + '</small></button>';
+      }).join('') + '</div>' +
+      '<div class="colors">' + fText('เลือกสีเอง', 'appColor.accent', { type: 'color', note: 'ปุ่ม ไอคอน และจุดเด่นในแอป' }) + '</div>' +
+      sub('พื้นหลัง') +
+      '<div class="appc-bg">' + APP_BGS.map(function (b) {
+        var on = ac.bg === b[0];
+        return '<button type="button" class="appc-bgb' + (on ? ' on' : '') + '" data-appbg="' + b[0] + '" style="--b:' + b[2] + '" aria-pressed="' + on + '"><span></span>' + b[1].replace(' (ค่าเริ่มต้น)', '') + '</button>';
+      }).join('') + '</div>' +
+      fSelect('โหมดสว่าง / มืด', 'theme.app', [['light', 'สว่าง (ขาว)'], ['dark', 'มืด'], ['auto', 'ตามเครื่อง']]) +
+      '<p class="set-note">ค่าเริ่มต้น = ขาว-แดง · ไม่มีผลกับสีบนบิล (ตั้งที่ "สีบิล")</p>');
+
+    sec('theme', 'สีบิล', 'สีหัวตาราง ยอดรวม และพื้นบิล',
       sub('ชุดสีสำเร็จรูป') +
       '<div class="swatches">' + PRESETS.map(function (p, i) {
         var on = S.theme.ink.toLowerCase() === p[0] && S.theme.soft.toLowerCase() === p[1];
         return '<button class="swatch' + (on ? ' on' : '') + '" type="button" data-preset="' + i + '" style="background:linear-gradient(135deg,' + p[0] + ' 50%,' + p[1] + ' 50%)" aria-label="ชุดสีที่ ' + (i + 1) + '" aria-pressed="' + on + '"></button>';
       }).join('') + '</div>' +
       sub('เลือกสีเอง') +
-      '<div class="colors">' + fText('สีหลัก', 'theme.ink', { type: 'color', note: 'หัวตาราง · ยอดรวม' }) + fText('สีพื้นอ่อน', 'theme.soft', { type: 'color', note: 'หัวและท้ายบิล' }) + fText('สีรายละเอียด', 'theme.det', { type: 'color', note: 'รายละเอียดแพ็กเกจ' }) + '</div>' +
-      fSelect('ธีมของแอป', 'theme.app', [['auto', 'ตามเครื่อง'], ['light', 'สว่าง'], ['dark', 'มืด']]));
+      '<div class="colors">' + fText('สีหลัก', 'theme.ink', { type: 'color', note: 'หัวตาราง · ยอดรวม' }) + fText('สีพื้นอ่อน', 'theme.soft', { type: 'color', note: 'หัวและท้ายบิล' }) + fText('สีรายละเอียด', 'theme.det', { type: 'color', note: 'รายละเอียดแพ็กเกจ' }) + '</div>');
 
     var onDocs = docList().map(function (d) { return d.th; });
     sec('docs', 'ประเภทเอกสาร', 'ใช้งาน ' + onDocs.length + ' แบบ · ' + onDocs.join(', '),
@@ -5625,6 +5684,8 @@
       openRows['pays:' + (S.pays.length - 1)] = true;
       saveS(); applyAll(true); return;
     }
+    if (b.hasAttribute('data-appacc')) { S.appColor = S.appColor || {}; S.appColor.accent = b.getAttribute('data-appacc'); saveS(); applyAll(true); return; }
+    if (b.hasAttribute('data-appbg')) { S.appColor = S.appColor || {}; S.appColor.bg = b.getAttribute('data-appbg'); saveS(); applyAll(true); return; }
     if (b.hasAttribute('data-preset')) {
       var pr = PRESETS[+b.getAttribute('data-preset')];
       S.theme.ink = pr[0]; S.theme.soft = pr[1]; saveS(); applyAll(true); return;
@@ -5652,6 +5713,13 @@
     }
     if (b.hasAttribute('data-secdef')) {
       var did = b.getAttribute('data-secdef');
+      if (did === 'appc') {
+        confirmBox('กลับสีเริ่มต้น?', 'แอปกลับเป็นขาว-แดง ทุกเครื่องในร้าน · สีบนบิลไม่เปลี่ยน', 'กลับค่าเริ่มต้น', function () {
+          S.appColor = clone(DEFAULTS.appColor); S.theme.app = 'light';
+          saveS(); applyAll(true); toast('กลับเป็นสีขาว-แดงแล้ว');
+        });
+        return;
+      }
       if (did === 'company') {
         confirmBox('ใช้ค่าเริ่มต้น?', 'ชื่อบนบิลกลับเป็น ' + DEFAULTS.company.name + ' และแสดงโลโก้ · ข้อมูลอื่นเหมือนเดิม', 'ใช้ค่าเริ่มต้น', function () {
           S.company.name = DEFAULTS.company.name; S.company.nameEn = DEFAULTS.company.nameEn; S.showLogo = true;
@@ -6052,9 +6120,9 @@
     var wk = all.filter(function (j) { var d = dayDiff(j.evDate); return j.status !== 'cancel' && j.status !== 'done' && d != null && d >= 0 && d <= 7; }).length;
     $('homeStats').innerHTML = vo
       ? card('jobs', 'layers', '#1c1c1c', 'จำนวนงาน', D.jobs.length, D.R.lbl) + card('wait', 'hourglass', '#e08a16', 'รอยืนยัน', D.wait, 'ในช่วงนี้') +
-        card('week', 'week', '#6b7280', 'ใน 7 วัน', wk, 'งานที่กำลังจะถึง') + card('jobs', 'calCheck', '#D7141A', 'งานวันนี้', all.filter(function (j) { return j.status !== 'cancel' && j.evDate === todayISO(); }).length, '')
+        card('week', 'week', '#6b7280', 'ใน 7 วัน', wk, 'งานที่กำลังจะถึง') + card('jobs', 'calCheck', 'var(--brand)', 'งานวันนี้', all.filter(function (j) { return j.status !== 'cancel' && j.evDate === todayISO(); }).length, '')
       : card('value', 'layers', '#1c1c1c', 'รายได้', baht(D.value), 'มูลค่างานตามวันงาน', '', 'รายได้ ฿' + money(D.value) + ' · ' + D.jobs.length + ' งาน') +
-        card('got', 'wallet', '#D7141A', 'รับเงินจริง', baht(D.got), D.rows.length + ' รายการ', '', 'รับเงินจริง ฿' + money(D.got)) +
+        card('got', 'wallet', 'var(--brand)', 'รับเงินจริง', baht(D.got), D.rows.length + ' รายการ', '', 'รับเงินจริง ฿' + money(D.got)) +
         card('due', 'alert', '#e08a16', 'ค้างชำระ', baht(due), dueList.length ? 'ทั้งหมด ' + dueList.length + ' งาน' : 'เก็บครบทุกงาน', due ? 'warn' : '', 'รอเก็บเงิน ฿' + money(due) + ' · ' + dueList.length + ' งาน') +
         card('jobs', 'calCheck', '#6b7280', 'จำนวนงาน', D.jobs.length, D.wait ? 'รอยืนยัน ' + D.wait : D.R.lbl);
     $('dashChart').hidden = vo;
@@ -9239,9 +9307,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '1364259d0835';
+  var BUILD = 'c3c7120adaf5';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":1,"d":"2026-12-08","log":[{"n":1,"d":"2026-12-08","note":"เริ่มนับเลขเวอร์ชัน · ป๊อปอัพอัปเดตบอกเลขเวอร์ชันและสิ่งที่เปลี่ยน · ดูประวัติการอัปเดตได้ในหน้าตั้งค่า"}]}, LATEST = null;
+  var VER = {"n":2,"d":"2026-12-08","log":[{"n":1,"d":"2026-12-08","note":"เริ่มนับเลขเวอร์ชัน · ป๊อปอัพอัปเดตบอกเลขเวอร์ชันและสิ่งที่เปลี่ยน · ดูประวัติการอัปเดตได้ในหน้าตั้งค่า"},{"n":2,"d":"2026-12-08","note":"เพิ่มหมวด \"สีระบบ (แอป)\": เลือกสีหลัก 12 สีหรือเลือกเอง พื้นหลัง 3 แบบ โหมดสว่าง/มืด ซิงค์ทุกเครื่อง · ปุ่มกลับค่าเริ่มต้นขาว-แดง · สีบิลแยกเป็นหมวด \"สีบิล\""}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
