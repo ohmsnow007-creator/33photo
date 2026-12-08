@@ -2539,6 +2539,7 @@
         <div class="job-link">
           <select id="jobSel"></select>
           <button type="button" class="btn" id="jobOpen" hidden>ดูงาน</button>
+          <button type="button" class="btn" id="jobMake" hidden>+ ลงเป็นงาน</button>
         </div>
         <div class="hint" id="jobSelHint"></div>
       </div>
@@ -6433,9 +6434,7 @@
     $('homeTodoH').innerHTML = '<span class="em">' + hico('todo') + '</span>ต้องจัดการ' + (todoN ? '<span class="n-badge">' + todoN + '</span>' : '');
     $('homeTodoOk').hidden = !!todoN;
     todoMore();
-    var orphan = orphanBills();
-    $('homeImport').hidden = !orphan.length;
-    if (orphan.length) $('homeImportTx').textContent = 'พบ ' + orphan.length + ' บิลที่มีวันงานแต่ยังไม่เป็นงาน กดปุ่มเพื่อสร้างงานให้';
+    $('homeImport').hidden = true; // v7: bills are not jobs unless the owner adds them
     updateNavDot();
   }
   // quotes sent N+ days ago, still "รอยืนยัน", nothing paid, event not passed; 'ส่งข้อความตาม' snoozes a row N days
@@ -7367,7 +7366,8 @@
     if (cur && !jobById(cur)) { state.jobId = cur = ''; persist(); }
     sel.value = cur || '';
     $('jobOpen').hidden = !cur;
-    $('jobSelHint').textContent = cur ? 'บิลนี้จะนับเป็นยอดของงานนี้' : (state.evDate ? 'ตอนบันทึก จะสร้างงานวันที่ ' + thaiShort(state.evDate) + ' ให้อัตโนมัติ' : 'ถ้าใส่วันงานไว้ ตอนบันทึกจะสร้างงานให้อัตโนมัติ');
+    $('jobMake').hidden = !!cur || viewOnly();
+    $('jobSelHint').textContent = cur ? 'บิลนี้จะนับเป็นยอดของงานนี้' : 'บิลนี้ยังไม่เป็นงาน · ถ้าจะลงงาน กด "+ ลงเป็นงาน"';
   }
   $('jobSel').addEventListener('change', function () {
     var j = jobById(this.value);
@@ -7380,13 +7380,28 @@
     persist(); draw(); updateEvHint(); renderJobSel();
   });
   $('jobOpen').addEventListener('click', function () { if (state.jobId) openJob(state.jobId); });
+  // v7: bills never create jobs by themselves; the owner adds one with this button (or links an existing job above)
+  $('jobMake').addEventListener('click', function () {
+    if (state.jobId || viewOnly()) return;
+    if (!String(state.cName || '').trim() && !state.evDate && !(state.items || []).some(function (it) { return it.service; })) { toast('ใส่ชื่อลูกค้า วันงาน หรือรายการก่อน แล้วค่อยลงเป็นงาน'); return; }
+    var arr = jobs(), j = jobFromState(state, state.docType === 'quote' ? 'tentative' : 'booked');
+    if (j.evDate && dayDiff(j.evDate) < 0 && j.status === 'booked') j.status = 'done';
+    arr.unshift(j); jobsSave(arr);
+    state.jobId = j.id; persist();
+    var no = curNo(), h = hist(), ch = false;
+    h.forEach(function (e) { if (!jobIdOf(e) && e.docType === state.docType && e.no === no) { e.jobId = j.id; if (e.state) e.state.jobId = j.id; ch = true; } });
+    if (ch) histSave(h);
+    renderJobSel(); refreshPages();
+    toast('ลงเป็นงานแล้ว' + (j.evDate ? ' วันที่ ' + thaiShort(j.evDate) : '') + ' ✓');
+  });
   function syncJob() {
     var arr = jobs(), j = state.jobId ? null : undefined, made = false;
     if (state.jobId) for (var i = 0; i < arr.length; i++) if (arr[i].id === state.jobId) { j = arr[i]; break; }
     if (!j) {
       if (!state.evDate) { state.jobId = ''; return false; }
+      // only link to a job that already exists (same day + customer); never create one from a bill
       j = findJobFor(arr, state);
-      if (!j) { j = jobFromState(state, state.docType === 'quote' ? 'tentative' : 'booked'); arr.unshift(j); made = true; }
+      if (!j) { state.jobId = ''; return false; }
       state.jobId = j.id; persist();
     }
     ['cName', 'cAddr', 'cPhone', 'cTax', 'evDate', 'evStart', 'evEnd', 'evVenue'].forEach(function (k) { if (!String(j[k] || '').trim() && state[k]) j[k] = state[k]; });
@@ -9673,9 +9688,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '411471ee8cf2';
+  var BUILD = 'e9330627971b';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":6,"d":"2026-12-08","log":[{"n":1,"d":"2026-12-08","note":"เริ่มนับเลขเวอร์ชัน · ป๊อปอัพอัปเดตบอกเลขเวอร์ชันและสิ่งที่เปลี่ยน · ดูประวัติการอัปเดตได้ในหน้าตั้งค่า"},{"n":2,"d":"2026-12-08","note":"เพิ่มหมวด \"สีระบบ (แอป)\": เลือกสีหลัก 12 สีหรือเลือกเอง พื้นหลัง 3 แบบ โหมดสว่าง/มืด ซิงค์ทุกเครื่อง · ปุ่มกลับค่าเริ่มต้นขาว-แดง · สีบิลแยกเป็นหมวด \"สีบิล\""},{"n":3,"d":"2026-12-08","note":"ป๊อปอัพอัปเดตแบบใหม่ สวยกว่าเดิม · บอกเวอร์ชันเก่า → ใหม่ และสิ่งที่เปลี่ยนเป็นข้อๆ · แสดงขั้นตอนตอนกำลังอัปเดต · อัปเดตเสร็จมีป๊อปอัพ \"อัปเดตสำเร็จ\" พร้อมพลุ"},{"n":4,"d":"2026-12-08","note":"ปุ่มข้างช่องชื่อลูกค้าเปลี่ยนเป็น \"× ล้าง\" ชัดเจนขึ้น · ขึ้นเฉพาะตอนมีข้อมูลลูกค้า กดแล้วล้างเพื่อกรอกลูกค้าคนใหม่"},{"n":5,"d":"2026-12-08","note":"เมนูด้านบนใหม่ สวยขึ้น · หน้าปฏิทินรวมเหลือ 2 การ์ด ใช้ง่ายขึ้น · ทีมงาน: ตั้งชื่อและจำนวนทีมเองได้ ไม่ต้องตามบิล · เห็นใครออนไลน์ (เขียว) / ออฟไลน์ (แดง) · แยกหมวด ทีมงาน กับ การส่งงาน · สำรองออนไลน์ได้ทันทีด้วยปุ่มเดียว · หมวดลบข้อมูลต้องใส่รหัส 8 หลัก ใส่ผิดแจ้งเตือนทีม · หน้าข้อมูลออนไลน์ (GitHub) เห็นเฉพาะ 👑 แอดมินหลัก"},{"n":6,"d":"2026-12-08","note":"เอาช่องทีมงานออกจากหน้ารายละเอียดงาน"}]}, LATEST = null;
+  var VER = {"n":7,"d":"2026-12-08","log":[{"n":1,"d":"2026-12-08","note":"เริ่มนับเลขเวอร์ชัน · ป๊อปอัพอัปเดตบอกเลขเวอร์ชันและสิ่งที่เปลี่ยน · ดูประวัติการอัปเดตได้ในหน้าตั้งค่า"},{"n":2,"d":"2026-12-08","note":"เพิ่มหมวด \"สีระบบ (แอป)\": เลือกสีหลัก 12 สีหรือเลือกเอง พื้นหลัง 3 แบบ โหมดสว่าง/มืด ซิงค์ทุกเครื่อง · ปุ่มกลับค่าเริ่มต้นขาว-แดง · สีบิลแยกเป็นหมวด \"สีบิล\""},{"n":3,"d":"2026-12-08","note":"ป๊อปอัพอัปเดตแบบใหม่ สวยกว่าเดิม · บอกเวอร์ชันเก่า → ใหม่ และสิ่งที่เปลี่ยนเป็นข้อๆ · แสดงขั้นตอนตอนกำลังอัปเดต · อัปเดตเสร็จมีป๊อปอัพ \"อัปเดตสำเร็จ\" พร้อมพลุ"},{"n":4,"d":"2026-12-08","note":"ปุ่มข้างช่องชื่อลูกค้าเปลี่ยนเป็น \"× ล้าง\" ชัดเจนขึ้น · ขึ้นเฉพาะตอนมีข้อมูลลูกค้า กดแล้วล้างเพื่อกรอกลูกค้าคนใหม่"},{"n":5,"d":"2026-12-08","note":"เมนูด้านบนใหม่ สวยขึ้น · หน้าปฏิทินรวมเหลือ 2 การ์ด ใช้ง่ายขึ้น · ทีมงาน: ตั้งชื่อและจำนวนทีมเองได้ ไม่ต้องตามบิล · เห็นใครออนไลน์ (เขียว) / ออฟไลน์ (แดง) · แยกหมวด ทีมงาน กับ การส่งงาน · สำรองออนไลน์ได้ทันทีด้วยปุ่มเดียว · หมวดลบข้อมูลต้องใส่รหัส 8 หลัก ใส่ผิดแจ้งเตือนทีม · หน้าข้อมูลออนไลน์ (GitHub) เห็นเฉพาะ 👑 แอดมินหลัก"},{"n":6,"d":"2026-12-08","note":"เอาช่องทีมงานออกจากหน้ารายละเอียดงาน"},{"n":7,"d":"2026-12-08","note":"ใบเสนอราคาและบิลเงินสด ไม่สร้างงานเองแล้ว · ถ้าจะลงงาน กดปุ่ม + ลงเป็นงาน ในหน้าบิล"}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
