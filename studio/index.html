@@ -3810,7 +3810,9 @@
     if (!fs) return;
     if (!canShareFile(fs)) { fallbackShare(fs, msg); return; }
     copyText(msg);
-    navigator.share({ files: fs, title: f.name, text: msg }).then(function () {
+    // files only: LINE on iPhone turns an extra title / text into a stray "blob:" link message.
+    // The message is on the clipboard instead, to paste if wanted.
+    navigator.share({ files: fs }).then(function () {
       closeShare();
       toast('ส่งแล้ว · ข้อความถูกคัดลอกไว้ ถ้าแชทไม่มีข้อความ ให้กดวางได้เลย');
       afterSave();
@@ -7859,7 +7861,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '79a61ae67ad6';
+  var BUILD = '3839b7bae65f';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
