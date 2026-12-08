@@ -2580,12 +2580,8 @@
       T(dateText(today, true), { size: 'xs', color: '#C9CDD4', margin: greet ? 'none' : 'lg' })
     ], { background: { type: 'linearGradient', angle: '135deg', startColor: '#0E0F12', endColor: '#2A2D33' }, paddingAll: '20px', paddingBottom: '18px' });
 
-    var label = cut(fill(c.button, shop), 40) || 'เปิดแอป';
-    var footer = B('vertical', [
-      // openExternalBrowser: LINE hands the link to the phone, so an installed app (Android) or the phone's browser opens it
-      link ? { type: 'button', style: 'primary', color: INK, height: 'md', action: { type: 'uri', label: label, uri: link + (link.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1' } } : null,
-      T('อัปเดตล่าสุด ' + (d.now || '') + ' น.', { size: 'xxs', color: MUTED, align: 'center', margin: 'md' })
-    ], { paddingAll: '16px', paddingTop: '8px' });
+    // no button: the shop asked to drop "open the app" (2026-12-08); the link is only used to find the icons
+    var footer = B('vertical', [T('อัปเดตล่าสุด ' + (d.now || '') + ' น.', { size: 'xxs', color: MUTED, align: 'center' })], { paddingAll: '12px', paddingTop: '4px' });
 
     return {
       type: 'flex',
@@ -7314,8 +7310,7 @@
         '</div></div>' +
         fText('ชื่อบนหัวการ์ด', 'lineBot.card.title', { ph: '{ร้าน}' }) +
         fText('บรรทัดใต้ชื่อ', 'lineBot.card.sub', { ph: 'ไม่ใส่ก็ได้' }) +
-        fText('คำทักทาย', 'lineBot.card.greet', { ph: 'ไม่ใส่ก็ได้' }) +
-        fText('ข้อความบนปุ่ม', 'lineBot.card.button', { note: '{ร้าน} = ชื่อร้าน · ปุ่มนี้เปิดแอปของร้าน' }) +
+        fText('คำทักทาย', 'lineBot.card.greet', { ph: 'ไม่ใส่ก็ได้', note: '{ร้าน} = ชื่อร้าน' }) +
         '<div class="field"><label>หัวข้อที่แสดง</label></div>' +
         fCheck('📊 ตัวเลขงาน วันนี้ / พรุ่งนี้ / 7 วัน / เดือนนี้', 'lineBot.card.stats') +
         fCheck('📋 รายการที่ต้องดำเนินการ', 'lineBot.card.todo', 'นับจำนวนงานตามตัวเลือกเตือนด้านบน ไม่บอกยอดเงิน') +
@@ -8186,7 +8181,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '0243d2ab1507';
+  var BUILD = '0f95bf1d103e';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
