@@ -2089,6 +2089,26 @@
   @keyframes updPop { from { opacity: 0; transform: translateY(18px) scale(.92); } }
   @keyframes updSpin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .upd-lock, .upd-card, .upd-ic svg { animation: none; } }
+  .upd-vs { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 12px; font-size: .9rem; color: var(--muted); }
+  .upd-vs b { font-size: 1.25rem; color: var(--ink, #111); font-family: var(--font-display); }
+  .upd-vs .new b { color: var(--brand); }
+  .upd-vs i { font-style: normal; font-size: 1.2rem; color: var(--brand); }
+  .upd-note { position: relative; text-align: left; background: var(--field, #f4f4f5); border-radius: 14px; padding: 10px 12px; margin: 0 0 12px; font-size: .86rem; line-height: 1.5; display: grid; gap: 2px; }
+  .upd-note b { font-size: .74rem; color: var(--brand); }
+  .ver-card { margin-top: 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 14px; display: grid; gap: 10px; }
+  .ver-card.old { border-color: color-mix(in srgb, var(--brand) 45%, var(--border)); }
+  .ver-top { display: flex; align-items: center; gap: 12px; }
+  .ver-n { min-width: 52px; height: 52px; padding: 0 10px; border-radius: 14px; display: grid; place-items: center; background: var(--ink); color: var(--ink-fg); font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; }
+  .ver-card.old .ver-n { background: var(--brand); color: #fff; }
+  .ver-tx { display: grid; gap: 2px; min-width: 0; flex: 1; }
+  .ver-tx b { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
+  .ver-tx small { color: var(--muted); font-size: .8rem; }
+  .ver-ok { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #2f9e44; color: #fff; flex: none; }
+  .ver-log summary { cursor: pointer; font-size: .86rem; color: var(--muted); padding: 4px 0; }
+  .ver-log ol { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+  .ver-log li { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: baseline; font-size: .86rem; padding: 6px 0; border-top: 1px dashed var(--border); }
+  .ver-log li b { font-family: var(--font-display); }
+  .ver-log li small { color: var(--muted); font-size: .74rem; white-space: nowrap; }
   .upd-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 92; background: #2f7bf6; color: #fff; border: 0; border-radius: 24px; padding: 12px 20px; font: inherit; font-weight: 600; box-shadow: 0 10px 28px rgba(0,0,0,.3); cursor: pointer; }
   .tm-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--field); }
   .tm-row .av { width: 34px; height: 34px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 700; background: rgba(47,123,246,.14); color: #1c64d6; }
@@ -9024,7 +9044,18 @@
     }).join('');
     tiles = connHTML() + tiles;
     return '<div class="set-over" id="setOver"><div class="so-hello"><span class="big">' + (c[0] === c[1] ? '🎉' : '⚙️') + '</span><span><b>ตั้งค่าร้าน ' + esc(S.company.name || '') + '</b><span>' +
-      (c[0] === c[1] ? 'ตั้งค่าครบแล้ว เลือกหมวดที่ต้องการแก้ได้เลย' : 'เหลืออีก ' + (c[1] - c[0]) + ' ข้อจะพร้อมใช้งานเต็มที่ · ' + (isWide() ? 'เลือกหมวดจากเมนูซ้ายหรือการ์ดด้านล่าง' : 'แตะหมวดด้านล่างเพื่อแก้')) + '</span></span></div>' + setupHTML() + tiles + '</div>';
+      (c[0] === c[1] ? 'ตั้งค่าครบแล้ว เลือกหมวดที่ต้องการแก้ได้เลย' : 'เหลืออีก ' + (c[1] - c[0]) + ' ข้อจะพร้อมใช้งานเต็มที่ · ' + (isWide() ? 'เลือกหมวดจากเมนูซ้ายหรือการ์ดด้านล่าง' : 'แตะหมวดด้านล่างเพื่อแก้')) + '</span></span></div>' + setupHTML() + tiles + verHTML() + '</div>';
+  }
+  // which version this device runs, whether a newer one exists, and what each update brought
+  function verHTML() {
+    var n = verNo(), newer = LATEST && LATEST.n > n && LATEST.v !== BUILD;
+    var log = (VER && VER.log || []).slice().reverse();
+    return '<div class="ver-card' + (newer ? ' old' : '') + '"><div class="ver-top"><span class="ver-n">' + (n ? 'v' + n : 'v–') + '</span><span class="ver-tx"><b>' + verLabel(n) + '</b><small>' +
+      (VER && VER.d ? 'อัปเดตเมื่อ ' + thaiShort(VER.d) + ' · ' : '') + (newer ? 'มีเวอร์ชัน ' + LATEST.n + ' แล้ว · ปิดแล้วเปิดแอปใหม่เพื่ออัปเดต' : 'ล่าสุดแล้ว') + '</small></span>' +
+      (newer ? '' : '<span class="ver-ok" aria-hidden="true">' + hico('check', 16) + '</span>') + '</div>' +
+      (log.length ? '<details class="ver-log"><summary>ประวัติการอัปเดต (' + log.length + ')</summary><ol>' + log.map(function (e) {
+        return '<li><b>v' + esc(e.n) + '</b><span>' + esc(e.note || '') + '</span><small>' + (e.d ? esc(thaiShort(e.d)) : '') + '</small></li>';
+      }).join('') + '</ol></details>' : '') + '</div>';
   }
   function applyWide() {
     var st = $('settings'), wide = isWide();
@@ -9208,7 +9239,11 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'cfe3650b71a7';
+  var BUILD = '1364259d0835';
+  // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
+  var VER = {"n":1,"d":"2026-12-08","log":[{"n":1,"d":"2026-12-08","note":"เริ่มนับเลขเวอร์ชัน · ป๊อปอัพอัปเดตบอกเลขเวอร์ชันและสิ่งที่เปลี่ยน · ดูประวัติการอัปเดตได้ในหน้าตั้งค่า"}]}, LATEST = null;
+  function verNo() { return VER && VER.n ? VER.n : 0; }
+  function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
@@ -9216,8 +9251,9 @@
   function checkUpdate() {
     if (!/^https?:$/.test(location.protocol) || BUILD.indexOf('__') === 0 || !window.fetch) return;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+      if (v && v.n) LATEST = v;
       if (!v || !v.v || v.v === BUILD) return;
-      updWhenFree(v.v);
+      updWhenFree(v.v, v);
     }).catch(function () {});
   }
   // a form someone is typing in stays open until they close it, then the update screen takes over
@@ -9225,10 +9261,10 @@
     return !['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; });
   }
   var updWait = null;
-  function updWhenFree(ver) {
+  function updWhenFree(ver, info) {
     clearTimeout(updWait);
-    if (modalOpen()) { updWait = setTimeout(function () { updWhenFree(ver); }, 2000); return; }
-    showUpdLock(ver);
+    if (modalOpen()) { updWait = setTimeout(function () { updWhenFree(ver, info); }, 2000); return; }
+    showUpdLock(ver, info);
   }
   // save everything, push pending changes, then load the new version (cache-busted so no old copy comes back)
   function goUpdate(ver, bust) {
@@ -9241,17 +9277,21 @@
       try { syncNow({}).then(fin, fin); } catch (e) { fin(); }
     } else go();
   }
-  function showUpdLock(ver) {
+  function showUpdLock(ver, info) {
     if ($('updLock')) return;
+    info = info || {};
+    var from = verNo(), to = info.n || 0;
     var o = document.createElement('div'); o.id = 'updLock'; o.className = 'upd-lock';
     o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'updT');
     o.innerHTML = '<div class="upd-card"><div class="upd-glow" aria-hidden="true"></div>' +
       '<div class="upd-ic" aria-hidden="true">' + hico('refresh', 34) + '</div>' +
       '<b class="upd-tag">อัปเดตใหม่</b>' +
-      '<h2 id="updT">มีเวอร์ชันใหม่พร้อมใช้งาน</h2>' +
+      '<h2 id="updT">' + (to ? 'มีเวอร์ชัน ' + to + ' แล้ว' : 'มีเวอร์ชันใหม่พร้อมใช้งาน') + '</h2>' +
+      (to ? '<div class="upd-vs"><span>' + (from ? 'ใช้อยู่ <b>' + from + '</b>' : 'เวอร์ชันเก่า') + '</span><i aria-hidden="true">→</i><span class="new">ใหม่ <b>' + to + '</b></span></div>' : '') +
+      (info.note ? '<div class="upd-note"><b>มีอะไรใหม่</b>' + esc(info.note) + '</div>' : '') +
       '<p>ต้องอัปเดตก่อนถึงจะใช้งานต่อได้ · ข้อมูลและบิลที่ทำค้างไว้ไม่หาย ระบบบันทึกให้ก่อนอัปเดต</p>' +
       '<button type="button" class="btn primary upd-go" id="updGo">' + hico('refresh', 18) + '<span>อัปเดตเลย</span></button>' +
-      '<small class="upd-ver">' + esc(String(ver).slice(0, 7)) + '</small></div>';
+      (to ? '' : '<small class="upd-ver">' + esc(String(ver).slice(0, 7)) + '</small>') + '</div>';
     document.body.appendChild(o);
     document.documentElement.classList.add('upd-on');
     try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
