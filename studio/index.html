@@ -1785,6 +1785,66 @@
   .dv-row .grow small { color: var(--muted); font-size: 0.76rem; }
   .dv-row select { flex: 1 1 150px; min-height: 40px; }
   .dv-row .dv-off { min-height: 40px; font-size: 0.84rem; }
+  /* ===== bill form: header, steps, phone-friendly fields ===== */
+  .bill-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .bh-t { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .bh-ic { flex: none; width: 44px; height: 44px; border-radius: 14px; background: var(--brand, #D7141A); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+  .bh-t small { display: block; color: var(--muted); font-size: 0.82rem; }
+  .appbar .bh-t { flex: 1 1 auto; }
+  .appbar .appbar-actions { flex-wrap: nowrap; flex: none; }
+  @media (max-width: 480px) { .appbar .bh-t small { display: none; } .appbar .bh-ic { width: 40px; height: 40px; border-radius: 12px; } }
+  .bill-head #docSeg { flex: 1 1 100%; min-width: 0; }
+  .bill-steps { display: grid; grid-template-columns: repeat(4, 1fr); position: relative; padding: 4px 0 2px; }
+  .bill-steps::before { content: ''; position: absolute; top: 22px; left: 12.5%; right: 12.5%; height: 2px; background: var(--border); }
+  .bill-steps button { position: relative; font: inherit; border: 0; background: none; color: var(--muted); cursor: pointer; display: grid; justify-items: center; gap: 4px; padding: 0 2px; min-height: 60px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .bs-n { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; background: var(--surface); border: 2px solid var(--border); color: var(--muted); transition: background .2s, border-color .2s, color .2s; }
+  .bs-t { font-size: 0.78rem; line-height: 1.25; text-align: center; }
+  .bill-steps button.done .bs-n { background: #2fb35a; border-color: #2fb35a; color: #fff; font-size: 0; }
+  .bill-steps button.done .bs-n::after { content: '✓'; font-size: 0.95rem; }
+  .bill-steps button.cur .bs-n { background: var(--brand, #D7141A); border-color: var(--brand, #D7141A); color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand, #D7141A) 18%, transparent); }
+  .bill-steps button.cur .bs-n { font-size: 0.9rem; }
+  .bill-steps button.cur .bs-n::after { content: none; }
+  .bill-steps button.cur { color: var(--brand, #D7141A); font-weight: 600; }
+  .bill-steps button:focus-visible { outline: 2px solid var(--brand, #D7141A); outline-offset: 2px; border-radius: 10px; }
+  .form-col .step { scroll-margin-top: 120px; }
+  @media (max-width: 640px) { .form-col .step { scroll-margin-top: 130px; } }
+  .pkg-card { display: grid; gap: 10px; }
+  .pkg-card[hidden] { display: none; }
+  .pkg-h { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 500; font-size: 0.92rem; }
+  .pkg-h .ic { color: #e5a01a; }
+  .cust-line { display: flex; gap: 8px; align-items: stretch; }
+  .cust-line .inp-ic { flex: 1; min-width: 0; }
+  .cust-line .star { flex: none; width: 50px; min-height: 50px; }
+  .cust-line #custNew { flex: none; min-height: 50px; gap: 6px; padding: 0 12px; }
+  @media (max-width: 420px) { .cust-line #custNew span { display: none; } .cust-line #custNew { width: 50px; justify-content: center; padding: 0; } }
+  .inp-ic { position: relative; display: block; }
+  .inp-ic > .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  .inp-ic > input { width: 100%; padding-left: 44px; }
+  .cust-find .cust-res { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; margin-top: 4px; max-height: 300px; overflow: auto; }
+  .cust-res .s-row { min-height: 52px; }
+  .qty { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: stretch; border: 1px solid var(--border); border-radius: 12px; background: var(--field); overflow: hidden; }
+  .qty input { border: 0 !important; background: transparent !important; text-align: center; min-width: 0; width: 100%; padding: 0 2px !important; border-radius: 0; box-shadow: none; font-variant-numeric: tabular-nums; }
+  @media (max-width: 420px) { .qty { grid-template-columns: 42px minmax(0, 1fr) 42px; } }
+  @media (max-width: 640px) { #svcChips, #pkgChips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -16px; margin-right: -16px; padding: 2px 16px; scroll-padding: 0 16px; } #svcChips::-webkit-scrollbar, #pkgChips::-webkit-scrollbar { display: none; } #svcChips .svc-chip, #pkgChips .svc-chip { flex: none; } }
+  .qbtn { font: inherit; font-size: 1.35rem; line-height: 1; border: 0; background: none; color: var(--fg); cursor: pointer; min-height: 50px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .qbtn:active { background: var(--border); }
+  .inp-pre { position: relative; display: block; }
+  .inp-pre > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 600; pointer-events: none; }
+  .inp-pre > input { width: 100%; padding-left: 34px; }
+  .venue-line { display: flex; gap: 8px; align-items: flex-start; }
+  .venue-line textarea { flex: 1; min-width: 0; }
+  .venue-line #evMap { flex: none; min-height: 50px; gap: 6px; padding: 0 12px; }
+  .venue-line #evMap .ic { color: var(--brand, #D7141A); }
+  @media (max-width: 420px) { .venue-line #evMap span { display: none; } .venue-line #evMap { width: 50px; justify-content: center; padding: 0; } }
+  .form-col .field input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), .form-col .field select, .form-col .field textarea { font-size: 16px; }
+  .form-col .field input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="hidden"]), .form-col .field select { min-height: 50px; }
+  .form-col .svc-chip, .form-col .qchip, .form-col .chip { min-height: 44px; touch-action: manipulation; }
+  .form-col .step h2 { min-height: 36px; }
+  @media (min-width: 700px) {
+    #stSum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; align-items: start; }
+    #stSum > h2, #stSum > .bill-sum { grid-column: 1 / -1; }
+    #stSum > .field { grid-row: span 2; }
+  }
   .pkg-lines li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 8px; background: var(--field); }
   @media (prefers-reduced-motion: reduce) { .page > *, .hello-wave, .confetti i { animation: none !important; } .btn:active, .job-row:hover { transform: none; } .confetti { display: none; } }
 
@@ -2116,7 +2176,7 @@
 
 <div class="app">
   <header class="appbar">
-    <div><h1 class="page-h1" id="brandSub">บิลเงินสด</h1></div>
+    <div class="bh-t"><span class="bh-ic"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><div><h1 class="page-h1" id="brandSub">บิลเงินสด</h1><small>กรอกข้อมูลแล้วออกเอกสารให้ลูกค้า</small></div></div>
     <div class="appbar-actions">
       <button class="chipbtn" id="histBtn" type="button">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -2138,8 +2198,17 @@
 
   <div class="form-col tab-active" id="panel-form" role="tabpanel" aria-labelledby="tab-form">
     <section class="card draft-card" id="draftBill" hidden></section>
-    <section class="card bill-top">
+    <div class="bill-head">
       <div class="seg" id="docSeg" role="group" aria-label="ประเภทเอกสาร"></div>
+    </div>
+    <nav class="bill-steps" id="billSteps" aria-label="ขั้นตอนกรอกบิล">
+      <button type="button" data-jump="stCust"><span class="bs-n">1</span><span class="bs-t">ข้อมูลลูกค้า</span></button>
+      <button type="button" data-jump="stItems"><span class="bs-n">2</span><span class="bs-t">รายการบริการ</span></button>
+      <button type="button" data-jump="stEvent"><span class="bs-n">3</span><span class="bs-t">รายละเอียดงาน</span></button>
+      <button type="button" data-jump="stSum"><span class="bs-n">4</span><span class="bs-t">สรุปยอด</span></button>
+    </nav>
+    <div class="card pkg-card" id="pkgWrap" hidden><div class="pkg-h"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><span>เลือกชุดบริการ (ถ้ามี)</span></div><div class="svc-chips" id="pkgChips" aria-label="แตะเพื่อใส่แพ็กเกจ"></div></div>
+    <section class="card bill-top">
       <div class="field">
         <label for="jobSel" class="lbl-ic"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>ดึงข้อมูลจากงาน</label>
         <div class="job-link">
@@ -2158,27 +2227,32 @@
         <div class="chips-row" id="custChips"></div>
       </div>
       <div class="field cust-find">
-        <label for="custQ">ค้นหาลูกค้าเดิม</label>
-        <input id="custQ" type="search" autocomplete="off" placeholder="พิมพ์ชื่อหรือเบอร์โทร แล้วกดเลือก" aria-controls="custRes">
-        <div class="cust-res" id="custRes" role="listbox" hidden></div>
-      </div>
-      <div class="field">
         <label for="cName" data-l="fCName">ชื่อลูกค้า / บริษัท</label>
-        <div style="display:flex;gap:8px;align-items:center">
-          <input id="cName" type="text" autocomplete="off" list="custList" placeholder="เช่น คุณสมชาย ใจดี" style="flex:1;min-width:0">
+        <div class="cust-line">
+          <div class="inp-ic"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="cName" type="text" autocomplete="off" placeholder="ค้นหาลูกค้าเดิม หรือพิมพ์ชื่อใหม่" aria-controls="custRes"></div>
           <button type="button" class="star" id="starCust" title="บันทึกเป็นลูกค้าที่ใช้บ่อย">☆</button>
+          <button type="button" class="btn" id="custNew"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>ลูกค้าใหม่</span></button>
         </div>
+        <div class="cust-res" id="custRes" role="listbox" hidden></div>
+        <input id="custQ" type="hidden">
         <datalist id="custList"></datalist>
       </div>
-      <div class="field"><label for="cAddr" data-l="fCAddr">ที่อยู่</label><textarea id="cAddr" rows="2" placeholder="ที่อยู่ลูกค้า"></textarea></div>
       <div class="grid2">
-        <div class="field"><label for="cPhone" data-l="fCPhone">เบอร์โทร</label><input id="cPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="08x xxx xxxx"></div>
-        <div class="field"><label for="cTax" data-l="fCTax">เลขผู้เสียภาษี</label><input id="cTax" type="text" inputmode="numeric" autocomplete="off" placeholder="ถ้ามี"></div>
+        <div class="field"><label for="cPhone" data-l="fCPhone">เบอร์โทร</label><div class="inp-ic"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><input id="cPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="08x xxx xxxx"></div></div>
+        <div class="field"><label for="cTax" data-l="fCTax">เลขผู้เสียภาษี</label><div class="inp-ic"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h6M15 10h2"/></svg><input id="cTax" type="text" inputmode="numeric" autocomplete="off" placeholder="ถ้ามี"></div></div>
       </div>
+      <div class="field"><label for="cAddr" data-l="fCAddr">ที่อยู่</label><textarea id="cAddr" rows="2" placeholder="ที่อยู่ลูกค้า (ถ้ามี)"></textarea></div>
+    </section>
+
+    <section class="card step" id="stItems">
+      <h2><span class="step-n" aria-hidden="true">2</span><span data-l="secItems">รายการ</span><small class="step-v" id="stItemsV"></small></h2>
+      <div class="svc-chips" id="svcChips" aria-label="แตะเพื่อเพิ่มบริการ"></div>
+      <div id="items" style="display:grid;gap:10px"></div>
+      <div class="btnrow item-acts"><button class="btn dashed" id="addItem" type="button" data-l="addItem">+ เพิ่มรายการ</button><button class="btn" id="pkgSave" type="button" hidden>บันทึกเป็นแพ็กเกจ</button></div>
     </section>
 
     <section class="card step" id="stEvent">
-      <h2><span class="step-n" aria-hidden="true">2</span><span data-l="secEvent">รายละเอียดงาน</span><small class="step-v" id="stEventV"></small></h2>
+      <h2><span class="step-n" aria-hidden="true">3</span><span data-l="secEvent">รายละเอียดงาน</span><small class="step-v" id="stEventV"></small></h2>
       <div class="field">
         <label for="evDate" data-l="fEvDate">วันงาน</label>
         <div style="display:flex;gap:8px;align-items:center">
@@ -2193,15 +2267,7 @@
         <div class="field"><label for="evStart" data-l="fEvStart">เริ่ม</label><input id="evStart" type="time"></div>
         <div class="field"><label for="evEnd" data-l="fEvEnd">ถึง</label><input id="evEnd" type="time"></div>
       </div>
-      <div class="field"><label for="evVenue" data-l="fEvVenue">สถานที่จัดงาน</label><textarea id="evVenue" rows="1" data-grow="1" placeholder="เช่น โรงแรม... ห้องบอลรูม ชั้น 2"></textarea></div>
-    </section>
-
-    <section class="card step" id="stItems">
-      <h2><span class="step-n" aria-hidden="true">3</span><span data-l="secItems">รายการ</span><small class="step-v" id="stItemsV"></small></h2>
-      <div class="pkg-row" id="pkgWrap" hidden><span class="lbl">แพ็กเกจ</span><div class="svc-chips" id="pkgChips" aria-label="แตะเพื่อใส่แพ็กเกจ"></div></div>
-      <div class="svc-chips" id="svcChips" aria-label="แตะเพื่อเพิ่มบริการ"></div>
-      <div id="items" style="display:grid;gap:10px"></div>
-      <div class="btnrow item-acts"><button class="btn dashed" id="addItem" type="button" data-l="addItem">+ เพิ่มรายการ</button><button class="btn" id="pkgSave" type="button" hidden>บันทึกเป็นแพ็กเกจ</button></div>
+      <div class="field"><label for="evVenue" data-l="fEvVenue">สถานที่จัดงาน</label><div class="venue-line"><textarea id="evVenue" rows="1" data-grow="1" placeholder="เช่น โรงแรม... ห้องบอลรูม ชั้น 2"></textarea><button type="button" class="btn" id="evMap"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg><span>เปิดแผนที่</span></button></div></div>
     </section>
 
     <section class="card step" id="stSum">
@@ -3737,6 +3803,26 @@
       return '<button type="button" class="svc-chip" data-svc="' + i + '">+ ' + esc(sv.name) + (String(sv.price).trim() ? '<b>฿' + esc(money(num(sv.price))).replace(/\.00$/, '') + '</b>' : '') + '</button>';
     }).join('');
   }
+  function billNavSync() {
+    var nav = $('billSteps'); if (!nav) return;
+    var ids = ['stCust', 'stItems', 'stEvent', 'stSum'], cur = ids[0];
+    ids.forEach(function (id) { var el = $(id); if (el && el.getBoundingClientRect().top < 190) cur = id; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = 'stSum';
+    Array.prototype.forEach.call(nav.children, function (b) {
+      var id = b.getAttribute('data-jump'), el = $(id);
+      b.classList.toggle('done', !!(el && el.classList.contains('done')) && id !== 'stEvent' || id === 'stEvent' && !!state.evDate);
+      b.classList.toggle('cur', id === cur);
+      if (id === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+  }
+  (function () {
+    var nav = $('billSteps'), raf = 0; if (!nav) return;
+    nav.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-jump]'), el = b && $(b.getAttribute('data-jump'));
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    window.addEventListener('scroll', function () { if (raf || document.body.getAttribute('data-page') !== 'bill') return; raf = requestAnimationFrame(function () { raf = 0; billNavSync(); }); }, { passive: true });
+  })();
   function billSteps() {
     if (!$('stCust')) return;
     var hasItem = state.items.some(function (it) { return num(it.price) > 0; });
@@ -3748,6 +3834,7 @@
     $('stEventV').textContent = state.evDate ? thaiShort(state.evDate) + (state.evStart ? ' · ' + state.evStart : '') : 'ไม่บังคับ';
     $('stSum').classList.toggle('done', hasItem);
     $('stSumV').textContent = $('barTotal') ? $('barTotal').textContent : '';
+    billNavSync();
     var dup = $('noHint') && !$('noHint').hidden, py = payById(state.pay);
     $('billMoreSum').textContent = (dup ? '⚠️ ' : '') + [$('billNo').value, state.date ? thaiShort(state.date) : '', state.lang === 'en' ? 'English' : 'ไทย', state.showPay !== false && py ? py.t || '' : ''].filter(Boolean).join(' · ');
     $('billMoreSum').classList.toggle('warn', dup);
@@ -3774,8 +3861,8 @@
       '<button type="button" class="more" aria-expanded="false" aria-label="จัดการรายการที่ ' + (i + 1) + '"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>' +
       '<div class="hint det-hint" hidden></div>' +
       '<div class="grid2">' +
-        '<div class="field"><label for="hrs' + i + '">' + esc(S.sheetL.thQty) + '</label><input id="hrs' + i + '" type="text" placeholder="1.30" autocomplete="off"><div class="hint"></div></div>' +
-        '<div class="field"><label for="prc' + i + '">' + esc(S.sheetL.thPrice) + '</label><input id="prc' + i + '" class="num" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>' +
+        '<div class="field"><label for="hrs' + i + '">' + esc(S.sheetL.thQty) + '</label><div class="qty"><button type="button" class="qbtn" data-q="-1" aria-label="ลด">−</button><input id="hrs' + i + '" type="text" inputmode="decimal" placeholder="1.30" autocomplete="off"><button type="button" class="qbtn" data-q="1" aria-label="เพิ่ม">+</button></div><div class="hint"></div></div>' +
+        '<div class="field"><label for="prc' + i + '">' + esc(S.sheetL.thPrice) + '</label><div class="inp-pre"><span aria-hidden="true">฿</span><input id="prc' + i + '" class="num" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div></div>' +
       '</div>' +
       '<div class="item-tools" hidden>' +
         '<button type="button" class="mini" data-a="up"' + (i === 0 ? ' disabled' : '') + '><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>ขึ้น</button>' +
@@ -3818,6 +3905,16 @@
       showDet(); persist(); draw();
     });
     hrs.addEventListener('input', function () { it.hours = hrs.value; showHint(); persist(); draw(); });
+    Array.prototype.forEach.call(box.querySelectorAll('.qbtn'), function (qb) {
+      qb.addEventListener('click', function () {
+        var d = +qb.getAttribute('data-q'), m = /^\s*(\d{1,3})(?:[.:](\d{1,2}))?\s*$/.exec(hrs.value);
+        if (!m && String(hrs.value).trim()) { toast('ช่องนี้เป็นข้อความ แก้ในช่องได้เลย'); return; }
+        var h = m ? +m[1] : 0, mm = m && m[2] ? m[2] : '';
+        h = Math.max(0, Math.min(999, h + d));
+        var v = h === 0 && !mm ? '' : h + (mm ? '.' + mm : '');
+        hrs.value = v; it.hours = v; showHint(); persist(); draw();
+      });
+    });
     prc.addEventListener('input', function () { it.price = prc.value; persist(); draw(); });
     prc.addEventListener('blur', function () { if (prc.value.trim()) { prc.value = money(num(prc.value)); it.price = prc.value; persist(); } });
     var tools = box.querySelector('.item-tools'), more = box.querySelector('.more');
@@ -3881,6 +3978,27 @@
     return custList().filter(function (c) { return c.name.toLowerCase().indexOf(q) >= 0 || (qd.length >= 3 && String(c.phone || '').replace(/\D/g, '').indexOf(qd) >= 0); })
       .sort(function (a, b) { return (b.last || '') > (a.last || '') ? 1 : -1; }).slice(0, 6);
   }
+  function custSuggest(v) {
+    var L = findCusts(v), box = $('custRes');
+    L = L.filter(function (c) { return c.name.trim() !== String(v).trim() || c.phone !== state.cPhone; });
+    box.hidden = !String(v).trim() || !L.length;
+    box.innerHTML = L.map(function (c, i) {
+      return '<button type="button" class="s-row" role="option" data-cq="' + i + '"><span class="grow"><b>' + esc(c.name) + '</b><small>' + esc([c.phone, c.jobs.length ? c.jobs.length + ' งาน' : '', c.bills.length ? c.bills.length + ' บิล' : ''].filter(Boolean).join(' · ')) + '</small></span></button>';
+    }).join('');
+    box._list = L;
+  }
+  $('cName').addEventListener('input', function () { custSuggest(this.value); });
+  $('cName').addEventListener('focus', function () { if (this.value.trim()) custSuggest(this.value); });
+  $('cName').addEventListener('blur', function () { setTimeout(function () { $('custRes').hidden = true; }, 200); });
+  $('cName').addEventListener('keydown', function (e) { if (e.key === 'Escape') $('custRes').hidden = true; });
+  $('custNew').addEventListener('click', function () {
+    fillCustomer({ name: '', addr: '', phone: '', tax: '' }); $('custRes').hidden = true; $('cName').focus();
+  });
+  $('evMap').addEventListener('click', function () {
+    var v = String(state.evVenue || $('evVenue').value || '').trim();
+    if (!v) { toast('กรอกสถานที่จัดงานก่อน'); $('evVenue').focus(); return; }
+    window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v), '_blank', 'noopener');
+  });
   $('custQ').addEventListener('input', function () {
     var L = findCusts(this.value), box = $('custRes');
     box.hidden = !this.value.trim();
@@ -3893,7 +4011,7 @@
     var b = e.target.closest('[data-cq]'), c = b && this._list && this._list[+b.getAttribute('data-cq')];
     if (!c) return;
     fillCustomer({ name: c.name, addr: c.addr, phone: c.phone, tax: c.tax || (c.bills[0] && c.bills[0].state && c.bills[0].state.cTax) || '' });
-    $('custQ').value = ''; this.hidden = true; this.innerHTML = '';
+    $('custQ').value = ''; this.hidden = true; this.innerHTML = ''; this._list = null;
     toast('ใช้ข้อมูลลูกค้า ' + c.name);
   });
   $('custChips').addEventListener('click', function (e) {
@@ -8802,7 +8920,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '933c57e9ab04';
+  var BUILD = '3c09f72d16cf';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
