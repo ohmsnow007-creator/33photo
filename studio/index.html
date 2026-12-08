@@ -2439,40 +2439,14 @@
   // Flex builders (LINE rejects empty text, so blanks become one space)
   function T(text, o) { return assign({ type: 'text', text: String(text == null || text === '' ? ' ' : text), wrap: true }, o); }
   function B(layout, contents, o) { return assign({ type: 'box', layout: layout, contents: contents.filter(Boolean) }, o); }
-  function pill(label, bg) {
-    return B('horizontal', [B('vertical', [T(label, { size: 'sm', weight: 'bold', color: '#FFFFFF', wrap: false })],
-      { backgroundColor: bg, cornerRadius: '14px', paddingStart: '12px', paddingEnd: '12px', paddingTop: '5px', paddingBottom: '5px', flex: 0 })]);
+  var GAP = function (h) { return B('vertical', [], { height: h || '1px', backgroundColor: LINE }); };
+  function chip(label, fg, bg) {
+    return B('vertical', [T(label, { size: 'xxs', weight: 'bold', color: fg, wrap: false, align: 'center' })],
+      { backgroundColor: bg, cornerRadius: '10px', paddingStart: '8px', paddingEnd: '8px', paddingTop: '2px', paddingBottom: '2px', flex: 0 });
   }
-  function section(label, bg, body) { return B('vertical', [pill(label, bg), body], { spacing: 'sm', margin: 'lg' }); }
-  function panel(contents, o) { return B('vertical', contents, assign({ backgroundColor: SOFT, cornerRadius: '12px', paddingAll: '12px', spacing: 'sm' }, o)); }
-  function stat(label, n, hot, color) {
-    return B('vertical', [
-      T(label, { size: 'xxs', color: hot ? '#FFFFFF' : MUTED, align: 'center', wrap: false }),
-      B('baseline', [T(String(n), { size: 'xl', weight: 'bold', color: hot ? '#FFFFFF' : (n ? color : INK), flex: 0 }),
-        T('งาน', { size: 'xxs', color: hot ? '#FFFFFF' : MUTED, flex: 0, margin: 'xs' })], { justifyContent: 'center' })
-    ], { backgroundColor: hot ? color : SOFT, cornerRadius: '10px', paddingTop: '8px', paddingBottom: '8px', flex: 1, spacing: 'none' });
-  }
-  function jobRow(j) {
-    var name = cut(str(j.cName) || str(j.title) || '(ไม่มีชื่องาน)', 80), title = str(j.cName) && str(j.title) ? cut(j.title, 80) : '';
-    var team = staffOf(j), ven = cut(venueText(j), 120);
-    return B('horizontal', [
-      B('vertical', [T(timeText(j) || '—', { size: 'xs', weight: 'bold', color: INK, align: 'center' })], { width: '64px', flex: 0, paddingTop: '2px' }),
-      B('vertical', [
-        T(name, { size: 'sm', weight: 'bold', color: INK }),
-        j.status === 'tentative' ? T('🟡 รอลูกค้ายืนยัน', { size: 'xs', color: '#B45309' }) : null,
-        title ? T('📸 ' + title, { size: 'xs', color: MUTED }) : null,
-        ven ? T('📍 ' + ven, { size: 'xs', color: MUTED, maxLines: 2 }) : null,
-        T('👥 ' + (team || 'ยังไม่จัดทีม'), { size: 'xs', color: team ? MUTED : '#C2410C' })
-      ], { flex: 1, spacing: 'xs' })
-    ], { spacing: 'md', paddingTop: '6px', paddingBottom: '6px' });
-  }
-  function dayBlock(label, jobs, empty, emptySub) {
-    var rows = [];
-    jobs.slice(0, 6).forEach(function (j, i) { if (i) rows.push(B('vertical', [], { height: '1px', backgroundColor: LINE })); rows.push(jobRow(j)); });
-    if (jobs.length > 6) rows.push(T('และอีก ' + (jobs.length - 6) + ' งาน ดูในแอป', { size: 'xs', color: MUTED, align: 'center' }));
-    var body = jobs.length ? panel(rows, { spacing: 'none' })
-      : panel([T(empty, { size: 'sm', weight: 'bold', color: INK, align: 'center' }), T(emptySub, { size: 'xs', color: MUTED, align: 'center' })], { paddingAll: '14px' });
-    return section(label + ' (' + jobs.length + ' งาน)', INK, body);
+  function weekdayShort(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return '';
+    return ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'][new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] + ' ' + dateText(iso);
   }
 
   function cardCfg(card) {
@@ -2483,91 +2457,141 @@
   }
 
   // d = { jobs: jobs not cancelled, today: 'YYYY-MM-DD' (Bangkok), shop, link (app address, optional), now: 'HH:MM',
-  //       todo: { deliv, team, missing, unpaid, pastOpen } (counts), offs: [lines about closed days], kindsOf(job) -> [service names] }
+  //       todo: { deliv, team, missing, unpaid, pastOpen } (counts), offs: [lines about closed days], kindsOf(job) -> [service names],
+  //       icons: where the line icons live (optional; default <link>lc/ — they ship with the app in pro-src/lc) }
   function morningCard(d, card) {
     var c = cardCfg(card), color = c.color, shop = str(d.shop) || 'ทีมงาน', today = d.today, tomorrow = isoAdd(today, 1);
+    var link = /^https:\/\/[^\s?#]+$/.test(d.link || '') ? d.link : '';
+    var icons = d.icons != null ? d.icons : link ? link.replace(/[^/]*$/, '') + 'lc/' : '';
     var jobs = (d.jobs || []).filter(function (j) { return j && j.status !== 'cancel'; });
     var kindsOf = d.kindsOf || function (j) { return Object.prototype.toString.call(j.kinds) === '[object Array]' ? j.kinds : []; };
     var on = function (iso) { return jobs.filter(function (j) { return j.evDate === iso; }).sort(byDate); };
     var tJobs = on(today), mJobs = on(tomorrow), wEnd = isoAdd(today, 7), month = today.slice(0, 7);
     var week = jobs.filter(function (j) { return j.evDate && j.evDate >= today && j.evDate <= wEnd; }).length;
     var inMonth = jobs.filter(function (j) { return String(j.evDate || '').slice(0, 7) === month; });
-    var body = [];
 
-    if (c.stats) body.push(B('horizontal', [stat('วันนี้', tJobs.length, true, color), stat('พรุ่งนี้', mJobs.length, false, color),
-      stat('ใน 7 วัน', week, false, color), stat('เดือนนี้', inMonth.length, false, color)], { spacing: 'sm' }));
-    if (d.offs && d.offs.length) body.push(panel(d.offs.map(function (t) { return T(t, { size: 'sm', color: INK }); }), { backgroundColor: '#FFF7ED' }));
+    // one line with a small line icon (emoji when the icons are not reachable)
+    var EMOJI = { clock: '🕐', pin: '📍', users: '👥', camera: '📸', user: '👤', cal: '📅', layers: '🎞️', image: '📷', alert: '📝', wallet: '💸', hourglass: '⏳', check: '✅' };
+    function line(icon, tone, text, o) {
+      o = assign({ size: 'sm', color: MUTED }, o);
+      if (!icons) return T(EMOJI[icon] + ' ' + text, o);
+      return B('baseline', [{ type: 'icon', url: icons + icon + '-' + tone + '.png', size: o.size === 'xs' ? 'xs' : 'sm' }, T(text, assign({}, o, { margin: 'md', flex: 1 }))]);
+    }
+    function head(label, count) {
+      return B('horizontal', [
+        B('vertical', [], { width: '4px', height: '18px', backgroundColor: color, cornerRadius: '2px', flex: 0 }),
+        T(label, { size: 'md', weight: 'bold', color: INK, flex: 1, margin: 'md' }),
+        count != null ? chip(count + ' งาน', INK, SOFT) : null
+      ], { alignItems: 'center', margin: 'xl', height: '24px' });
+    }
+    function stat(label, n, hot) {
+      return B('vertical', [
+        T(label, { size: 'xxs', color: hot ? '#FFFFFF' : MUTED, align: 'center', wrap: false }),
+        B('baseline', [T(String(n), { size: 'xxl', weight: 'bold', color: hot ? '#FFFFFF' : (n ? color : '#B8BCC4'), flex: 0 }),
+          T('งาน', { size: 'xxs', color: hot ? '#FFFFFF' : MUTED, flex: 0, margin: 'xs' })], { justifyContent: 'center' })
+      ], { backgroundColor: hot ? color : SOFT, cornerRadius: '12px', paddingTop: '10px', paddingBottom: '8px', flex: 1, spacing: 'none' });
+    }
+    function jobCard(j) {
+      var name = cut(str(j.cName) || str(j.title) || '(ไม่มีชื่องาน)', 80), title = str(j.cName) && str(j.title) ? cut(j.title, 80) : '';
+      var team = staffOf(j), ven = cut(venueText(j), 120);
+      return B('horizontal', [
+        B('vertical', [
+          T(j.evStart || '–', { size: 'lg', weight: 'bold', color: INK, align: 'center', wrap: false }),
+          T(j.evEnd ? 'ถึง ' + j.evEnd : j.evStart ? 'น.' : 'ยังไม่ระบุเวลา', { size: 'xxs', color: MUTED, align: 'center' })
+        ], { width: '64px', flex: 0, justifyContent: 'center' }),
+        B('vertical', [], { width: '3px', backgroundColor: color, cornerRadius: '2px', flex: 0 }),
+        B('vertical', [
+          B('horizontal', [T(name, { size: 'md', weight: 'bold', color: INK, flex: 1 }), j.status === 'tentative' ? chip('รอยืนยัน', '#B45309', '#FEF3C7') : null], { spacing: 'sm', alignItems: 'center' }),
+          title ? line('camera', 'g', title) : null,
+          ven ? line('pin', 'g', ven, { maxLines: 2 }) : null,
+          team ? line('users', 'g', team) : line('users', 'o', 'ยังไม่จัดทีม', { color: '#C2410C', weight: 'bold' })
+        ], { flex: 1, spacing: 'xs', paddingStart: '12px' })
+      ], { backgroundColor: SOFT, cornerRadius: '14px', paddingAll: '12px' });
+    }
+    function dayBlock(label, list, empty) {
+      var out = [head(label, list.length)];
+      if (!list.length) out.push(B('vertical', [T(empty, { size: 'sm', color: MUTED, align: 'center' })], { backgroundColor: SOFT, cornerRadius: '14px', paddingAll: '14px' }));
+      list.slice(0, 6).forEach(function (j) { out.push(jobCard(j)); });
+      if (list.length > 6) out.push(T('และอีก ' + (list.length - 6) + ' งาน ดูในแอป', { size: 'xs', color: MUTED, align: 'center' }));
+      return B('vertical', out, { spacing: 'sm' });
+    }
+
+    var body = [];
+    if (c.stats) body.push(B('horizontal', [stat('วันนี้', tJobs.length, true), stat('พรุ่งนี้', mJobs.length), stat('7 วันนี้', week), stat('เดือนนี้', inMonth.length)], { spacing: 'sm' }));
+    if (d.offs && d.offs.length) body.push(B('vertical', d.offs.map(function (t) { return T(t, { size: 'sm', color: '#9A3412' }); }), { backgroundColor: '#FFF7ED', cornerRadius: '12px', paddingAll: '12px', spacing: 'xs' }));
 
     if (c.todo) {
-      var t = d.todo || {}, rows = [['📷', 'รอส่งรูปให้ลูกค้า', t.deliv], ['👥', 'ยังไม่จัดทีม (3 วันนี้)', t.team], ['📝', 'ข้อมูลงานยังไม่ครบ', t.missing],
-        ['💸', 'ยังเก็บเงินไม่ครบ', t.unpaid], ['⏳', 'งานผ่านไปแล้ว ยังไม่ปิด', t.pastOpen]].filter(function (r) { return +r[2] > 0; });
-      body.push(section('รายการที่ต้องดำเนินการ', color, rows.length
-        ? panel(rows.map(function (r) {
-          return B('horizontal', [T(r[0] + '  ' + r[1], { size: 'sm', color: INK, flex: 1 }),
-            B('vertical', [T(r[2] + ' งาน', { size: 'xs', weight: 'bold', color: color, align: 'center', wrap: false })],
-              { backgroundColor: color + '1A', cornerRadius: '10px', paddingStart: '8px', paddingEnd: '8px', paddingTop: '2px', paddingBottom: '2px', flex: 0 })
-          ], { alignItems: 'center' });
-        }), { backgroundColor: color + '0D' })
-        : panel([T('🎉 ไม่มีงานค้าง เรียบร้อยทุกอย่าง', { size: 'sm', color: INK, align: 'center' })])));
+      var t = d.todo || {}, rows = [['image', 'รอส่งรูปให้ลูกค้า', t.deliv], ['users', 'ยังไม่จัดทีม (3 วันนี้)', t.team], ['alert', 'ข้อมูลงานยังไม่ครบ', t.missing],
+        ['wallet', 'ยังเก็บเงินไม่ครบ', t.unpaid], ['hourglass', 'งานผ่านไปแล้ว ยังไม่ปิด', t.pastOpen]].filter(function (r) { return +r[2] > 0; });
+      var items = [];
+      rows.forEach(function (r, i) {
+        if (i) items.push(GAP());
+        items.push(B('horizontal', [B('vertical', [line(r[0], 'k', r[1], { color: INK })], { flex: 1 }), chip(r[2] + ' งาน', '#FFFFFF', color)], { alignItems: 'center', spacing: 'sm' }));
+      });
+      body.push(B('vertical', [head('ต้องจัดการ'), rows.length
+        ? B('vertical', items, { borderWidth: '1px', borderColor: color + '33', backgroundColor: color + '0D', cornerRadius: '14px', paddingAll: '12px', spacing: 'md' })
+        : B('vertical', [line('check', 'n', 'ไม่มีงานค้าง เรียบร้อยทุกอย่าง', { color: '#15803D', weight: 'bold' })], { backgroundColor: '#F0FDF4', cornerRadius: '14px', paddingAll: '12px' })
+      ], { spacing: 'sm' }));
     }
-    if (c.today) body.push(dayBlock('ตารางงานวันนี้', tJobs, 'วันนี้ไม่มีงานออกกอง', 'ใช้เวลาเตรียมงานถัดไปได้เลย'));
-    if (c.tomorrow) body.push(dayBlock('งานพรุ่งนี้', mJobs, 'พรุ่งนี้ไม่มีงาน', 'ยังไม่มีนัดหมายออกกอง'));
+    if (c.today) body.push(dayBlock('งานวันนี้', tJobs, 'วันนี้ไม่มีงานออกกอง พักผ่อนหรือเตรียมงานถัดไปได้เลย'));
+    if (c.tomorrow) body.push(dayBlock('งานพรุ่งนี้', mJobs, 'พรุ่งนี้ยังไม่มีงาน'));
 
     if (c.next) {
       var nx = jobs.filter(function (j) { return j.evDate && j.evDate > tomorrow; }).sort(byDate)[0];
       if (nx) {
         var days = Math.round((Date.parse(nx.evDate + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000);
         var ks = kindsOf(nx) || [], team = staffOf(nx), ven = cut(venueText(nx), 120);
-        body.push(section('งานถัดไป', color, B('vertical', [
-          B('horizontal', [T(cut(str(nx.title) || str(nx.cName) || '(ไม่มีชื่องาน)', 80), { size: 'md', weight: 'bold', color: INK, flex: 1 }),
-            B('vertical', [T('อีก ' + days + ' วัน', { size: 'xs', weight: 'bold', color: '#FFFFFF', wrap: false })],
-              { backgroundColor: color, cornerRadius: '10px', paddingStart: '10px', paddingEnd: '10px', paddingTop: '3px', paddingBottom: '3px', flex: 0 })
-          ], { alignItems: 'center', spacing: 'sm' }),
-          str(nx.cName) && str(nx.title) ? T('👤 ' + cut(nx.cName, 80), { size: 'xs', color: MUTED }) : null,
-          T('📅 ' + dateText(nx.evDate, true), { size: 'xs', color: INK }),
-          timeText(nx) ? T('🕐 ' + timeText(nx) + ' น.', { size: 'xs', color: INK }) : null,
-          ven ? T('📍 ' + ven, { size: 'xs', color: INK, maxLines: 2 }) : null,
-          ks.length ? T('🎞️ บริการ: ' + ks.join(' + '), { size: 'xs', color: INK }) : null,
-          T('👥 ทีม: ' + (team || 'ยังไม่จัดทีม'), { size: 'xs', color: team ? INK : '#C2410C' })
-        ], { borderWidth: '1px', borderColor: LINE, cornerRadius: '12px', paddingAll: '12px', spacing: 'xs' })));
+        body.push(B('vertical', [head('งานถัดไป'), B('vertical', [
+          B('horizontal', [T(cut(str(nx.title) || str(nx.cName) || '(ไม่มีชื่องาน)', 80), { size: 'md', weight: 'bold', color: INK, flex: 1 }), chip('อีก ' + days + ' วัน', '#FFFFFF', color)], { alignItems: 'center', spacing: 'sm' }),
+          str(nx.cName) && str(nx.title) ? line('user', 'g', cut(nx.cName, 80)) : null,
+          line('cal', 'g', weekdayShort(nx.evDate) + (timeText(nx) ? ' · ' + timeText(nx) + ' น.' : '')),
+          ven ? line('pin', 'g', ven, { maxLines: 2 }) : null,
+          ks.length ? line('layers', 'g', ks.join(' + ')) : null,
+          team ? line('users', 'g', team) : line('users', 'o', 'ยังไม่จัดทีม', { color: '#C2410C', weight: 'bold' })
+        ], { borderWidth: '1px', borderColor: LINE, cornerRadius: '14px', paddingAll: '14px', spacing: 'sm' })], { spacing: 'sm' }));
       }
     }
     if (c.kinds) {
       var cnt = {}, order = [];
       inMonth.forEach(function (j) { (kindsOf(j) || []).forEach(function (k) { if (!cnt[k]) { cnt[k] = 0; order.push(k); } cnt[k]++; }); });
-      var top = order.sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 6);
-      if (top.length) body.push(section('งานเดือนนี้ แยกตามบริการ', INK, panel(top.map(function (k) {
-        return B('baseline', [T(k, { size: 'sm', color: INK, flex: 1 }), T(String(cnt[k]), { size: 'lg', weight: 'bold', color: color, flex: 0 }),
-          T('งาน', { size: 'xs', color: MUTED, flex: 0, margin: 'sm' })]);
-      }))));
+      var top = order.sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 6), max = top.length ? cnt[top[0]] : 1;
+      if (top.length) body.push(B('vertical', [head('งานเดือนนี้ แยกตามบริการ'), B('vertical', top.map(function (k) {
+        var pc = Math.max(4, Math.round(cnt[k] / max * 100));
+        return B('vertical', [
+          B('baseline', [T(k, { size: 'sm', color: INK, flex: 1 }), T(cnt[k] + ' งาน', { size: 'sm', weight: 'bold', color: color, flex: 0 })]),
+          B('horizontal', [B('vertical', [], { width: pc + '%', height: '6px', backgroundColor: color, cornerRadius: '3px', flex: 0 })], { backgroundColor: LINE, cornerRadius: '3px', height: '6px', margin: 'xs' })
+        ]);
+      }), { backgroundColor: SOFT, cornerRadius: '14px', paddingAll: '14px', spacing: 'md' })], { spacing: 'sm' }));
     }
-    if (!body.length) body.push(panel([T('☀️ ' + dateText(today, true), { size: 'sm', color: INK, align: 'center' })]));
+    if (!body.length) body.push(T(dateText(today, true), { size: 'sm', color: INK, align: 'center' }));
 
     var title = cut(fill(c.title, shop), 40) || shop, greet = cut(fill(c.greet, shop), 80), sub = cut(fill(c.sub, shop), 40);
     var m = /^(\d+)(\S.*)$/.exec(title); // "33PHOTO": the leading number in the card colour
     var header = B('vertical', [
       B('horizontal', [
         B('vertical', [
-          T(title, assign({ size: 'xl', weight: 'bold', color: '#FFFFFF', wrap: false }, m ? { contents: [{ type: 'span', text: m[1], color: color }, { type: 'span', text: m[2], color: '#FFFFFF' }] } : {})),
-          sub ? T(sub, { size: 'xxs', color: '#C9CDD4', wrap: false }) : null
+          T(title, assign({ size: 'xxl', weight: 'bold', color: '#FFFFFF', wrap: false }, m ? { contents: [{ type: 'span', text: m[1], color: color }, { type: 'span', text: m[2], color: '#FFFFFF' }] } : {})),
+          sub ? T(sub, { size: 'xxs', color: '#9CA3AF', wrap: false, weight: 'bold' }) : null
         ], { flex: 1 }),
-        B('vertical', [T('☀️', { size: 'xxl', align: 'end' })], { flex: 0, justifyContent: 'center' })
-      ]),
-      greet ? T(greet, { size: 'md', weight: 'bold', color: '#FFFFFF', margin: 'md' }) : null,
-      T('📅 ' + dateText(today, true), { size: 'xs', color: '#C9CDD4' })
-    ], { background: { type: 'linearGradient', angle: '120deg', startColor: '#0E0F12', endColor: '#2A2D33' }, paddingAll: '18px', paddingBottom: '16px' });
+        B('vertical', [T(weekdayShort(today), { size: 'xs', weight: 'bold', color: '#FFFFFF', align: 'center', wrap: false })],
+          { backgroundColor: color, cornerRadius: '14px', paddingStart: '12px', paddingEnd: '12px', paddingTop: '6px', paddingBottom: '6px', flex: 0 })
+      ], { alignItems: 'center' }),
+      greet ? T(greet, { size: 'lg', weight: 'bold', color: '#FFFFFF', margin: 'lg' }) : null,
+      T(dateText(today, true), { size: 'xs', color: '#C9CDD4', margin: greet ? 'none' : 'lg' })
+    ], { background: { type: 'linearGradient', angle: '135deg', startColor: '#0E0F12', endColor: '#2A2D33' }, paddingAll: '20px', paddingBottom: '18px' });
 
     var label = cut(fill(c.button, shop), 40) || 'เปิดแอป';
     var footer = B('vertical', [
-      /^https:\/\/\S+$/.test(d.link || '') ? { type: 'button', style: 'primary', color: INK, height: 'md', action: { type: 'uri', label: label, uri: d.link } } : null,
-      T('🔄 อัปเดตล่าสุด ' + (d.now || '') + ' น.', { size: 'xxs', color: MUTED, align: 'center', margin: 'sm' })
-    ], { paddingAll: '14px', paddingTop: '4px' });
+      // openExternalBrowser: LINE hands the link to the phone, so an installed app (Android) or the phone's browser opens it
+      link ? { type: 'button', style: 'primary', color: INK, height: 'md', action: { type: 'uri', label: label, uri: link + (link.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1' } } : null,
+      T('อัปเดตล่าสุด ' + (d.now || '') + ' น.', { size: 'xxs', color: MUTED, align: 'center', margin: 'md' })
+    ], { paddingAll: '16px', paddingTop: '8px' });
 
     return {
       type: 'flex',
       altText: '☀️ สรุปงาน ' + dateText(today) + ' · วันนี้ ' + tJobs.length + ' งาน · พรุ่งนี้ ' + mJobs.length + ' งาน',
       contents: { type: 'bubble', size: 'giga', header: B('vertical', [header, B('vertical', [], { height: '4px', backgroundColor: color })], { paddingAll: '0px' }),
-        body: B('vertical', body, { paddingAll: '14px', spacing: 'md' }), footer: footer, styles: { header: { backgroundColor: '#0E0F12' } } }
+        body: B('vertical', body, { paddingAll: '16px', paddingTop: '14px', spacing: 'md' }), footer: footer, styles: { header: { backgroundColor: '#0E0F12' } } }
     };
   }
 
@@ -2607,6 +2631,10 @@
       if (c.maxLines) st += 'display:-webkit-box;-webkit-line-clamp:' + (+c.maxLines) + ';-webkit-box-orient:vertical;overflow:hidden;';
       var inner = c.contents ? c.contents.map(function (s) { return '<span style="color:' + (col(s.color) || 'inherit') + '">' + esc(s.text) + '</span>'; }).join('') : esc(c.text);
       return '<div style="' + st + '">' + inner + '</div>';
+    }
+    if (c.type === 'icon') {
+      var isz = SZ[c.size] || 14;
+      return '<img alt="" src="' + esc(c.url) + '" style="width:' + isz + 'px;height:' + isz + 'px;flex:none;align-self:center;margin-top:1px">';
     }
     if (c.type === 'button') {
       st += 'display:flex;align-items:center;justify-content:center;height:' + (c.height === 'sm' ? 40 : 52) + 'px;border-radius:8px;font-size:16px;font-weight:700;' +
@@ -7305,7 +7333,7 @@
     var d = new Date();
     return {
       jobs: live, today: today, shop: (S.company && S.company.name) || 'ทีมงาน', link: location.protocol === 'https:' ? location.origin + location.pathname : 'https://example.com/',
-      now: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), offs: [], kindsOf: kindsOf,
+      now: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), offs: [], icons: 'lc/', kindsOf: kindsOf,
       todo: {
         deliv: c.deliv ? live.filter(function (j) { return j.deliv && j.deliv.due && j.deliv.stage !== 'sent' && j.deliv.due <= end; }).length : 0,
         team: c.showTeam ? near.filter(function (j) { return !(j.staff || []).some(function (s) { return String(s || '').trim(); }); }).length : 0,
@@ -8158,7 +8186,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '4b809ab2cf3c';
+  var BUILD = '0243d2ab1507';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
