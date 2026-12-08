@@ -7898,19 +7898,20 @@
     });
   }
   function ghPath(name) { return '/contents/data/' + name + '.json'; }
-  function ghGet(name) {
+  // ref = the newest commit id: GitHub then answers with that exact version instead of a copy that can be ~1 min old
+  function ghGet(name, ref) {
     var c = SY.cfg, h = { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + c.token, 'X-GitHub-Api-Version': '2022-11-28' };
     SY.etag = SY.etag || {};
-    if (SY.sha[name] && SY.etag[name]) h['If-None-Match'] = SY.etag[name];
-    return fetch('https://api.github.com/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo) + ghPath(name), { cache: 'no-store', headers: h }).then(function (r) {
+    if (!ref && SY.sha[name] && SY.etag[name]) h['If-None-Match'] = SY.etag[name];
+    return fetch('https://api.github.com/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo) + ghPath(name) + (ref ? '?ref=' + encodeURIComponent(ref) : ''), { cache: 'no-store', headers: h }).then(function (r) {
       if (r.status === 304) return { same: true };
       if (r.status === 404) return null;
       return r.text().then(function (tx) {
         if (!r.ok) { var ej = null; try { ej = JSON.parse(tx); } catch (e) {} var er = new Error((ej && ej.message) || ('HTTP ' + r.status)); er.status = r.status; throw er; }
         var j = JSON.parse(tx), tag = r.headers && r.headers.get ? r.headers.get('ETag') : null;
-        var done = function (data) { if (tag) SY.etag[name] = tag; else delete SY.etag[name]; return { sha: j.sha, data: data }; };
+        var done = function (data) { if (!ref) { if (tag) SY.etag[name] = tag; else delete SY.etag[name]; } return { sha: j.sha, data: data }; };
         if (j.encoding === 'base64' && j.content) return done(JSON.parse(b64dec(j.content)));
-        return ghReq('GET', ghPath(name), null, true).then(function (t2) { return done(JSON.parse(t2)); });
+        return ghReq('GET', ghPath(name) + (ref ? '?ref=' + encodeURIComponent(ref) : ''), null, true).then(function (t2) { return done(JSON.parse(t2)); });
       });
     });
   }
@@ -7918,8 +7919,8 @@
   function device() { return /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '') ? 'มือถือ' : 'คอมพิวเตอร์'; }
   function syncVal(name) { return name === 'settings' ? S : lsGet(SYNC_KEYS[name], []); }
   function hasLocal(name) { var v = lsGet(SYNC_KEYS[name], null); return name === 'settings' ? true : Array.isArray(v) && v.length > 0; }
-  function pullKey(name, first) {
-    return ghGet(name).then(function (r) {
+  function pullKey(name, first, ref) {
+    return ghGet(name, ref).then(function (r) {
       if (r && r.same) return false;
       if (!r) {
         SY.sha[name] = ''; SY.base[name] = {};
@@ -7988,7 +7989,7 @@
       content: b64enc(JSON.stringify(val, null, 1)),
       sha: SY.sha[name] || undefined
     }).then(function (j) {
-      SY.sha[name] = j.content.sha; SY.base[name] = baseOf(name, val);
+      SY.sha[name] = j.content.sha; SY.base[name] = baseOf(name, val); pushSeq++;
       if (name === 'jobs') setLastJobs(val);
       // our own commit sits right on top of what we already had: no need to re-download it
       var cm = j.commit, par = cm && cm.parents && cm.parents[0] && cm.parents[0].sha;
@@ -8005,13 +8006,16 @@
   function syncNow(opt) {
     opt = opt || {};
     if (!syncOn() || restoring) return Promise.resolve();
+    // a commit id is only safe while this device has not pushed anything newer since it was read
+    if (opt.ref && (opt.seq !== pushSeq || anyDirty())) { opt = { pull: opt.pull, first: opt.first }; }
     if (syncing) { syncAgain = syncAgain && syncAgain.pull ? syncAgain : opt; return syncP; }
     syncing = true; setSync('busy');
     var changed = [];
     var chain = Promise.resolve();
-    if (opt.pull || opt.first) Object.keys(SYNC_KEYS).forEach(function (n) {
-      chain = chain.then(function () { return pullKey(n, opt.first).then(function (c) { if (c) changed.push(n); }); });
-    });
+    // all files are downloaded at the same time (one round trip instead of six)
+    if (opt.pull || opt.first) chain = Promise.all(Object.keys(SYNC_KEYS).map(function (n) {
+      return pullKey(n, opt.first, opt.ref).then(function (c) { return c ? n : null; });
+    })).then(function (a) { a.forEach(function (n) { if (n) changed.push(n); }); });
     syncP = chain.then(function () {
       lastPullChanged = changed.length > 0;
       if (changed.length) reloadFromStore(changed);
@@ -8438,7 +8442,7 @@
   // Fast updates: every 8 s ask GitHub only for the latest commit id (one tiny request; an unchanged
   // answer is a 304, which does not count against the hourly limit). Files are downloaded only when
   // something changed. If the contents API is still serving the old file, retry on the next ticks.
-  var headSha = '', headTag = '', pendingHead = '', headTries = 0, headOk = true, pollN = 0, lastPullChanged = false, slowUntil = 0;
+  var pushSeq = 0, headSha = '', headTag = '', pendingHead = '', headTries = 0, headOk = true, pollN = 0, lastPullChanged = false, slowUntil = 0;
   function checkHead() {
     var c = SY.cfg, h = { Accept: 'application/vnd.github.sha', Authorization: 'Bearer ' + c.token, 'X-GitHub-Api-Version': '2022-11-28' };
     if (headTag && !pendingHead) h['If-None-Match'] = headTag;
@@ -8459,16 +8463,17 @@
     if (!syncOn() || document.hidden || syncing || anyDirty()) return;
     pollN++;
     if (Date.now() < slowUntil && pollN % 4) return;
-    if (!headOk || pollN % 15 === 0) { syncNow({ pull: true }); return; }
+    if (!headOk || pollN % 24 === 0) { syncNow({ pull: true }); return; }
+    var seq = pushSeq;
     checkHead().then(function (sha) {
       if (!sha) return;
       pendingHead = sha;
-      return syncNow({ pull: true }).then(function () {
-        if (lastPullChanged || ++headTries >= 2) { headSha = sha; pendingHead = ''; headTries = 0; }
+      return syncNow({ pull: true, ref: sha, seq: seq }).then(function () {
+        if (syncState === 'ok' || syncState === 'pending' || ++headTries >= 2) { headSha = sha; pendingHead = ''; headTries = 0; }
       });
     }).catch(function () {});
   }
-  setInterval(pollTick, 8000);
+  setInterval(pollTick, 5000);
   window.addEventListener('beforeunload', function (e) { if (syncOn() && anyDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
   // ================= in-app notifications =================
@@ -9689,9 +9694,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '62b1ccfba5b5';
+  var BUILD = '729dad56e463';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":8,"d":"2026-12-08","log":[{"n":1,"d":"2026-12-08","note":"เริ่มนับเลขเวอร์ชัน · ป๊อปอัพอัปเดตบอกเลขเวอร์ชันและสิ่งที่เปลี่ยน · ดูประวัติการอัปเดตได้ในหน้าตั้งค่า"},{"n":2,"d":"2026-12-08","note":"เพิ่มหมวด \"สีระบบ (แอป)\": เลือกสีหลัก 12 สีหรือเลือกเอง พื้นหลัง 3 แบบ โหมดสว่าง/มืด ซิงค์ทุกเครื่อง · ปุ่มกลับค่าเริ่มต้นขาว-แดง · สีบิลแยกเป็นหมวด \"สีบิล\""},{"n":3,"d":"2026-12-08","note":"ป๊อปอัพอัปเดตแบบใหม่ สวยกว่าเดิม · บอกเวอร์ชันเก่า → ใหม่ และสิ่งที่เปลี่ยนเป็นข้อๆ · แสดงขั้นตอนตอนกำลังอัปเดต · อัปเดตเสร็จมีป๊อปอัพ \"อัปเดตสำเร็จ\" พร้อมพลุ"},{"n":4,"d":"2026-12-08","note":"ปุ่มข้างช่องชื่อลูกค้าเปลี่ยนเป็น \"× ล้าง\" ชัดเจนขึ้น · ขึ้นเฉพาะตอนมีข้อมูลลูกค้า กดแล้วล้างเพื่อกรอกลูกค้าคนใหม่"},{"n":5,"d":"2026-12-08","note":"เมนูด้านบนใหม่ สวยขึ้น · หน้าปฏิทินรวมเหลือ 2 การ์ด ใช้ง่ายขึ้น · ทีมงาน: ตั้งชื่อและจำนวนทีมเองได้ ไม่ต้องตามบิล · เห็นใครออนไลน์ (เขียว) / ออฟไลน์ (แดง) · แยกหมวด ทีมงาน กับ การส่งงาน · สำรองออนไลน์ได้ทันทีด้วยปุ่มเดียว · หมวดลบข้อมูลต้องใส่รหัส 8 หลัก ใส่ผิดแจ้งเตือนทีม · หน้าข้อมูลออนไลน์ (GitHub) เห็นเฉพาะ 👑 แอดมินหลัก"},{"n":6,"d":"2026-12-08","note":"เอาช่องทีมงานออกจากหน้ารายละเอียดงาน"},{"n":7,"d":"2026-12-08","note":"ใบเสนอราคาและบิลเงินสด ไม่สร้างงานเองแล้ว · ถ้าจะลงงาน กดปุ่ม + ลงเป็นงาน ในหน้าบิล"},{"n":8,"d":"2026-12-08","note":"เมนูด้านบนแบบใหม่ สวยและสะอาดขึ้น · กราฟรายได้ย้ายไปหน้ารายงานที่เดียว · งานที่ยังรอยืนยัน ไม่นับเป็นงานและรายได้ (แยกนับเป็น รอยืนยัน)"}]}, LATEST = null;
+  var VER = {"n":9,"d":"2026-12-08","log":[{"n":1,"d":"2026-12-08","note":"เริ่มนับเลขเวอร์ชัน · ป๊อปอัพอัปเดตบอกเลขเวอร์ชันและสิ่งที่เปลี่ยน · ดูประวัติการอัปเดตได้ในหน้าตั้งค่า"},{"n":2,"d":"2026-12-08","note":"เพิ่มหมวด \"สีระบบ (แอป)\": เลือกสีหลัก 12 สีหรือเลือกเอง พื้นหลัง 3 แบบ โหมดสว่าง/มืด ซิงค์ทุกเครื่อง · ปุ่มกลับค่าเริ่มต้นขาว-แดง · สีบิลแยกเป็นหมวด \"สีบิล\""},{"n":3,"d":"2026-12-08","note":"ป๊อปอัพอัปเดตแบบใหม่ สวยกว่าเดิม · บอกเวอร์ชันเก่า → ใหม่ และสิ่งที่เปลี่ยนเป็นข้อๆ · แสดงขั้นตอนตอนกำลังอัปเดต · อัปเดตเสร็จมีป๊อปอัพ \"อัปเดตสำเร็จ\" พร้อมพลุ"},{"n":4,"d":"2026-12-08","note":"ปุ่มข้างช่องชื่อลูกค้าเปลี่ยนเป็น \"× ล้าง\" ชัดเจนขึ้น · ขึ้นเฉพาะตอนมีข้อมูลลูกค้า กดแล้วล้างเพื่อกรอกลูกค้าคนใหม่"},{"n":5,"d":"2026-12-08","note":"เมนูด้านบนใหม่ สวยขึ้น · หน้าปฏิทินรวมเหลือ 2 การ์ด ใช้ง่ายขึ้น · ทีมงาน: ตั้งชื่อและจำนวนทีมเองได้ ไม่ต้องตามบิล · เห็นใครออนไลน์ (เขียว) / ออฟไลน์ (แดง) · แยกหมวด ทีมงาน กับ การส่งงาน · สำรองออนไลน์ได้ทันทีด้วยปุ่มเดียว · หมวดลบข้อมูลต้องใส่รหัส 8 หลัก ใส่ผิดแจ้งเตือนทีม · หน้าข้อมูลออนไลน์ (GitHub) เห็นเฉพาะ 👑 แอดมินหลัก"},{"n":6,"d":"2026-12-08","note":"เอาช่องทีมงานออกจากหน้ารายละเอียดงาน"},{"n":7,"d":"2026-12-08","note":"ใบเสนอราคาและบิลเงินสด ไม่สร้างงานเองแล้ว · ถ้าจะลงงาน กดปุ่ม + ลงเป็นงาน ในหน้าบิล"},{"n":8,"d":"2026-12-08","note":"เมนูด้านบนแบบใหม่ สวยและสะอาดขึ้น · กราฟรายได้ย้ายไปหน้ารายงานที่เดียว · งานที่ยังรอยืนยัน ไม่นับเป็นงานและรายได้ (แยกนับเป็น รอยืนยัน)"},{"n":9,"d":"2026-12-08","note":"ซิงค์เร็วขึ้นมาก: ดึงข้อมูลทุกไฟล์พร้อมกัน · ดึงเวอร์ชันล่าสุดตรงๆ ไม่ต้องรอแคช GitHub ~1 นาที · เช็กของใหม่ทุก 5 วินาที"}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
