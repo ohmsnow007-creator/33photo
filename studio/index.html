@@ -5718,14 +5718,12 @@
   }
   // at most 2 chips per row, most important first; the rest is inside the job
   var ROW_CHIPS = 2;
-  // 8 steps from booking to closing; most come from the job data, two are ticked by hand (j.prog)
+  // 6 steps from booking to closing; most come from the job data, 'ออกงาน' can be ticked by hand (j.prog)
   function jobSteps(j) {
     var m = jobMoney(j), d = dayDiff(j.evDate), dv = delivOf(j), pr = j.prog || {}, live = j.status !== 'cancel' && j.status !== 'tentative';
     return [
       { k: 'confirm', t: 'ยืนยันงาน', on: live },
       { k: 'deposit', t: 'รับมัดจำ', on: m.paid > 0 },
-      { k: 'team', t: 'จัดทีม', on: (j.staff || []).length > 0 },
-      { k: 'prep', t: 'เตรียมอุปกรณ์', on: !!pr.prep || j.status === 'done', man: true },
       { k: 'go', t: 'ออกงาน', on: !!pr.go || j.status === 'done' || (live && d != null && d < 0), man: true },
       { k: 'deliv', t: 'ส่งรูป', on: dv ? dv.done : j.status === 'done' },
       { k: 'paid', t: 'รับเงินครบ', on: m.total > 0 && m.paid >= m.total },
@@ -5733,12 +5731,12 @@
     ];
   }
   function stepsDone(j) { return jobSteps(j).filter(function (x) { return x.on; }).length; }
-  function jobTodo(j) { return j.status !== 'cancel' && stepsDone(j) < 8; }
+  function jobTodo(j) { return j.status !== 'cancel' && stepsDone(j) < jobSteps(j).length; }
   var WSTAT = { tentative: 'รอยืนยัน', booked: 'กำลังดำเนินการ', done: 'เสร็จแล้ว', cancel: 'ยกเลิก' };
   function progLine(j) {
-    var n = stepsDone(j), st = j.status || 'booked';
-    return '<div class="jprog" title="ความคืบหน้า ' + n + ' จาก 8 ขั้น"><span class="ws ws-' + esc(st) + '">' + (WSTAT[st] || '') + '</span>' +
-      (st === 'cancel' ? '' : '<span class="jprog-bar" aria-hidden="true"><i style="width:' + Math.round(n / 8 * 100) + '%"></i></span><small>' + n + '/8</small>') + '</div>';
+    var n = stepsDone(j), st = j.status || 'booked', N = jobSteps(j).length;
+    return '<div class="jprog" title="ความคืบหน้า ' + n + ' จาก ' + N + ' ขั้น"><span class="ws ws-' + esc(st) + '">' + (WSTAT[st] || '') + '</span>' +
+      (st === 'cancel' ? '' : '<span class="jprog-bar" aria-hidden="true"><i style="width:' + Math.round(n / N * 100) + '%"></i></span><small>' + n + '/' + N + '</small>') + '</div>';
   }
   function moneyChip(m) {
     var s = moneyState(m);
@@ -6397,7 +6395,7 @@
     if ($('jProgWrap').hidden) return;
     var live = clone(j); live.price = $('j_price').value;
     var st = jobSteps(live), n = st.filter(function (x) { return x.on; }).length;
-    $('jProgN').textContent = n + '/8';
+    $('jProgN').textContent = n + '/' + st.length;
     $('jProg').innerHTML = st.map(function (x, i) {
       return '<button type="button" class="prog-it' + (x.on ? ' on' : '') + (x.man ? ' man' : '') + '"' + (x.man ? ' data-prog="' + x.k + '" aria-pressed="' + x.on + '"' : ' disabled') + '>' +
         '<span class="prog-dot">' + (x.on ? hico('check', 14) : i + 1) + '</span><span>' + x.t + '</span></button>';
@@ -9044,7 +9042,7 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '9aa587aacf9f';
+  var BUILD = '4141c71d587f';
   function safeToReload() {
     return ['jobModal', 'payModal', 'msgModal', 'custModal', 'devModal', 'joinModal', 'lockModal', 'searchModal', 'shareModal', 'histModal', 'modal'].every(function (id) { return !$(id) || $(id).hidden; }) &&
       $('settings').hidden && !(typeof anyDirty === 'function' && syncOn() && anyDirty());
