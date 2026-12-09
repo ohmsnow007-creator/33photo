@@ -1006,8 +1006,7 @@
   .bill-sync.warn { color: #9a5b00; font-weight: 500; }
   .job-lock { margin: 8px 16px 0; }
   .jlocked .job-body .field, .jlocked .job-body .seg, .jlocked .job-body .chips, .jlocked #jSave, .jlocked #jDel, .jlocked .pay-acts, .jlocked [data-ppdel] { pointer-events: none; opacity: .5; }
-  .lk-by { display: table; margin-top: 6px; padding: 3px 10px; border-radius: 10px; background: #f59e0b !important; color: #241500 !important; opacity: 1 !important; font-weight: 700; font-size: 13px; line-height: 1.45; white-space: normal; }
-  .job-row:has(.lk-by), .bst-row:has(.lk-by), .bst-cont:has(.lk-by), .hist-item:has(.lk-by), .draft-item:has(.lk-by) { border-color: #f59e0b !important; background-color: rgba(245,158,11,.12) !important; box-shadow: inset 4px 0 0 #f59e0b; }
+  .lk-by { display: table; margin-top: 5px; padding: 2px 9px; border-radius: 8px; background: rgba(245,158,11,.14) !important; color: #d68a1a !important; opacity: 1 !important; font-weight: 600; font-size: 13px; line-height: 1.45; white-space: normal; }
   .lock-bar { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #fff4e0; color: #7a4a00; border: 1px solid #f0c987; font-size: 15px; line-height: 1.5; }
   body.bill-locked #panel-form .bill-head, body.bill-locked #panel-form .bill-steps, body.bill-locked #pkgWrap, body.bill-locked #panel-form .bill-top, body.bill-locked #panel-form .card.step { pointer-events: none; opacity: .55; }
   .draft-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 10px; }
@@ -3355,6 +3354,7 @@
   var PAY_EN = { cash: 'Cash', unpaid: 'Unpaid', deposit: 'Deposit 50%', transfer: 'Bank transfer' };
   var GRAND_EN = { cash: 'Total paid', quote: 'Grand total', invoice: 'Amount due', receipt: 'Amount received' };
   var DEFAULTS = {
+    shopName: '',
     company: {
       name: '33PHOTO', brandBold: '33', brandLight: 'PHOTO',
       address: '60/127 รามอินทรา 40 แยก 33-3 แขวงนวลจันทร์ เขตบึงกุ่ม กรุงเทพมหานคร 10230',
@@ -3427,6 +3427,8 @@
   SHEET_LABELS.forEach(function (l) { DEFAULTS.sheetL[l[0]] = l[1]; DEFAULTS.sheetLEn[l[0]] = l[2]; });
   UI_LABELS.forEach(function (l) { DEFAULTS.ui[l[0]] = l[1]; });
 
+  // shop name for the app / LINE bot / calendar (separate from the name printed on bills; empty = same as the bill)
+  function shopName() { return String(S.shopName || '').trim() || S.company.name || ''; }
   function merge(def, val) {
     if (Array.isArray(def)) return Array.isArray(val) ? val : clone(def);
     if (def && typeof def === 'object') {
@@ -3931,14 +3933,14 @@
       var v = S.ui[el.getAttribute('data-l')];
       if (v != null) el.textContent = v;
     });
-    // top-left corner = shop name (ชื่อบนบิล), big and black; logo text only if the name is empty
-    var nm = String(S.company.name || '').trim(), bn = $('brandN');
+    // top-left corner = shop name (ชื่อร้าน, falls back to ชื่อบนบิล), big and black; logo text only if both are empty
+    var nm = String(shopName()).trim(), bn = $('brandN');
     $('brandB').textContent = nm ? '' : (S.company.brandBold || '');
     $('brandL').textContent = nm ? '' : (S.company.brandLight || '');
     bn.hidden = !nm; bn.textContent = nm;
     $('vatLbl').textContent = fmt(S.ui.fVat, { rate: S.tax.vatRate });
     $('whtLbl').textContent = fmt(S.ui.fWht, { rate: S.tax.whtRate });
-    document.title = S.company.name + ' Studio';
+    document.title = shopName() + ' Studio';
   }
 
   // ================= form =================
@@ -3953,7 +3955,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('#langSeg button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === state.lang)); });
     $('brandSub').textContent = curDoc().th;
     $('barLabel').textContent = curDoc().grand;
-    document.title = S.company.name + ' Studio';
+    document.title = shopName() + ' Studio';
   }
   $('docSeg').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-doc]');
@@ -5082,7 +5084,7 @@
       lines.push([thaiDate(h.date), (docById(h.docType) || {}).th || h.docType, h.no, h.cName, h.cPhone || '',
         thaiDate(hs.evDate), eventTime(hs), hs.evVenue || '', h.state ? payText(h.state) : '', h.lang === 'en' ? 'English' : 'ไทย', r2(num(h.grand)).toFixed(2)].map(c).join(','));
     });
-    download(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), safeName(S.company.name + ' ประวัติบิล ' + todayISO()) + '.csv');
+    download(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), safeName(shopName() + ' ประวัติบิล ' + todayISO()) + '.csv');
   });
 
   // ================= settings =================
@@ -5117,7 +5119,8 @@
     deliv: '<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
     appc: '<rect x="3" y="4" width="18" height="14" rx="3"/><path d="M3 9h18"/><circle cx="8" cy="14" r="1.6"/><path d="M12 14h5"/><path d="M9 21h6"/>',
     sync: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/><path d="m9 14 2 2 4-4"/>',
-    company: '<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/>',
+    company: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>',
+    shop: '<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/>',
     brand: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     docs: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>',
     services: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
@@ -5172,20 +5175,20 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-hi]'), function (el) { el.innerHTML = hico(el.getAttribute('data-hi'), el.parentNode.className === 'todo-ok' ? 18 : 16); });
   ICONS.danger = '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/>';
   ICONS.devs = '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>';
-  var SEC_COLOR = { danger: '#D7141A', devs: '#1c1c1c', sys: '#7c8594', sync: '#2f7bf6', company: '#2f7bf6', brand: '#8b5cf6', theme: '#e0558a', appc: '#D7141A', docs: '#0f9d8a', services: '#e08a16', pays: '#2f9e44', tax: '#e5484d', sheetL: '#2f7bf6', share: '#06c755', attach: '#06c755', ui: '#7c8594', custs: '#8b5cf6', backup: '#7c8594', staff: '#0f9d8a', deliv: '#2f7bf6', kit: '#e08a16', lock: '#e5484d', linebot: '#06c755', cal: '#2f7bf6' };
+  var SEC_COLOR = { shop: '#2f7bf6', danger: '#D7141A', devs: '#1c1c1c', sys: '#7c8594', sync: '#2f7bf6', company: '#2f7bf6', brand: '#8b5cf6', theme: '#e0558a', appc: '#D7141A', docs: '#0f9d8a', services: '#e08a16', pays: '#2f9e44', tax: '#e5484d', sheetL: '#2f7bf6', share: '#06c755', attach: '#06c755', ui: '#7c8594', custs: '#8b5cf6', backup: '#7c8594', staff: '#0f9d8a', deliv: '#2f7bf6', kit: '#e08a16', lock: '#e5484d', linebot: '#06c755', cal: '#2f7bf6' };
   var GROUPS = [
-    ['ข้อมูลร้านและโลโก้', ['company', 'brand', 'appc', 'theme'], 'ชื่อร้าน ที่อยู่ โลโก้ ลายเซ็น สีแอป และสีบิล'],
+    ['ข้อมูลร้าน', ['shop', 'appc'], 'ชื่อร้านในแอปและบอท LINE และสีแอป'],
     ['บัญชีผู้ใช้และสิทธิ์', ['devs', 'lock'], 'เครื่องที่เข้าใช้ สิทธิ์แต่ละคน และ PIN เจ้าของร้าน'],
     ['ทีมงาน', ['staff', 'deliv'], 'รายชื่อทีม ใครออนไลน์ จำนวนทีม และการส่งรูปให้ลูกค้า'],
     ['บริการและแพ็กเกจ', ['services'], 'ราคาตั้งต้น รายละเอียดบนบิล และแพ็กเกจสำเร็จรูป'],
-    ['การเงินและเอกสาร', ['docs', 'pays', 'tax', 'sheetL', 'attach', 'ui'], 'ประเภทเอกสาร การชำระเงิน ภาษี และข้อความบนบิล'],
+    ['บิลและเอกสาร', ['company', 'brand', 'theme', 'docs', 'pays', 'tax', 'sheetL', 'attach', 'ui'], 'ข้อมูลบนบิล โลโก้ ลายเซ็น สีบิล ประเภทเอกสาร การชำระเงิน และภาษี'],
     ['LINE และการเชื่อมต่อระบบ', ['sync', 'share', 'cal'], 'เก็บข้อมูลออนไลน์ การส่งให้ลูกค้า และปฏิทิน'],
     ['การแจ้งเตือน', ['linebot', 'sys'], 'บอท LINE แจ้งทีม และการเตือนในแอป'],
     ['สำรองและกู้คืนข้อมูล', ['backup', 'custs'], 'สำรองเป็นไฟล์ กู้คืน และลูกค้าที่บันทึกไว้'],
     ['ความปลอดภัย', ['danger'], 'ลบข้อมูลและรีเซ็ต แยกไว้ต่างหาก ต้องยืนยันก่อนทุกครั้ง']
   ];
   // what each section edits (dotted = one field inside an object): used by "ย้อนกลับ" and "ค่าเริ่มต้น"
-  var SEC_KEYS = { company: ['company'], brand: ['showLogo', 'signer.label', 'signer.labelEn', 'signer.name', 'signer.nameEn', 'signer.showDate', 'signer.showSign'], theme: ['theme.ink', 'theme.soft', 'theme.det'], appc: ['appColor', 'theme.app'], docs: ['docs'], services: ['services', 'packages'], pays: ['pays'],
+  var SEC_KEYS = { shop: ['shopName'], company: ['company'], brand: ['showLogo', 'signer.label', 'signer.labelEn', 'signer.name', 'signer.nameEn', 'signer.showDate', 'signer.showSign'], theme: ['theme.ink', 'theme.soft', 'theme.det'], appc: ['appColor', 'theme.app'], docs: ['docs'], services: ['services', 'packages'], pays: ['pays'],
     tax: ['tax', 'layout.minRows', 'layout.defaultNotes'], sheetL: ['sheetL', 'sheetLEn', 'layout.lang'], linebot: ['lineBot'], share: ['share', 'msgs', 'followDays', 'quoteDays'],
     ui: ['ui'], deliv: ['delivDays'], sys: ['sys'] };
   // sections whose app defaults are safe to bring back (never shop info, services, prices, document numbers, team or passwords)
@@ -5228,7 +5231,7 @@
     if (k === 'fileName') return 'ชื่อไฟล์';
     return 'ช่องกรอกข้อมูล';
   }
-  var secs = {}, openSecs = { company: true }, openRows = {};
+  var secs = {}, openSecs = { shop: true }, openRows = {};
   var SEC_META = {};
   function sec(id, title, subTx, body) {
     SEC_META[id] = { title: title, sub: subTx };
@@ -5276,8 +5279,11 @@
 
   function renderSettings() {
     secs = {};
-    sec('company', 'ร้าน / บริษัท', S.company.name + ' · ' + S.company.phone,
-      sub('ข้อมูลบนบิล') +
+    sec('shop', 'ชื่อร้าน', shopName() + ' · มุมซ้ายบน บอท LINE ปฏิทิน',
+      fText('ชื่อร้าน', 'shopName', { ph: S.company.name, note: 'ใช้ที่มุมซ้ายบนของแอป บอท LINE ปฏิทินทีม และหน้าคิวว่าง · ไม่เปลี่ยนตามชื่อบนบิล' }));
+
+    sec('company', 'ข้อมูลบนบิล', S.company.name + ' · ' + S.company.phone,
+      '<p class="set-note">ชื่อ ที่อยู่ เบอร์ ที่พิมพ์บนบิลเท่านั้น · ชื่อร้านในแอปและบอท LINE ตั้งที่ "ชื่อร้าน"</p>' +
       fText('ชื่อบนบิล', 'company.name') +
       fText('ที่อยู่', 'company.address', { area: true, rows: 3 }) +
       '<div class="grid2">' + fText('เบอร์โทร', 'company.phone', { mode: 'tel' }) + fText('เลขประจำตัวผู้เสียภาษี', 'company.taxId', { ph: 'ถ้ามี' }) + '</div>' +
@@ -5285,7 +5291,7 @@
       sub('สำหรับบิลภาษาอังกฤษ') +
       fText('ชื่อบนบิล (English)', 'company.nameEn', { ph: S.company.name }) +
       fText('ที่อยู่ (English)', 'company.addressEn', { area: true, rows: 2, ph: 'ไม่ใส่ จะใช้ที่อยู่ภาษาไทย' }) +
-      sub('ตัวอักษรโลโก้ (ใช้บนบิลเมื่อไม่มีรูปโลโก้)') + '<p class="set-note">มุมซ้ายบนของแอปใช้ "ชื่อบนบิล" ตัวใหญ่สีดำ</p>' +
+      sub('ตัวอักษรโลโก้ (ใช้บนบิลเมื่อไม่มีรูปโลโก้)') +
       '<div class="grid2">' + fText('ตัวหนา', 'company.brandBold') + fText('ตัวบาง', 'company.brandLight') + '</div>');
 
     sec('brand', 'โลโก้และลายเซ็น', S.signer.name,
@@ -5304,7 +5310,7 @@
 
     var ac = appC(), acName = (APP_ACCENTS.filter(function (a) { return a[0].toLowerCase() === ac.accent.toLowerCase(); })[0] || [0, 'สีที่เลือกเอง'])[1];
     sec('appc', 'สีระบบ (แอป)', acName.replace(' (ค่าเริ่มต้น)', '') + ' · ' + ({ auto: 'ตามเครื่อง', light: 'สว่าง', dark: 'มืด' })[S.theme.app] + ' · ทุกเครื่องในร้านใช้สีเดียวกัน',
-      '<div class="appc-demo" aria-hidden="true"><span class="d-bar"><b>' + esc(S.company.name || '') + '</b><i></i><i></i></span><span class="d-body"><span class="d-chip">ปุ่มสีหลัก</span><span class="d-card"><em></em><u></u><u></u></span></span></div>' +
+      '<div class="appc-demo" aria-hidden="true"><span class="d-bar"><b>' + esc(shopName()) + '</b><i></i><i></i></span><span class="d-body"><span class="d-chip">ปุ่มสีหลัก</span><span class="d-card"><em></em><u></u><u></u></span></span></div>' +
       sub('สีหลักของแอป') +
       '<div class="appc-sw">' + APP_ACCENTS.map(function (a) {
         var on = ac.accent.toLowerCase() === a[0].toLowerCase();
@@ -5835,8 +5841,10 @@
       state.items.forEach(function (it) { if (it.service === old) it.service = v; });
     }
     if (/^docs\.\d+\.on$/.test(p) && !v && docList().length === 1) { el.checked = true; toast('ต้องเปิดใช้อย่างน้อย 1 ประเภท'); return; }
+    if (p === 'company.name' && !String(S.shopName || '').trim() && S.company.name && v !== S.company.name) S.shopName = S.company.name;
     setP(S, p, v);
     saveS();
+    if (p === 'company.name' || p === 'shopName') { var shTx = setBody.querySelector('.set-sec[data-sec="shop"] .sec-tx small'); if (shTx) shTx.textContent = shopName() + ' · มุมซ้ายบน บอท LINE ปฏิทิน'; var shIn = setBody.querySelector('[data-p="shopName"]'); if (shIn && shIn !== el) { shIn.value = S.shopName || ''; shIn.placeholder = S.company.name; } }
     var top = el.closest('.set-row');
     if (top && /\.(name|th|t)$/.test(p)) { var b = top.querySelector('.set-row-top b'); if (b) b.textContent = v || '(ไม่มีชื่อ)'; }
     pvFocus = pvLast = p;
@@ -5928,6 +5936,7 @@
       }
       if (did === 'company') {
         confirmBox('ใช้ค่าเริ่มต้น?', 'ชื่อบนบิลกลับเป็น ' + DEFAULTS.company.name + ' และแสดงโลโก้ · ข้อมูลอื่นเหมือนเดิม', 'ใช้ค่าเริ่มต้น', function () {
+          if (!String(S.shopName || '').trim()) S.shopName = S.company.name;
           S.company.name = DEFAULTS.company.name; S.company.nameEn = DEFAULTS.company.nameEn; S.showLogo = true;
           saveS(); applyAll(true); toast('ชื่อบนบิล ' + DEFAULTS.company.name + ' + โลโก้');
         });
@@ -6008,7 +6017,7 @@
   }
   function backup() {
     var data = { app: '33photo-studio', v: 1, at: new Date().toISOString(), settings: S, bill: state, history: hist(), customers: custs(), jobs: jobs() };
-    var name = safeName(S.company.name + ' สำรองข้อมูล ' + todayISO()) + '.json', blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+    var name = safeName(shopName() + ' สำรองข้อมูล ' + todayISO()) + '.json', blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
     var done = function () { lsSet(BKEY, Date.now()); if (!$('settings').hidden) renderSettings(); if (page === 'home') renderHome(); toast('สำรองข้อมูลแล้ว'); };
     var f = null; try { f = new File([blob], name, { type: 'application/json' }); } catch (e) {}
     if ((isIOS() || standalone()) && f && canShareFile([f])) {
@@ -6431,7 +6440,7 @@
     var up = live.filter(function (j) { return j.evDate && j.evDate >= today && j.status !== 'done'; }).sort(byDate);
     var week = up.filter(function (j) { return dayDiff(j.evDate) <= 7; }).length;
     var hr = new Date().getHours(), greet = hr < 5 ? 'ดึกแล้วนะ' : hr < 12 ? 'อรุณสวัสดิ์' : hr < 17 ? 'สวัสดีตอนบ่าย' : hr < 20 ? 'สวัสดีตอนเย็น' : 'สวัสดีตอนค่ำ';
-    var who = meRaw() || S.company.name || '';
+    var who = meRaw() || shopName();
     $('homeHello').innerHTML = '<span class="hello-g">' + esc(greet) + '</span>' + (who ? ' <span class="hello-who">' + esc(who) + '</span>' : '');
     $('homeToday').innerHTML = hico(hr >= 6 && hr < 18 ? 'sun' : 'moon', 14) + '<span>วัน' + esc(eventDate(today, false).replace(/^วัน/, '').replace(/ \d{4}$/, '')) + '</span>';
     var nT = live.filter(function (j) { return j.evDate === today; }).length, nM = live.filter(function (j) { return j.evDate === addDaysISO(today, 1); }).length;
@@ -7767,7 +7776,7 @@
       '</section>';
     html += '<section class="card cp-team">' + cpHead('phone', 'var(--hl)', 'ปฏิทินงานในมือถือทีม');
     if (u) {
-      var calName = '📸 งาน ' + (S.company.name || 'ร้าน');
+      var calName = '📸 งาน ' + (shopName() || 'ร้าน');
       var here = isIOS() ? 'ios' : isAndroid() ? 'and' : /Macintosh/.test(navigator.userAgent || '') ? 'mac' : 'pc';
       var dv = function (id, ic, title, sub, how, attrs) {
         return '<div class="cp-dv' + (id === here ? ' here' : '') + '"><a class="btn' + (id === here ? ' primary' : '') + '" ' + attrs + '>' + cpSvg(ic, 22) +
@@ -7800,7 +7809,7 @@
     if (e.target.closest('#calByUrl')) { copyText(calFeed()).then(function (ok) { toast(ok ? '📋 คัดลอกลิงก์แล้ว วางในช่อง "URL ของปฏิทิน" แล้วกด เพิ่มปฏิทิน' : 'คัดลอกไม่ได้ ใช้ปุ่ม คัดลอกลิงก์ปฏิทิน แทน'); }); return; }
     if (e.target.closest('#avCopy')) { copyText(availPage()).then(function (ok) { toast(ok ? 'คัดลอกลิงก์เช็กคิวว่างแล้ว' : 'คัดลอกไม่ได้'); }); return; }
     if (e.target.closest('#avShare')) {
-      var u = availPage(), tx = 'เช็กคิวว่าง ' + (S.company.name || '') + ' ดูวันว่างแล้วทักจองได้เลยครับ';
+      var u = availPage(), tx = 'เช็กคิวว่าง ' + shopName() + ' ดูวันว่างแล้วทักจองได้เลยครับ';
       if (navigator.share) navigator.share({ title: 'เช็กคิวว่าง', text: tx, url: u }).catch(function () {});
       else copyText(tx + '\n' + u).then(function (ok) { toast(ok ? 'คัดลอกข้อความพร้อมลิงก์แล้ว วางในแชตลูกค้าได้เลย' : 'คัดลอกไม่ได้'); });
       return;
@@ -7869,7 +7878,7 @@
   function cloudFile(path) { return ghReq('GET', '/contents/' + String(path).split('/').map(encodeURIComponent).join('/'), null, true).then(function (tx) { var d = JSON.parse(tx); if (!bkCheck(d)) throw new Error('ไฟล์สำรองไม่ถูกต้อง'); return d; }); }
   function cloudGet(path, label) {
     cloudFile(path).then(function (d) {
-      download(new Blob([JSON.stringify(d)], { type: 'application/json' }), safeName(S.company.name + ' สำรองข้อมูล ' + (label || '')) + '.json');
+      download(new Blob([JSON.stringify(d)], { type: 'application/json' }), safeName(shopName() + ' สำรองข้อมูล ' + (label || '')) + '.json');
       toast('ดาวน์โหลดไฟล์สำรองแล้ว');
     }, function (e) { toast('❌ เปิดไฟล์สำรองไม่ได้ ' + (e && e.message || ''), 'err'); });
   }
@@ -8381,8 +8390,8 @@
     if (b.id === 'devNext') { renewInvite(false, devMax); return; }
     if (b.hasAttribute('data-role')) { devRoleSel = b.getAttribute('data-role'); if (INV && $('devQr')) renderInvite(); else { Array.prototype.forEach.call($('devRole').children, function (x) { x.setAttribute('aria-pressed', String(x === b)); }); $('devRoleHint').textContent = ROLE_HINT[devRoleSel] || ''; } }
     if (b.id === 'devCopy') copyText($('devLink').value).then(function (ok) { toast(ok === false ? 'คัดลอกไม่ได้ ลองกด "แชร์" แทน' : 'คัดลอกลิงก์แล้ว: วางส่งให้พนักงานได้เลย'); });
-    if (b.id === 'devShare') navigator.share({ title: 'เข้าร่วม ' + S.company.name + ' Studio', text: 'กดลิงก์นี้แล้วใส่ชื่อเล่นกับรหัสร้าน', url: $('devLink').value }).catch(function () {});
-    if (b.id === 'devLine') { var tx = 'เข้าร่วมแอป ' + S.company.name + ' Studio 📸\nกดลิงก์แล้วใส่ชื่อเล่นกับรหัสร้าน (ลิงก์ใช้ได้ 24 ชม.)\n' + $('devLink').value; copyText(tx); window.open('https://line.me/R/share?text=' + encodeURIComponent(tx), '_blank', 'noopener'); }
+    if (b.id === 'devShare') navigator.share({ title: 'เข้าร่วม ' + shopName() + ' Studio', text: 'กดลิงก์นี้แล้วใส่ชื่อเล่นกับรหัสร้าน', url: $('devLink').value }).catch(function () {});
+    if (b.id === 'devLine') { var tx = 'เข้าร่วมแอป ' + shopName() + ' Studio 📸\nกดลิงก์แล้วใส่ชื่อเล่นกับรหัสร้าน (ลิงก์ใช้ได้ 24 ชม.)\n' + $('devLink').value; copyText(tx); window.open('https://line.me/R/share?text=' + encodeURIComponent(tx), '_blank', 'noopener'); }
     if (b.id === 'devRenew') { confirmBox('สร้างลิงก์ใหม่?', 'QR เดิมจะใช้ไม่ได้ · คนที่เข้าแล้วใช้ต่อได้', 'สร้างลิงก์ใหม่', function () { renewInvite(true); }); return; }
     if (b.id === 'devReset') confirmBox('ตั้งรหัสร้านใหม่?', 'QR และลิงก์เดิมจะใช้ไม่ได้ เครื่องที่เชื่อมไว้แล้วใช้งานต่อได้ตามปกติ', 'ตั้งรหัสใหม่', function () { var dv = devInfo(); delete dv.shopCode; rawSet(DKEY, dv); renderInviteSetup(false); });
   });
@@ -8793,7 +8802,7 @@
     var near = live.filter(function (j) { return j.evDate && j.evDate >= today && j.evDate <= end; });
     var d = new Date();
     return {
-      jobs: live, today: today, shop: (S.company && S.company.name) || 'ทีมงาน', link: location.protocol === 'https:' ? location.origin + location.pathname : 'https://example.com/',
+      jobs: live, today: today, shop: shopName() || 'ทีมงาน', link: location.protocol === 'https:' ? location.origin + location.pathname : 'https://example.com/',
       now: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), offs: [], icons: 'lc/', kindsOf: kindsOf,
       todo: {
         deliv: c.deliv ? live.filter(function (j) { return j.deliv && j.deliv.due && j.deliv.stage !== 'sent' && j.deliv.due <= end; }).length : 0,
@@ -8826,7 +8835,7 @@
   }
   function lbPreviewText() {
     var c = lineCfg(), d = new Date(); d.setDate(d.getDate() + 2);
-    var iso = isoOf(d), p = isoParts(iso), shop = (S.company && S.company.name) || 'ทีมงาน';
+    var iso = isoOf(d), p = isoParts(iso), shop = shopName() || 'ทีมงาน';
     var job = { 'งาน': 'งานแต่ง · คุณเอ', 'ชื่องาน': 'งานแต่ง', 'ลูกค้า': 'คุณเอ', 'วัน': ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'][d.getDay()] + ' ' + p.d + ' ' + MSHORT[p.m - 1] + ' ' + String(p.y + 543).slice(2),
       'เวลา': '10:00–14:00 น.', 'สถานที่': c.showVenue ? 'โรงแรมเอ ห้องบอลรูม' : '', 'ทีม': c.showTeam ? (staffNames().slice(0, 2).join(', ') || 'ปีโป้') : '',
       'เบอร์': c.showPhone ? '081 234 5678' : '', 'หมายเหตุ': c.showNote ? 'เอาโดรนไปด้วย' : '', 'สถานะ': '', 'คนเพิ่ม': c.showBy ? meName() : '' };
@@ -9520,7 +9529,7 @@
       }).join('') + '</div>';
     }).join('');
     tiles = connHTML() + tiles;
-    return '<div class="set-over" id="setOver"><div class="so-hello"><span class="big">' + (c[0] === c[1] ? '🎉' : '⚙️') + '</span><span><b>ตั้งค่าร้าน ' + esc(S.company.name || '') + '</b><span>' +
+    return '<div class="set-over" id="setOver"><div class="so-hello"><span class="big">' + (c[0] === c[1] ? '🎉' : '⚙️') + '</span><span><b>ตั้งค่าร้าน ' + esc(shopName()) + '</b><span>' +
       (c[0] === c[1] ? 'ตั้งค่าครบแล้ว เลือกหมวดที่ต้องการแก้ได้เลย' : 'เหลืออีก ' + (c[1] - c[0]) + ' ข้อจะพร้อมใช้งานเต็มที่ · ' + (isWide() ? 'เลือกหมวดจากเมนูซ้ายหรือการ์ดด้านล่าง' : 'แตะหมวดด้านล่างเพื่อแก้')) + '</span></span></div>' + setupHTML() + tiles + verHTML() + '</div>';
   }
   // which version this device runs, whether a newer one exists, and what each update brought
@@ -9819,7 +9828,7 @@
   }
   function checkKicked() {
     if (!syncOn() || !kickedIds()[devId()]) return false;
-    var shop = S.company.name || 'ร้าน', name = meRaw();
+    var shop = shopName() || 'ร้าน', name = meRaw();
     KICKED = true; SY = { sha: {}, base: {}, dirty: {} }; clearTimeout(pushT);
     [SKEY, KEY, HKEY, CKEY, BKEY, JKEY, PKEY, YKEY, UKEY, TKEY, DKEY, 'bill33suite.mine', 'bill33suite.trash'].forEach(function (k) { localStorage.removeItem(k); });
     try { localStorage.setItem('bill33suite.kickedMsg', JSON.stringify({ shop: shop, name: name, at: Date.now() })); } catch (e) {}
@@ -9856,9 +9865,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '99c597c7360d';
+  var BUILD = '95e9b2e191a0';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":18,"d":"2026-12-09","log":[{"n":4,"d":"2026-12-08","note":"ปุ่มข้างช่องชื่อลูกค้าเปลี่ยนเป็น \"× ล้าง\" ชัดเจนขึ้น · ขึ้นเฉพาะตอนมีข้อมูลลูกค้า กดแล้วล้างเพื่อกรอกลูกค้าคนใหม่"},{"n":5,"d":"2026-12-08","note":"เมนูด้านบนใหม่ สวยขึ้น · หน้าปฏิทินรวมเหลือ 2 การ์ด ใช้ง่ายขึ้น · ทีมงาน: ตั้งชื่อและจำนวนทีมเองได้ ไม่ต้องตามบิล · เห็นใครออนไลน์ (เขียว) / ออฟไลน์ (แดง) · แยกหมวด ทีมงาน กับ การส่งงาน · สำรองออนไลน์ได้ทันทีด้วยปุ่มเดียว · หมวดลบข้อมูลต้องใส่รหัส 8 หลัก ใส่ผิดแจ้งเตือนทีม · หน้าข้อมูลออนไลน์ (GitHub) เห็นเฉพาะ 👑 แอดมินหลัก"},{"n":6,"d":"2026-12-08","note":"เอาช่องทีมงานออกจากหน้ารายละเอียดงาน"},{"n":7,"d":"2026-12-08","note":"ใบเสนอราคาและบิลเงินสด ไม่สร้างงานเองแล้ว · ถ้าจะลงงาน กดปุ่ม + ลงเป็นงาน ในหน้าบิล"},{"n":8,"d":"2026-12-08","note":"เมนูด้านบนแบบใหม่ สวยและสะอาดขึ้น · กราฟรายได้ย้ายไปหน้ารายงานที่เดียว · งานที่ยังรอยืนยัน ไม่นับเป็นงานและรายได้ (แยกนับเป็น รอยืนยัน)"},{"n":9,"d":"2026-12-08","note":"ซิงค์เร็วขึ้นมาก: ดึงข้อมูลทุกไฟล์พร้อมกัน · ดึงเวอร์ชันล่าสุดตรงๆ ไม่ต้องรอแคช GitHub ~1 นาที · เช็กของใหม่ทุก 5 วินาที"},{"n":10,"d":"2026-12-08","note":"เอาสรุปยอดออกจากหน้าหลัก (ดูได้ที่หน้ารายงาน) · หน้าเช็กคิวว่างของลูกค้าแบบใหม่ สบายตา บอกจำนวนวันว่างในเดือน แตะวันแล้วเห็นชัดว่าว่างไหม"},{"n":11,"d":"2026-12-08","note":"สิทธิ์เข้าร้าน 4 ระดับ: 👑 แอดมิน (คนเดียว ใช้ได้ทุกอย่าง) · เจ้าของร้าน (ทุกอย่าง ยกเว้นเก็บข้อมูล GitHub) · ไม่มีตั้งค่า · ดูได้แค่ตาราง"},{"n":12,"d":"2026-12-09","note":"แชร์บิลเข้า LINE ไม่มีลิงก์ blob: แปลกๆ ติดไปด้วยแล้ว"},{"n":13,"d":"2026-12-09","note":"iPhone: ปุ่มบันทึก PDF/รูป เปิดหน้าแชร์แทน · แชร์เข้า LINE ไม่มีลิงก์ blob: ติดไปแล้ว"},{"n":14,"d":"2026-12-09","note":"ล็อกบิล: ถ้ามีคนเปิดแก้บิลอยู่ อีกเครื่องแก้ไม่ได้ชั่วคราว (ดูและส่งไฟล์ได้) · ปลดล็อกเองเมื่อออกจากบิล หรือ 3 นาทีถ้าปิดแอป"},{"n":15,"d":"2026-12-09","note":"จองเลขบิลออนไลน์: 2 เครื่องเริ่มบิลใหม่พร้อมกันจะไม่ได้เลขซ้ำ · หน้าบิลบอกสถานะ ขึ้นออนไลน์แล้ว / ยังไม่บันทึก / ไม่มีเน็ต"},{"n":16,"d":"2026-12-09","note":"หน้าบิลและประวัติบิลบอกว่า 🔒 บิลไหนกำลังแก้โดยใคร"},{"n":17,"d":"2026-12-09","note":"ล็อกงาน: ถ้ามีคนเปิดรายละเอียดงานหรือหน้ารับเงินอยู่ อีกเครื่องแก้และรับเงินงานนั้นไม่ได้ชั่วคราว · หน้างานบอก 🔒 กำลังแก้โดยใคร"},{"n":18,"d":"2026-12-09","note":"ป้าย 🔒 กำลังแก้ เห็นชัดขึ้น (แถบส้ม + ขอบส้มทั้งแถว)"}]}, LATEST = null;
+  var VER = {"n":19,"d":"2026-12-09","log":[{"n":5,"d":"2026-12-08","note":"เมนูด้านบนใหม่ สวยขึ้น · หน้าปฏิทินรวมเหลือ 2 การ์ด ใช้ง่ายขึ้น · ทีมงาน: ตั้งชื่อและจำนวนทีมเองได้ ไม่ต้องตามบิล · เห็นใครออนไลน์ (เขียว) / ออฟไลน์ (แดง) · แยกหมวด ทีมงาน กับ การส่งงาน · สำรองออนไลน์ได้ทันทีด้วยปุ่มเดียว · หมวดลบข้อมูลต้องใส่รหัส 8 หลัก ใส่ผิดแจ้งเตือนทีม · หน้าข้อมูลออนไลน์ (GitHub) เห็นเฉพาะ 👑 แอดมินหลัก"},{"n":6,"d":"2026-12-08","note":"เอาช่องทีมงานออกจากหน้ารายละเอียดงาน"},{"n":7,"d":"2026-12-08","note":"ใบเสนอราคาและบิลเงินสด ไม่สร้างงานเองแล้ว · ถ้าจะลงงาน กดปุ่ม + ลงเป็นงาน ในหน้าบิล"},{"n":8,"d":"2026-12-08","note":"เมนูด้านบนแบบใหม่ สวยและสะอาดขึ้น · กราฟรายได้ย้ายไปหน้ารายงานที่เดียว · งานที่ยังรอยืนยัน ไม่นับเป็นงานและรายได้ (แยกนับเป็น รอยืนยัน)"},{"n":9,"d":"2026-12-08","note":"ซิงค์เร็วขึ้นมาก: ดึงข้อมูลทุกไฟล์พร้อมกัน · ดึงเวอร์ชันล่าสุดตรงๆ ไม่ต้องรอแคช GitHub ~1 นาที · เช็กของใหม่ทุก 5 วินาที"},{"n":10,"d":"2026-12-08","note":"เอาสรุปยอดออกจากหน้าหลัก (ดูได้ที่หน้ารายงาน) · หน้าเช็กคิวว่างของลูกค้าแบบใหม่ สบายตา บอกจำนวนวันว่างในเดือน แตะวันแล้วเห็นชัดว่าว่างไหม"},{"n":11,"d":"2026-12-08","note":"สิทธิ์เข้าร้าน 4 ระดับ: 👑 แอดมิน (คนเดียว ใช้ได้ทุกอย่าง) · เจ้าของร้าน (ทุกอย่าง ยกเว้นเก็บข้อมูล GitHub) · ไม่มีตั้งค่า · ดูได้แค่ตาราง"},{"n":12,"d":"2026-12-09","note":"แชร์บิลเข้า LINE ไม่มีลิงก์ blob: แปลกๆ ติดไปด้วยแล้ว"},{"n":13,"d":"2026-12-09","note":"iPhone: ปุ่มบันทึก PDF/รูป เปิดหน้าแชร์แทน · แชร์เข้า LINE ไม่มีลิงก์ blob: ติดไปแล้ว"},{"n":14,"d":"2026-12-09","note":"ล็อกบิล: ถ้ามีคนเปิดแก้บิลอยู่ อีกเครื่องแก้ไม่ได้ชั่วคราว (ดูและส่งไฟล์ได้) · ปลดล็อกเองเมื่อออกจากบิล หรือ 3 นาทีถ้าปิดแอป"},{"n":15,"d":"2026-12-09","note":"จองเลขบิลออนไลน์: 2 เครื่องเริ่มบิลใหม่พร้อมกันจะไม่ได้เลขซ้ำ · หน้าบิลบอกสถานะ ขึ้นออนไลน์แล้ว / ยังไม่บันทึก / ไม่มีเน็ต"},{"n":16,"d":"2026-12-09","note":"หน้าบิลและประวัติบิลบอกว่า 🔒 บิลไหนกำลังแก้โดยใคร"},{"n":17,"d":"2026-12-09","note":"ล็อกงาน: ถ้ามีคนเปิดรายละเอียดงานหรือหน้ารับเงินอยู่ อีกเครื่องแก้และรับเงินงานนั้นไม่ได้ชั่วคราว · หน้างานบอก 🔒 กำลังแก้โดยใคร"},{"n":18,"d":"2026-12-09","note":"ป้าย 🔒 กำลังแก้ เห็นชัดขึ้น (แถบส้ม + ขอบส้มทั้งแถว)"},{"n":19,"d":"2026-12-09","note":"แยกชื่อร้านออกจากชื่อบนบิล · ย้ายโลโก้/ลายเซ็น/สีบิลไปหมวดบิล · ป้ายล็อกสีอ่อนลง"}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
@@ -10145,7 +10154,7 @@
     if (who && !/^(คุณ|นาย|นาง|น\.ส\.|ดร\.|บริษัท|หจก|ห้าง|ร้าน|โรงแรม|โรงเรียน|มูลนิธิ|สมาคม|มหาวิทยาลัย)/.test(who)) who = 'คุณ' + who;
     var dueBy = d && !d.done ? thaiShort(d.due) : j.evDate ? thaiShort(addDaysISO(j.evDate, delivDaysN())) : '';
     var out = {
-      customer: who, company: S.company.name, job: j.title || 'ของคุณ', date: j.evDate ? eventDate(j.evDate, false) : '', time: eventTime(j),
+      customer: who, company: shopName(), job: j.title || 'ของคุณ', date: j.evDate ? eventDate(j.evDate, false) : '', time: eventTime(j),
       venue: String(j.evVenue || '').trim(), total: m.total ? money(m.total) : '', paid: m.paid ? money(m.paid) : '', due: m.total ? money(m.due) : '',
       link: String((j.deliv && j.deliv.link) || '').trim(), deliverBy: dueBy, phone: S.company.phone, no: '', deposit: '', validUntil: ''
     };
@@ -10229,7 +10238,7 @@
       return '• ' + sv.name + ' — ' + pr + (String(sv.hours || '').trim() ? ' (' + sv.hours + ' ชม.)' : '');
     }).join('\n');
   }
-  function sellVals() { return { company: S.company.name, phone: S.company.phone, list: sellPrices(), availLink: typeof availPage === 'function' ? availPage() : '' }; }
+  function sellVals() { return { company: shopName(), phone: S.company.phone, list: sellPrices(), availLink: typeof availPage === 'function' ? availPage() : '' }; }
   var OLD_FORM = 'สวัสดีครับ ขอบคุณที่สนใจ {company} 🙏\nรบกวนกรอกรายละเอียดด้านล่าง แล้วส่งกลับมาเพื่อจองคิวนะครับ\n\nชื่อ-นามสกุล :\nเบอร์โทร :\nชื่องาน / ประเภทงาน :\nวันงาน :\nเวลา (เริ่ม-จบ) :\nสถานที่จัดงาน :\nลิงก์ Google Maps :\nบริการที่สนใจ :\nจำนวนแขก (โดยประมาณ) :\nหมายเหตุเพิ่มเติม :';
   var OLD_FORM3 = 'สวัสดีครับ ขอบคุณที่สนใจ {company} 🙏\nรบกวนกรอกรายละเอียดด้านล่าง แล้วส่งกลับมาเพื่อจองคิวนะครับ\n\nชื่อลูกค้า :\nเบอร์โทร :\nชื่องาน :\nวันงาน Ex. 01/01/2569 :\nเวลา (เริ่ม-จบ) :\nสถานที่จัดงาน :\nลิงก์ Google Maps :\nบริการที่สนใจ :\nหมายเหตุเพิ่มเติม :';
   var OLD_FORM2 = 'สวัสดีครับ ขอบคุณที่สนใจ {company} 🙏\nรบกวนกรอกรายละเอียดด้านล่าง แล้วส่งกลับมาเพื่อจองคิวนะครับ\n\nชื่อลูกค้า :\nเบอร์โทร :\nชื่องาน / ประเภทงาน :\nวันงาน Ex. 01/01/2569 :\nเวลา (เริ่ม-จบ) :\nสถานที่จัดงาน :\nลิงก์ Google Maps :\nบริการที่สนใจ :\nหมายเหตุเพิ่มเติม :';
@@ -10523,7 +10532,7 @@
   function csvRow(a) { return a.map(csvCell).join(','); }
   function reportCSV(y) {
     var R = yearReport(y), L = [], be = y + 543;
-    L.push(csvRow(['รายงานรายได้ ' + (S.company.name || '') + ' ปี ' + be]));
+    L.push(csvRow(['รายงานรายได้ ' + shopName() + ' ปี ' + be]));
     L.push(csvRow(['ออกรายงานวันที่ ' + todayISO()]));
     L.push('');
     L.push(csvRow(['สรุปรายเดือน']));
@@ -10541,7 +10550,7 @@
     return '\ufeff' + L.join('\r\n');
   }
   $('repXls').addEventListener('click', function () {
-    download(new Blob([reportCSV(repY)], { type: 'text/csv;charset=utf-8' }), 'รายงานรายได้-' + String(S.company.name || '33PHOTO').replace(/[\\/:*?"<>|]/g, '') + '-' + (repY + 543) + '.csv');
+    download(new Blob([reportCSV(repY)], { type: 'text/csv;charset=utf-8' }), 'รายงานรายได้-' + String(shopName() || '33PHOTO').replace(/[\\/:*?"<>|]/g, '') + '-' + (repY + 543) + '.csv');
     toast('ดาวน์โหลดรายงานแล้ว: เปิดด้วย Excel หรือ Google Sheets ได้เลย');
   });
 
