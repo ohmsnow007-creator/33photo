@@ -1001,6 +1001,8 @@
   .job-link select { flex: 1; min-width: 0; }
   .job-link .btn { flex: none; padding: 0 12px; }
   /* unfinished bills: status row on the form, notice on home / bill page */
+  .lock-bar { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #fff4e0; color: #7a4a00; border: 1px solid #f0c987; font-size: 15px; line-height: 1.5; }
+  body.bill-locked #panel-form .bill-head, body.bill-locked #panel-form .bill-steps, body.bill-locked #pkgWrap, body.bill-locked #panel-form .bill-top, body.bill-locked #panel-form .card.step { pointer-events: none; opacity: .55; }
   .draft-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 10px; }
   .draft-row .dr-t { flex: 1; min-width: 0; font-size: 0.84rem; color: var(--muted); }
   .draft-row .dr-t b { color: #b35c00; font-weight: 600; }
@@ -2522,6 +2524,7 @@
   </nav>
 
   <div class="form-col tab-active" id="panel-form" role="tabpanel" aria-labelledby="tab-form">
+    <div class="lock-bar" id="lockBar" role="status" hidden></div>
     <section class="card draft-card" id="draftBill" hidden></section>
     <div class="bill-head">
       <div class="seg" id="docSeg" role="group" aria-label="ประเภทเอกสาร"></div>
@@ -3719,7 +3722,13 @@
   }
   // The draft remembers which history entry it belongs to (state.hid). A same-numbered bill made on
   // another device is never overwritten: this one is kept as its own entry and the clash is reported.
+  function lockedNow() {
+    var lk = lockHolder(state.hid);
+    if (lk) toast('🔒 ' + (lk.by || 'อีกเครื่อง') + ' กำลังแก้บิลนี้อยู่ · บันทึกไม่ได้ตอนนี้');
+    return !!lk;
+  }
   function recordHistory() {
+    if (lockedNow()) return;
     var arr = hist(), no = curNo(), i = -1, me = devId(), clash = null;
     if (state.hid) for (var q = 0; q < arr.length; q++) if (arr[q].id === state.hid) { i = q; break; }
     if (i < 0) for (var k = 0; k < arr.length; k++) {
@@ -4077,6 +4086,7 @@
   $('payEdit').addEventListener('click', askPay);
 
   function fillForm() {
+    setTimeout(lockTick, 0);
     simple.forEach(function (id) { $(id).value = state[id] || ''; });
     $('vat').checked = !!state.vat;
     $('showPay').checked = state.showPay !== false;
@@ -5431,7 +5441,7 @@
       '<div class="tm-legend"><span><i class="pdot on"></i>ออนไลน์</span><span><i class="pdot off"></i>ออฟไลน์</span></div>' +
       '<div class="job-link tm-add"><input id="stNew" type="text" autocomplete="off" placeholder="เพิ่มชื่อ เช่น น้องเบล"><button class="btn primary" type="button" id="stAdd">เพิ่ม</button></div>' +
       (stf.length ? '<div class="tm-list">' + stf.slice().sort(function (x, y) { return (presenceOf(y).on ? 1 : 0) - (presenceOf(x).on ? 1 : 0); }).map(function (n) {
-        var kk = kickedIds(), devs = teamRaw().filter(function (x) { return x.name === n && !x.hide && !kk[x.id] && !/^[nkrw]:/.test(x.id); });
+        var kk = kickedIds(), devs = teamRaw().filter(function (x) { return x.name === n && !x.hide && !kk[x.id] && !/^[nkrwl]:/.test(x.id); });
         var pr = presenceOf(n);
         var info = devs.length ? (pr.on ? 'ออนไลน์อยู่' : pr.last ? 'ออฟไลน์ · ล่าสุด ' + ago(pr.last) : 'ออฟไลน์') + ' · ' + devs.length + ' เครื่อง' : 'ยังไม่ได้เชื่อมเครื่อง (เพิ่มชื่อเอง)';
         return '<div class="tm-block' + (pr.on ? ' is-on' : '') + '"><div class="tm-row"><span class="av">' + esc(n.replace(/^(พี่|น้อง|คุณ)/, '').slice(0, 1) || '?') + '<i class="pdot ' + (pr.on ? 'on' : 'off') + '" aria-label="' + (pr.on ? 'ออนไลน์' : 'ออฟไลน์') + '"></i></span><span class="grow"><b>' + esc(n) + (n === meRaw() ? ' (ฉัน)' : '') + crownTag(n) + '</b><small class="' + (pr.on ? 'is-on' : 'is-off') + '">' + esc(info) + '</small></span><button type="button" class="x" data-stdel="' + esc(n) + '" title="เอาชื่อออกจากรายชื่อทีมงาน" aria-label="ลบชื่อ ' + esc(n) + '">×</button></div>' +
@@ -6197,6 +6207,7 @@
     if (p === 'jobs') renderJobs();
     if (p === 'report') renderReport();
     if (p === 'cal') renderCalPage();
+    setTimeout(lockTick, 0);
     if (p === 'bill') { setBillStart(false); renderJobSel(); updateEvHint(); draw(); renderDrafts(); setTimeout(fitPreview, 30); setTimeout(growAll, 0); }
     window.scrollTo(0, 0);
   }
@@ -7308,6 +7319,7 @@
     toast('บันทึก' + curDoc().th + ' ' + curNo() + ' แล้ว (ยังไม่เสร็จ) · กลับมากรอกต่อได้จากหน้าแรก');
   }
   function finishDraft() {
+    if (lockedNow()) return;
     delete state.draft;
     var arr = hist(), ch = false;
     arr.forEach(function (h) { if (h.id === state.hid && h.draft) { delete h.draft; if (h.state) delete h.state.draft; h.ts = Date.now(); ch = true; } });
@@ -7954,6 +7966,7 @@
       var changed = JSON.stringify(val) !== JSON.stringify(local);
       if (changed && name === 'jobs' && !first) noteJobChanges(Array.isArray(local) ? local : [], val);
       if (changed && name === 'history' && !first) noteBillChanges(Array.isArray(local) ? local : [], val);
+      if (changed && name === 'team') setTimeout(lockTick, 0);
       if (changed && name === 'team' && !first) { noteTeamJoins(Array.isArray(local) ? local : [], val); noteTeamAlerts(Array.isArray(local) ? local : [], val); }
       if (changed) rawSet(SYNC_KEYS[name], val);
       sySave();
@@ -9631,13 +9644,58 @@
   function devOnline(x) { return !!(x && x.seen && Date.now() - x.seen < ONLINE_FOR) || (x && x.id === devId() && !document.hidden); }
   function presenceOf(name) {
     var kk = kickedIds(), last = 0, on = false;
-    teamRaw().forEach(function (x) { if (!x || x.name !== name || x.hide || kk[x.id] || /^[nkrw]:/.test(x.id) || !x.dev) return; last = Math.max(last, x.seen || 0); if (devOnline(x)) on = true; });
+    teamRaw().forEach(function (x) { if (!x || x.name !== name || x.hide || kk[x.id] || /^[nkrwl]:/.test(x.id) || !x.dev) return; last = Math.max(last, x.seen || 0); if (devOnline(x)) on = true; });
     return { on: on, last: last };
   }
   // heartbeat: while the app is open, keep this device marked online (one small team.json write every 10 min at most)
   setInterval(function () { if (syncOn() && !document.hidden && meRaw() && ensureStaff()) refreshPagesSoft(); }, 3 * 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && syncOn() && meRaw()) setTimeout(function () { ensureStaff(); }, 1500); });
   function refreshPagesSoft() { if (!$('settings').hidden && curSec === 'staff') { openSecs = { staff: true }; renderSettings(); } }
+
+  // ---------- bill edit lock: one device at a time edits a saved bill ----------
+  // Each device keeps one hidden team.json entry ('l:<device id>') naming the bill it has open on the bill page. It is refreshed
+  // about every minute and runs out 3 minutes after the last refresh (app closed, phone locked). If two devices open the same bill
+  // at once, the one that opened it first keeps it. The other sees the bill read-only and gets the latest copy when it is free.
+  var LOCK_FOR = 3 * 60000, LOCK_EVERY = 60000, billLockOn = '', lockTs = 0;
+  function lockId() { return 'l:' + devId(); }
+  function lockMine() { return teamRaw().filter(function (e) { return e && e.id === lockId(); })[0] || null; }
+  function lockBefore(a, b) { return (a.since || 0) < (b.since || 0) || ((a.since || 0) === (b.since || 0) && a.id < b.id); }
+  function lockHolder(hid) {
+    if (!hid || !syncOn()) return null;
+    var now = Date.now(), mine = lockMine(), kk = kickedIds(), best = null;
+    teamRaw().forEach(function (e) {
+      if (!e || e.lock !== hid || e.id === lockId() || !(e.until > now) || kk[e.byId]) return;
+      if (!best || lockBefore(e, best)) best = e;
+    });
+    if (best && mine && mine.lock === hid && mine.until > now && lockBefore(mine, best)) return null;
+    return best;
+  }
+  function lockEditing() { return page === 'bill' && !document.hidden && state.hid && hist().some(function (h) { return h.id === state.hid; }) ? state.hid : ''; }
+  function lockTick() {
+    if (!syncOn() || viewOnly() || !meRaw()) { lockUI(null, ''); return; }
+    var hid = lockEditing(), other = hid ? lockHolder(hid) : null, mine = lockMine(), now = Date.now();
+    if (hid && !other) {
+      if (!mine || mine.lock !== hid || !(mine.until > now)) teamPut(lockId(), '', true, { lock: hid, byId: devId(), by: meName(), since: now, until: now + LOCK_FOR });
+      else if (mine.until - now < LOCK_FOR - LOCK_EVERY + 5000) teamPut(lockId(), '', true, { until: now + LOCK_FOR });
+    } else if (mine && mine.until > now) teamPut(lockId(), '', true, { lock: '', until: 0 });
+    lockUI(other, hid);
+  }
+  function lockUI(o, hid) {
+    var was = billLockOn, h = hid ? hist().filter(function (x) { return x.id === hid; })[0] : null;
+    billLockOn = o ? hid : '';
+    document.body.classList.toggle('bill-locked', !!o);
+    var b = $('lockBar'); if (b) { b.hidden = !o; if (o) b.innerHTML = '🔒 <b>' + esc(o.by || 'อีกเครื่อง') + '</b> กำลังแก้บิลนี้อยู่ · แก้ไม่ได้ชั่วคราว (ดูและส่งไฟล์ได้) · พอแก้เสร็จ บิลล่าสุดจะขึ้นให้เอง'; }
+    // while locked, and when it frees up, show the other device's latest saved copy
+    if (h && h.state && (o || was === hid) && (h.ts || 0) !== lockTs) {
+      lockTs = h.ts || 0;
+      state = sane(clone(h.state)); state.jobId = jobIdOf(h); state.hid = h.id; persist();
+      fillForm(); draw();
+      if (!o && hid && was === hid) toast('แก้บิลนี้ได้แล้ว · เปิดฉบับล่าสุดให้แล้ว');
+    } else if (!o && hid && was === hid) toast('แก้บิลนี้ได้แล้ว');
+    if (!o && was !== hid) lockTs = h ? h.ts || 0 : 0;
+  }
+  setInterval(function () { if (syncOn()) lockTick(); }, 20000);
+  document.addEventListener('visibilitychange', function () { if (syncOn()) lockTick(); });
 
   // wrong 8-digit wipe code → a hidden team entry every device sees ('w:<id>', name '' so it never touches the staff list)
   function wipeAlert() { teamPut('w:' + uid() + uid(), '', true, { alert: 'wipe', by: meName(), byId: devId(), dev: device(), when: Date.now() }); }
@@ -9681,7 +9739,7 @@
   function noteTeamJoins(oldArr, newArr) {
     var had = {}; oldArr.forEach(function (e) { if (e && e.id) had[e.id] = 1; });
     newArr.forEach(function (e) {
-      if (!e || !e.id || had[e.id] || /^[nkrw]:/.test(e.id) || e.id === devId() || e.hide) return;
+      if (!e || !e.id || had[e.id] || /^[nkrwl]:/.test(e.id) || e.id === devId() || e.hide) return;
       setTimeout(function () { toast('👋 ' + e.name + ' เข้าร้านแล้ว: ' + (e.dev || 'เครื่องใหม่')); }, 300);
     });
   }
@@ -9705,9 +9763,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'df5d9a3380be';
+  var BUILD = '17908c26d109';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":13,"d":"2026-12-09","log":[{"n":1,"d":"2026-12-08","note":"เริ่มนับเลขเวอร์ชัน · ป๊อปอัพอัปเดตบอกเลขเวอร์ชันและสิ่งที่เปลี่ยน · ดูประวัติการอัปเดตได้ในหน้าตั้งค่า"},{"n":2,"d":"2026-12-08","note":"เพิ่มหมวด \"สีระบบ (แอป)\": เลือกสีหลัก 12 สีหรือเลือกเอง พื้นหลัง 3 แบบ โหมดสว่าง/มืด ซิงค์ทุกเครื่อง · ปุ่มกลับค่าเริ่มต้นขาว-แดง · สีบิลแยกเป็นหมวด \"สีบิล\""},{"n":3,"d":"2026-12-08","note":"ป๊อปอัพอัปเดตแบบใหม่ สวยกว่าเดิม · บอกเวอร์ชันเก่า → ใหม่ และสิ่งที่เปลี่ยนเป็นข้อๆ · แสดงขั้นตอนตอนกำลังอัปเดต · อัปเดตเสร็จมีป๊อปอัพ \"อัปเดตสำเร็จ\" พร้อมพลุ"},{"n":4,"d":"2026-12-08","note":"ปุ่มข้างช่องชื่อลูกค้าเปลี่ยนเป็น \"× ล้าง\" ชัดเจนขึ้น · ขึ้นเฉพาะตอนมีข้อมูลลูกค้า กดแล้วล้างเพื่อกรอกลูกค้าคนใหม่"},{"n":5,"d":"2026-12-08","note":"เมนูด้านบนใหม่ สวยขึ้น · หน้าปฏิทินรวมเหลือ 2 การ์ด ใช้ง่ายขึ้น · ทีมงาน: ตั้งชื่อและจำนวนทีมเองได้ ไม่ต้องตามบิล · เห็นใครออนไลน์ (เขียว) / ออฟไลน์ (แดง) · แยกหมวด ทีมงาน กับ การส่งงาน · สำรองออนไลน์ได้ทันทีด้วยปุ่มเดียว · หมวดลบข้อมูลต้องใส่รหัส 8 หลัก ใส่ผิดแจ้งเตือนทีม · หน้าข้อมูลออนไลน์ (GitHub) เห็นเฉพาะ 👑 แอดมินหลัก"},{"n":6,"d":"2026-12-08","note":"เอาช่องทีมงานออกจากหน้ารายละเอียดงาน"},{"n":7,"d":"2026-12-08","note":"ใบเสนอราคาและบิลเงินสด ไม่สร้างงานเองแล้ว · ถ้าจะลงงาน กดปุ่ม + ลงเป็นงาน ในหน้าบิล"},{"n":8,"d":"2026-12-08","note":"เมนูด้านบนแบบใหม่ สวยและสะอาดขึ้น · กราฟรายได้ย้ายไปหน้ารายงานที่เดียว · งานที่ยังรอยืนยัน ไม่นับเป็นงานและรายได้ (แยกนับเป็น รอยืนยัน)"},{"n":9,"d":"2026-12-08","note":"ซิงค์เร็วขึ้นมาก: ดึงข้อมูลทุกไฟล์พร้อมกัน · ดึงเวอร์ชันล่าสุดตรงๆ ไม่ต้องรอแคช GitHub ~1 นาที · เช็กของใหม่ทุก 5 วินาที"},{"n":10,"d":"2026-12-08","note":"เอาสรุปยอดออกจากหน้าหลัก (ดูได้ที่หน้ารายงาน) · หน้าเช็กคิวว่างของลูกค้าแบบใหม่ สบายตา บอกจำนวนวันว่างในเดือน แตะวันแล้วเห็นชัดว่าว่างไหม"},{"n":11,"d":"2026-12-08","note":"สิทธิ์เข้าร้าน 4 ระดับ: 👑 แอดมิน (คนเดียว ใช้ได้ทุกอย่าง) · เจ้าของร้าน (ทุกอย่าง ยกเว้นเก็บข้อมูล GitHub) · ไม่มีตั้งค่า · ดูได้แค่ตาราง"},{"n":12,"d":"2026-12-09","note":"แชร์บิลเข้า LINE ไม่มีลิงก์ blob: แปลกๆ ติดไปด้วยแล้ว"},{"n":13,"d":"2026-12-09","note":"iPhone: ปุ่มบันทึก PDF/รูป เปิดหน้าแชร์แทน · แชร์เข้า LINE ไม่มีลิงก์ blob: ติดไปแล้ว"}]}, LATEST = null;
+  var VER = {"n":14,"d":"2026-12-09","log":[{"n":1,"d":"2026-12-08","note":"เริ่มนับเลขเวอร์ชัน · ป๊อปอัพอัปเดตบอกเลขเวอร์ชันและสิ่งที่เปลี่ยน · ดูประวัติการอัปเดตได้ในหน้าตั้งค่า"},{"n":2,"d":"2026-12-08","note":"เพิ่มหมวด \"สีระบบ (แอป)\": เลือกสีหลัก 12 สีหรือเลือกเอง พื้นหลัง 3 แบบ โหมดสว่าง/มืด ซิงค์ทุกเครื่อง · ปุ่มกลับค่าเริ่มต้นขาว-แดง · สีบิลแยกเป็นหมวด \"สีบิล\""},{"n":3,"d":"2026-12-08","note":"ป๊อปอัพอัปเดตแบบใหม่ สวยกว่าเดิม · บอกเวอร์ชันเก่า → ใหม่ และสิ่งที่เปลี่ยนเป็นข้อๆ · แสดงขั้นตอนตอนกำลังอัปเดต · อัปเดตเสร็จมีป๊อปอัพ \"อัปเดตสำเร็จ\" พร้อมพลุ"},{"n":4,"d":"2026-12-08","note":"ปุ่มข้างช่องชื่อลูกค้าเปลี่ยนเป็น \"× ล้าง\" ชัดเจนขึ้น · ขึ้นเฉพาะตอนมีข้อมูลลูกค้า กดแล้วล้างเพื่อกรอกลูกค้าคนใหม่"},{"n":5,"d":"2026-12-08","note":"เมนูด้านบนใหม่ สวยขึ้น · หน้าปฏิทินรวมเหลือ 2 การ์ด ใช้ง่ายขึ้น · ทีมงาน: ตั้งชื่อและจำนวนทีมเองได้ ไม่ต้องตามบิล · เห็นใครออนไลน์ (เขียว) / ออฟไลน์ (แดง) · แยกหมวด ทีมงาน กับ การส่งงาน · สำรองออนไลน์ได้ทันทีด้วยปุ่มเดียว · หมวดลบข้อมูลต้องใส่รหัส 8 หลัก ใส่ผิดแจ้งเตือนทีม · หน้าข้อมูลออนไลน์ (GitHub) เห็นเฉพาะ 👑 แอดมินหลัก"},{"n":6,"d":"2026-12-08","note":"เอาช่องทีมงานออกจากหน้ารายละเอียดงาน"},{"n":7,"d":"2026-12-08","note":"ใบเสนอราคาและบิลเงินสด ไม่สร้างงานเองแล้ว · ถ้าจะลงงาน กดปุ่ม + ลงเป็นงาน ในหน้าบิล"},{"n":8,"d":"2026-12-08","note":"เมนูด้านบนแบบใหม่ สวยและสะอาดขึ้น · กราฟรายได้ย้ายไปหน้ารายงานที่เดียว · งานที่ยังรอยืนยัน ไม่นับเป็นงานและรายได้ (แยกนับเป็น รอยืนยัน)"},{"n":9,"d":"2026-12-08","note":"ซิงค์เร็วขึ้นมาก: ดึงข้อมูลทุกไฟล์พร้อมกัน · ดึงเวอร์ชันล่าสุดตรงๆ ไม่ต้องรอแคช GitHub ~1 นาที · เช็กของใหม่ทุก 5 วินาที"},{"n":10,"d":"2026-12-08","note":"เอาสรุปยอดออกจากหน้าหลัก (ดูได้ที่หน้ารายงาน) · หน้าเช็กคิวว่างของลูกค้าแบบใหม่ สบายตา บอกจำนวนวันว่างในเดือน แตะวันแล้วเห็นชัดว่าว่างไหม"},{"n":11,"d":"2026-12-08","note":"สิทธิ์เข้าร้าน 4 ระดับ: 👑 แอดมิน (คนเดียว ใช้ได้ทุกอย่าง) · เจ้าของร้าน (ทุกอย่าง ยกเว้นเก็บข้อมูล GitHub) · ไม่มีตั้งค่า · ดูได้แค่ตาราง"},{"n":12,"d":"2026-12-09","note":"แชร์บิลเข้า LINE ไม่มีลิงก์ blob: แปลกๆ ติดไปด้วยแล้ว"},{"n":13,"d":"2026-12-09","note":"iPhone: ปุ่มบันทึก PDF/รูป เปิดหน้าแชร์แทน · แชร์เข้า LINE ไม่มีลิงก์ blob: ติดไปแล้ว"},{"n":14,"d":"2026-12-09","note":"ล็อกบิล: ถ้ามีคนเปิดแก้บิลอยู่ อีกเครื่องแก้ไม่ได้ชั่วคราว (ดูและส่งไฟล์ได้) · ปลดล็อกเองเมื่อออกจากบิล หรือ 3 นาทีถ้าปิดแอป"}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
@@ -9822,7 +9880,7 @@
   }
   function shopDevices() {
     var kk = kickedIds();
-    return teamRaw().filter(function (e) { return e && e.id && !/^[nkrw]:/.test(e.id) && !e.hide && !kk[e.id] && e.dev; })
+    return teamRaw().filter(function (e) { return e && e.id && !/^[nkrwl]:/.test(e.id) && !e.hide && !kk[e.id] && e.dev; })
       .sort(function (a, b) { return (a.id === devId() ? -1 : 0) - (b.id === devId() ? -1 : 0) || (b.seen || 0) - (a.seen || 0); });
   }
   // the owner changes another device's role: a hidden team entry the device reads on its next sync
@@ -10477,7 +10535,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreview);
   window.__billPro = { icsOf: function (j) { return icsOf(j); }, renderHome: function () { renderHome(); }, renderSettings: function () { renderSettings(); }, attAddFile: function (f) { return attAddFile(f); }, openShare: function () { openShare(); }, forgetLastJobs: function () { lastJobs = null; }, lbLoadStatus: function (f) { return lbLoadStatus(f); }, lbWake: function (d) { return lbWake(d); }, drafts: function () { return draftList(); }, afterSave: function () { afterSave(); }, renderDrafts: function () { renderDrafts(); }, saveS: function () { saveS(); }, renderCanvas: renderCanvas, S: function () { return S; }, state: function () { return state; },
     sheetHTML: sheetHTML, applySheetVars: applySheetVars, fitA4: fitA4,
-    goPage: goPage, jobs: jobs, jobMoney: jobMoney, openJob: openJob, openPay: openPay,
+    goPage: goPage, openBillEntry: function (id) { openBillEntry(id); }, lockTick: function () { lockTick(); }, jobs: jobs, jobMoney: jobMoney, openJob: openJob, openPay: openPay,
     mergeSettings: mergeSettings, invite: function () { return INV; }, teamRaw: teamRaw, openDevice: openDevice, BUILD: function () { return BUILD; }, teamNames: teamNames, staffNames: staffNames, syncNow: syncNow, sync: function () { return { state: syncState, err: syncErr, SY: SY }; },
     delivOf: delivOf, openMsg: openMsg, confetti: confetti, quickISO: quickISO, openCust: openCust, viewOnly: viewOnly, yearReport: yearReport, reportCSV: reportCSV, openSearch: openSearch, openSettings: openSettings, setMe: setMe, merge3: merge3, calSpan: function (j) { return calSpan(j); }, gateNeeded: function () { return gateNeeded(); }, parseBooking: function (t) { return parseBooking(t); }, sellDate: function (v) { return sellDate(v); }, restoreFile: function (f) { restore(f); }, renderCalPage: function () { renderCalPage(); }, renderSettings: function () { renderSettings(); }, gcalLink: function (j) { return gcalLink(j); }, icsOf: function (j) { return icsOf(j); }, calShouldAsk: function (j, o) { return calShouldAsk(j, o); }, bkCheck: function (d) { return bkCheck(d); }, offOf: function (d) { return offOf(d); }, baseOfSettings: function (v) { return baseOf('settings', v); }, syncKeys: function () { return SYNC_KEYS; } };
 })();
