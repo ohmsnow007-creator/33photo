@@ -1376,6 +1376,29 @@
   .past-done { flex: none; min-height: 44px; padding: 0 12px; font-size: 0.85rem; white-space: nowrap; }
   @media (max-width: 640px) { .past-row { flex-direction: column; gap: 6px; } .past-done { min-height: 42px; } }
   .job-chips .jc.warn { white-space: normal; max-width: 100%; line-height: 1.35; }
+  .staff-pick { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--field); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+  .sp-avs { display: flex; flex: 0 0 auto; }
+  .sp-avs .st-av + .st-av { margin-left: -9px; }
+  .sp-avs:empty { display: none; }
+  .sp-names { flex: 1; min-width: 0; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sp-names.none { color: var(--muted); }
+  .sp-edit { flex: 0 0 auto; color: var(--accent, #2f7bf6); font-size: 0.9rem; font-weight: 500; }
+  .st-av { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 600; flex: 0 0 auto; border: 2px solid var(--surface); background: var(--av-b); color: var(--av-f); }
+  .staff-sheet { max-height: 80vh; overflow: auto; gap: 8px; }
+  .ss-grab { width: 38px; height: 4px; border-radius: 2px; background: var(--border); margin: -8px auto 2px; }
+  .ss-head { display: flex; align-items: center; justify-content: space-between; }
+  .ss-done { border: 0; background: none; color: var(--accent, #2f7bf6); font: inherit; font-weight: 600; font-size: 1rem; padding: 8px 4px; cursor: pointer; }
+  .staff-rows { display: grid; }
+  .staff-row { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 2px; border: 0; border-top: 1px solid var(--border); background: none; color: var(--fg); font: inherit; font-size: 1rem; text-align: left; cursor: pointer; }
+  .staff-row:first-child { border-top: 0; }
+  .staff-row .sr-n { flex: 1; min-width: 0; }
+  .staff-row .sr-n small { display: block; color: var(--muted); font-size: 0.8rem; }
+  .staff-row .sr-ck { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border); display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; flex: 0 0 auto; }
+  .staff-row[aria-pressed="true"] .sr-ck { background: var(--accent, #2f7bf6); border-color: var(--accent, #2f7bf6); }
+  .staff-row.gone .sr-n > span { text-decoration: line-through; opacity: .7; }
+  .staff-row.add { color: var(--accent, #2f7bf6); }
+  .staff-row.add .st-av { background: none; border: 1.5px dashed var(--border); color: var(--muted); }
+  .ro #jStaffBtn { pointer-events: none; } .ro .sp-edit { display: none; }
   .staff-warn { font-size: 0.8rem; color: #b06d00; background: rgba(229,160,26,.1); border: 1px solid rgba(229,160,26,.35); border-radius: 10px; padding: 8px 10px; margin-top: 6px; line-height: 1.5; }
   body.viewonly .past-done, body.viewonly #homePastAll, body.viewonly #homeFollowG { display: none !important; }
   .fu-row { display: flex; flex-direction: column; gap: 6px; }
@@ -2789,11 +2812,9 @@
         <div class="prog-list" id="jProg"></div>
         <div class="hint">ขั้นที่มีกรอบเส้นประ กดติ๊กเองได้ ขั้นอื่นระบบติ๊กให้จากข้อมูลงาน</div>
       </div>
-      <div class="field" id="jStaffField"><!-- v21: back as optional (v6 hid it); no warning when empty -->
+      <div class="field" id="jStaffField"><!-- v22: one row + bottom sheet (owner picked design B) -->
         <span class="lbl">มอบหมายทีม <small style="font-weight:400;opacity:.7">(ไม่ใส่ก็ได้)</small></span>
-        <div class="staff-chips" id="jStaff"></div>
-        <div class="staff-warn" id="jStaffWarn" hidden></div>
-        <div class="hint" id="jStaffHint">กดชื่อเพื่อมอบหมาย งานจะขึ้นใน "งานของฉัน" ของคนนั้น</div>
+        <button type="button" class="staff-pick" id="jStaffBtn"><span class="sp-avs" id="jStaffAvs"></span><span class="sp-names" id="jStaffNames"></span><span class="sp-edit">แก้ ›</span></button>
       </div>
       <div class="field">
         <label for="j_evDate">วันงาน</label>
@@ -3010,6 +3031,15 @@
   </div>
 </div>
 
+<div class="modal" id="staffSheet" hidden>
+  <div class="sheet-dlg staff-sheet" role="dialog" aria-modal="true" aria-labelledby="staffSheetT">
+    <div class="ss-grab" aria-hidden="true"></div>
+    <div class="ss-head"><h3 id="staffSheetT">เลือกทีมไปงานนี้</h3><button type="button" class="ss-done" id="staffDone">เสร็จ</button></div>
+    <div class="staff-rows" id="jStaff"></div>
+    <div class="staff-warn" id="jStaffWarn" hidden></div>
+    <p class="hint" id="jStaffHint">คนที่เลือกจะเห็นงานนี้ใน "งานของฉัน" · ไม่เลือกใครก็ได้</p>
+  </div>
+</div>
 <div class="modal" id="modal" hidden>
   <div class="sheet-dlg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <h3 id="modalTitle"></h3>
@@ -6854,7 +6884,7 @@
     if (!j.id) setTimeout(function () { $('j_title').focus(); }, 50);
     setTimeout(lockTick, 0);
   }
-  function closeJob() { $('jobModal').hidden = true; document.body.style.overflow = ''; jEdit = null; setTimeout(lockTick, 0); }
+  function closeJob() { $('staffSheet').hidden = true; $('jobModal').hidden = true; document.body.style.overflow = ''; jEdit = null; setTimeout(lockTick, 0); }
   function readJob() {
     JF.forEach(function (k) { jEdit[k] = $('j_' + k).value; });
     var dv = clone(jEdit.deliv || {});
@@ -9290,16 +9320,27 @@
     if (i >= 0) a.splice(i, 1); else a.push(n);
     jEdit.kinds = a; renderJKinds();
   });
+  var AV_C = [['#EEEDFE', '#3C3489'], ['#E1F5EE', '#085041'], ['#FAECE7', '#712B13'], ['#E6F1FB', '#0C447C'], ['#FBEAF0', '#72243E'], ['#EAF3DE', '#27500A'], ['#FAEEDA', '#633806']];
+  function staffAv(n) {
+    var t = String(n || '').trim().replace(/^(พี่|น้อง|คุณ|นาย|นางสาว|นาง)\s*/, '') || String(n || '').trim();
+    var m = /^([เ-ไ]?[\u0E01-\u0E2E][\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*|[^\s])/.exec(t), ch = m ? m[1] : '?', h = 0;
+    for (var i = 0; i < String(n).length; i++) h = (h * 31 + String(n).charCodeAt(i)) >>> 0;
+    var c = AV_C[h % AV_C.length];
+    return '<span class="st-av" style="--av-b:' + c[0] + ';--av-f:' + c[1] + '" aria-hidden="true">' + esc(ch.toUpperCase()) + '</span>';
+  }
+  $('jStaffBtn').addEventListener('click', function () { if (viewOnly() || !jEdit) return; renderJStaff(); $('staffSheet').hidden = false; });
+  $('staffDone').addEventListener('click', function () { $('staffSheet').hidden = true; });
   function renderJStaff() {
     var cur = jEdit.staff || [], names = staffNames().slice(), gone = {};
     // someone removed from the team but still on this job: shown (crossed out) only here, so it can be taken off
     cur.forEach(function (n) { if (names.indexOf(n) < 0) { names.push(n); gone[n] = 1; } });
     $('jStaff').innerHTML = names.map(function (n) {
       var on = cur.indexOf(n) >= 0;
-      return '<button type="button" class="staff-chip' + (gone[n] ? ' gone' : '') + '" data-staff="' + esc(n) + '" aria-pressed="' + on + '"' + (gone[n] ? ' title="ไม่อยู่ในรายชื่อทีมงานแล้ว กดเพื่อเอาออกจากงานนี้"' : '') + '>' + (on ? '✓ ' : '') + esc(n) + (n === meRaw() ? ' (ฉัน)' : '') + (gone[n] ? ' · ไม่อยู่ในทีมแล้ว' : '') + '</button>';
-    }).join('') + '<button type="button" class="staff-chip add" data-staffadd="1">+ เพิ่มชื่อ</button>' +
-      (names.length ? '' : '<span class="hint" style="align-self:center">ยังไม่มีรายชื่อทีม</span>');
-    $('jStaffHint').hidden = !names.length;
+      return '<button type="button" class="staff-row' + (gone[n] ? ' gone' : '') + '" data-staff="' + esc(n) + '" aria-pressed="' + on + '">' + staffAv(n) +
+        '<span class="sr-n"><span>' + esc(n) + (n === meRaw() ? ' (ฉัน)' : '') + '</span>' + (gone[n] ? '<small>ไม่อยู่ในทีมแล้ว · กดเพื่อเอาออก</small>' : '') + '</span><span class="sr-ck" aria-hidden="true">' + (on ? '✓' : '') + '</span></button>';
+    }).join('') + '<button type="button" class="staff-row add" data-staffadd="1"><span class="st-av">+</span><span class="sr-n">เพิ่มชื่อทีมงาน</span></button>';
+    $('jStaffAvs').innerHTML = cur.slice(0, 4).map(staffAv).join('');
+    var nm = $('jStaffNames'); nm.textContent = cur.length ? cur.join(', ') : 'ยังไม่ได้มอบหมาย'; nm.classList.toggle('none', !cur.length);
     var gl = Object.keys(gone), w = $('jStaffWarn');
     w.hidden = !gl.length;
     if (gl.length) w.innerHTML = '⚠️ <b>' + esc(gl.join(', ')) + '</b> ไม่มีในรายชื่อทีม จึงไม่เห็นใน "งานของฉัน" · กดชื่อที่ขีดฆ่าเพื่อเอาออก';
@@ -9865,9 +9906,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '28d726944cee';
+  var BUILD = '99edf1752494';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":21,"d":"2026-12-09","log":[{"n":7,"d":"2026-12-08","note":"ใบเสนอราคาและบิลเงินสด ไม่สร้างงานเองแล้ว · ถ้าจะลงงาน กดปุ่ม + ลงเป็นงาน ในหน้าบิล"},{"n":8,"d":"2026-12-08","note":"เมนูด้านบนแบบใหม่ สวยและสะอาดขึ้น · กราฟรายได้ย้ายไปหน้ารายงานที่เดียว · งานที่ยังรอยืนยัน ไม่นับเป็นงานและรายได้ (แยกนับเป็น รอยืนยัน)"},{"n":9,"d":"2026-12-08","note":"ซิงค์เร็วขึ้นมาก: ดึงข้อมูลทุกไฟล์พร้อมกัน · ดึงเวอร์ชันล่าสุดตรงๆ ไม่ต้องรอแคช GitHub ~1 นาที · เช็กของใหม่ทุก 5 วินาที"},{"n":10,"d":"2026-12-08","note":"เอาสรุปยอดออกจากหน้าหลัก (ดูได้ที่หน้ารายงาน) · หน้าเช็กคิวว่างของลูกค้าแบบใหม่ สบายตา บอกจำนวนวันว่างในเดือน แตะวันแล้วเห็นชัดว่าว่างไหม"},{"n":11,"d":"2026-12-08","note":"สิทธิ์เข้าร้าน 4 ระดับ: 👑 แอดมิน (คนเดียว ใช้ได้ทุกอย่าง) · เจ้าของร้าน (ทุกอย่าง ยกเว้นเก็บข้อมูล GitHub) · ไม่มีตั้งค่า · ดูได้แค่ตาราง"},{"n":12,"d":"2026-12-09","note":"แชร์บิลเข้า LINE ไม่มีลิงก์ blob: แปลกๆ ติดไปด้วยแล้ว"},{"n":13,"d":"2026-12-09","note":"iPhone: ปุ่มบันทึก PDF/รูป เปิดหน้าแชร์แทน · แชร์เข้า LINE ไม่มีลิงก์ blob: ติดไปแล้ว"},{"n":14,"d":"2026-12-09","note":"ล็อกบิล: ถ้ามีคนเปิดแก้บิลอยู่ อีกเครื่องแก้ไม่ได้ชั่วคราว (ดูและส่งไฟล์ได้) · ปลดล็อกเองเมื่อออกจากบิล หรือ 3 นาทีถ้าปิดแอป"},{"n":15,"d":"2026-12-09","note":"จองเลขบิลออนไลน์: 2 เครื่องเริ่มบิลใหม่พร้อมกันจะไม่ได้เลขซ้ำ · หน้าบิลบอกสถานะ ขึ้นออนไลน์แล้ว / ยังไม่บันทึก / ไม่มีเน็ต"},{"n":16,"d":"2026-12-09","note":"หน้าบิลและประวัติบิลบอกว่า 🔒 บิลไหนกำลังแก้โดยใคร"},{"n":17,"d":"2026-12-09","note":"ล็อกงาน: ถ้ามีคนเปิดรายละเอียดงานหรือหน้ารับเงินอยู่ อีกเครื่องแก้และรับเงินงานนั้นไม่ได้ชั่วคราว · หน้างานบอก 🔒 กำลังแก้โดยใคร"},{"n":18,"d":"2026-12-09","note":"ป้าย 🔒 กำลังแก้ เห็นชัดขึ้น (แถบส้ม + ขอบส้มทั้งแถว)"},{"n":19,"d":"2026-12-09","note":"แยกชื่อร้านออกจากชื่อบนบิล · ย้ายโลโก้/ลายเซ็น/สีบิลไปหมวดบิล · ป้ายล็อกสีอ่อนลง"},{"n":20,"d":"2026-12-09","note":"เอาคำเตือน ยังไม่จัดทีม ออก · ทีมใส่หรือไม่ใส่ก็ได้"},{"n":21,"d":"2026-12-09","note":"เปิดช่องมอบหมายทีมในรายละเอียดงานกลับมา (ไม่ใส่ก็ได้)"}]}, LATEST = null;
+  var VER = {"n":22,"d":"2026-12-09","log":[{"n":8,"d":"2026-12-08","note":"เมนูด้านบนแบบใหม่ สวยและสะอาดขึ้น · กราฟรายได้ย้ายไปหน้ารายงานที่เดียว · งานที่ยังรอยืนยัน ไม่นับเป็นงานและรายได้ (แยกนับเป็น รอยืนยัน)"},{"n":9,"d":"2026-12-08","note":"ซิงค์เร็วขึ้นมาก: ดึงข้อมูลทุกไฟล์พร้อมกัน · ดึงเวอร์ชันล่าสุดตรงๆ ไม่ต้องรอแคช GitHub ~1 นาที · เช็กของใหม่ทุก 5 วินาที"},{"n":10,"d":"2026-12-08","note":"เอาสรุปยอดออกจากหน้าหลัก (ดูได้ที่หน้ารายงาน) · หน้าเช็กคิวว่างของลูกค้าแบบใหม่ สบายตา บอกจำนวนวันว่างในเดือน แตะวันแล้วเห็นชัดว่าว่างไหม"},{"n":11,"d":"2026-12-08","note":"สิทธิ์เข้าร้าน 4 ระดับ: 👑 แอดมิน (คนเดียว ใช้ได้ทุกอย่าง) · เจ้าของร้าน (ทุกอย่าง ยกเว้นเก็บข้อมูล GitHub) · ไม่มีตั้งค่า · ดูได้แค่ตาราง"},{"n":12,"d":"2026-12-09","note":"แชร์บิลเข้า LINE ไม่มีลิงก์ blob: แปลกๆ ติดไปด้วยแล้ว"},{"n":13,"d":"2026-12-09","note":"iPhone: ปุ่มบันทึก PDF/รูป เปิดหน้าแชร์แทน · แชร์เข้า LINE ไม่มีลิงก์ blob: ติดไปแล้ว"},{"n":14,"d":"2026-12-09","note":"ล็อกบิล: ถ้ามีคนเปิดแก้บิลอยู่ อีกเครื่องแก้ไม่ได้ชั่วคราว (ดูและส่งไฟล์ได้) · ปลดล็อกเองเมื่อออกจากบิล หรือ 3 นาทีถ้าปิดแอป"},{"n":15,"d":"2026-12-09","note":"จองเลขบิลออนไลน์: 2 เครื่องเริ่มบิลใหม่พร้อมกันจะไม่ได้เลขซ้ำ · หน้าบิลบอกสถานะ ขึ้นออนไลน์แล้ว / ยังไม่บันทึก / ไม่มีเน็ต"},{"n":16,"d":"2026-12-09","note":"หน้าบิลและประวัติบิลบอกว่า 🔒 บิลไหนกำลังแก้โดยใคร"},{"n":17,"d":"2026-12-09","note":"ล็อกงาน: ถ้ามีคนเปิดรายละเอียดงานหรือหน้ารับเงินอยู่ อีกเครื่องแก้และรับเงินงานนั้นไม่ได้ชั่วคราว · หน้างานบอก 🔒 กำลังแก้โดยใคร"},{"n":18,"d":"2026-12-09","note":"ป้าย 🔒 กำลังแก้ เห็นชัดขึ้น (แถบส้ม + ขอบส้มทั้งแถว)"},{"n":19,"d":"2026-12-09","note":"แยกชื่อร้านออกจากชื่อบนบิล · ย้ายโลโก้/ลายเซ็น/สีบิลไปหมวดบิล · ป้ายล็อกสีอ่อนลง"},{"n":20,"d":"2026-12-09","note":"เอาคำเตือน ยังไม่จัดทีม ออก · ทีมใส่หรือไม่ใส่ก็ได้"},{"n":21,"d":"2026-12-09","note":"เปิดช่องมอบหมายทีมในรายละเอียดงานกลับมา (ไม่ใส่ก็ได้)"},{"n":22,"d":"2026-12-09","note":"มอบหมายทีมแบบใหม่: แถวเดียว กดแล้วเลือกจากรายชื่อ (ไม่ใส่ก็ได้)"}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
