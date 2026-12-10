@@ -4471,7 +4471,7 @@
   $('evMap').addEventListener('click', function () {
     var v = String(state.evVenue || $('evVenue').value || '').trim();
     if (!v) { toast('กรอกสถานที่จัดงานก่อน'); $('evVenue').focus(); return; }
-    window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v), '_blank', 'noopener');
+    openOut('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v));
   });
   $('custQ').addEventListener('input', function () {
     var L = findCusts(this.value), box = $('custRes');
@@ -8443,7 +8443,7 @@
     if (b.hasAttribute('data-role')) { devRoleSel = b.getAttribute('data-role'); if (INV && $('devQr')) renderInvite(); else { Array.prototype.forEach.call($('devRole').children, function (x) { x.setAttribute('aria-pressed', String(x === b)); }); $('devRoleHint').textContent = ROLE_HINT[devRoleSel] || ''; } }
     if (b.id === 'devCopy') copyText($('devLink').value).then(function (ok) { toast(ok === false ? 'คัดลอกไม่ได้ ลองกด "แชร์" แทน' : 'คัดลอกลิงก์แล้ว: วางส่งให้พนักงานได้เลย'); });
     if (b.id === 'devShare') navigator.share({ title: 'เข้าร่วม ' + shopName() + ' Studio', text: 'กดลิงก์นี้แล้วใส่ชื่อเล่นกับรหัสร้าน', url: $('devLink').value }).catch(function () {});
-    if (b.id === 'devLine') { var tx = 'เข้าร่วมแอป ' + shopName() + ' Studio 📸\nกดลิงก์แล้วใส่ชื่อเล่นกับรหัสร้าน (ลิงก์ใช้ได้ 24 ชม.)\n' + $('devLink').value; copyText(tx); window.open('https://line.me/R/share?text=' + encodeURIComponent(tx), '_blank', 'noopener'); }
+    if (b.id === 'devLine') { var tx = 'เข้าร่วมแอป ' + shopName() + ' Studio 📸\nกดลิงก์แล้วใส่ชื่อเล่นกับรหัสร้าน (ลิงก์ใช้ได้ 24 ชม.)\n' + $('devLink').value; copyText(tx); openOut('https://line.me/R/share?text=' + encodeURIComponent(tx)); }
     if (b.id === 'devRenew') { confirmBox('สร้างลิงก์ใหม่?', 'QR เดิมจะใช้ไม่ได้ · คนที่เข้าแล้วใช้ต่อได้', 'สร้างลิงก์ใหม่', function () { renewInvite(true); }); return; }
     if (b.id === 'devReset') confirmBox('ตั้งรหัสร้านใหม่?', 'QR และลิงก์เดิมจะใช้ไม่ได้ เครื่องที่เชื่อมไว้แล้วใช้งานต่อได้ตามปกติ', 'ตั้งรหัสใหม่', function () { var dv = devInfo(); delete dv.shopCode; rawSet(DKEY, dv); renderInviteSetup(false); });
   });
@@ -9929,9 +9929,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '2038d6515585';
+  var BUILD = 'de22f84bd8fb';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":27,"d":"2026-12-10","log":[{"n":13,"d":"2026-12-09","note":"iPhone: ปุ่มบันทึก PDF/รูป เปิดหน้าแชร์แทน · แชร์เข้า LINE ไม่มีลิงก์ blob: ติดไปแล้ว"},{"n":14,"d":"2026-12-09","note":"ล็อกบิล: ถ้ามีคนเปิดแก้บิลอยู่ อีกเครื่องแก้ไม่ได้ชั่วคราว (ดูและส่งไฟล์ได้) · ปลดล็อกเองเมื่อออกจากบิล หรือ 3 นาทีถ้าปิดแอป"},{"n":15,"d":"2026-12-09","note":"จองเลขบิลออนไลน์: 2 เครื่องเริ่มบิลใหม่พร้อมกันจะไม่ได้เลขซ้ำ · หน้าบิลบอกสถานะ ขึ้นออนไลน์แล้ว / ยังไม่บันทึก / ไม่มีเน็ต"},{"n":16,"d":"2026-12-09","note":"หน้าบิลและประวัติบิลบอกว่า 🔒 บิลไหนกำลังแก้โดยใคร"},{"n":17,"d":"2026-12-09","note":"ล็อกงาน: ถ้ามีคนเปิดรายละเอียดงานหรือหน้ารับเงินอยู่ อีกเครื่องแก้และรับเงินงานนั้นไม่ได้ชั่วคราว · หน้างานบอก 🔒 กำลังแก้โดยใคร"},{"n":18,"d":"2026-12-09","note":"ป้าย 🔒 กำลังแก้ เห็นชัดขึ้น (แถบส้ม + ขอบส้มทั้งแถว)"},{"n":19,"d":"2026-12-09","note":"แยกชื่อร้านออกจากชื่อบนบิล · ย้ายโลโก้/ลายเซ็น/สีบิลไปหมวดบิล · ป้ายล็อกสีอ่อนลง"},{"n":20,"d":"2026-12-09","note":"เอาคำเตือน ยังไม่จัดทีม ออก · ทีมใส่หรือไม่ใส่ก็ได้"},{"n":21,"d":"2026-12-09","note":"เปิดช่องมอบหมายทีมในรายละเอียดงานกลับมา (ไม่ใส่ก็ได้)"},{"n":22,"d":"2026-12-09","note":"มอบหมายทีมแบบใหม่: แถวเดียว กดแล้วเลือกจากรายชื่อ (ไม่ใส่ก็ได้)"},{"n":23,"d":"2026-12-09","note":"ย้ายบริการ/แพ็กเกจไปอยู่หมวดบิลและเอกสาร"},{"n":24,"d":"2026-12-09","note":"บอท LINE ส่งเข้ากลุ่มทีมเท่านั้น ไม่ส่งหาทุกคนที่แอด"},{"n":25,"d":"2026-12-09","note":"ฟอร์มจองละเอียดขึ้น: ผู้ดูแลหน้างาน เวลาทีมไปถึง จำนวนแขก ห้อง/ชั้น ที่จอดรถ ธีม โลโก้บนรูป ออกบิล"},{"n":26,"d":"2026-12-09","note":"ลงงาน: อ่านฟอร์มที่ลูกค้าตอบบรรทัดถัดไปได้"},{"n":27,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: เวลาทีมไปถึง ผู้ดูแลหน้างาน หมายเหตุ และปุ่มแผนที่/โทรลูกค้า"}]}, LATEST = null;
+  var VER = {"n":28,"d":"2026-12-10","log":[{"n":14,"d":"2026-12-09","note":"ล็อกบิล: ถ้ามีคนเปิดแก้บิลอยู่ อีกเครื่องแก้ไม่ได้ชั่วคราว (ดูและส่งไฟล์ได้) · ปลดล็อกเองเมื่อออกจากบิล หรือ 3 นาทีถ้าปิดแอป"},{"n":15,"d":"2026-12-09","note":"จองเลขบิลออนไลน์: 2 เครื่องเริ่มบิลใหม่พร้อมกันจะไม่ได้เลขซ้ำ · หน้าบิลบอกสถานะ ขึ้นออนไลน์แล้ว / ยังไม่บันทึก / ไม่มีเน็ต"},{"n":16,"d":"2026-12-09","note":"หน้าบิลและประวัติบิลบอกว่า 🔒 บิลไหนกำลังแก้โดยใคร"},{"n":17,"d":"2026-12-09","note":"ล็อกงาน: ถ้ามีคนเปิดรายละเอียดงานหรือหน้ารับเงินอยู่ อีกเครื่องแก้และรับเงินงานนั้นไม่ได้ชั่วคราว · หน้างานบอก 🔒 กำลังแก้โดยใคร"},{"n":18,"d":"2026-12-09","note":"ป้าย 🔒 กำลังแก้ เห็นชัดขึ้น (แถบส้ม + ขอบส้มทั้งแถว)"},{"n":19,"d":"2026-12-09","note":"แยกชื่อร้านออกจากชื่อบนบิล · ย้ายโลโก้/ลายเซ็น/สีบิลไปหมวดบิล · ป้ายล็อกสีอ่อนลง"},{"n":20,"d":"2026-12-09","note":"เอาคำเตือน ยังไม่จัดทีม ออก · ทีมใส่หรือไม่ใส่ก็ได้"},{"n":21,"d":"2026-12-09","note":"เปิดช่องมอบหมายทีมในรายละเอียดงานกลับมา (ไม่ใส่ก็ได้)"},{"n":22,"d":"2026-12-09","note":"มอบหมายทีมแบบใหม่: แถวเดียว กดแล้วเลือกจากรายชื่อ (ไม่ใส่ก็ได้)"},{"n":23,"d":"2026-12-09","note":"ย้ายบริการ/แพ็กเกจไปอยู่หมวดบิลและเอกสาร"},{"n":24,"d":"2026-12-09","note":"บอท LINE ส่งเข้ากลุ่มทีมเท่านั้น ไม่ส่งหาทุกคนที่แอด"},{"n":25,"d":"2026-12-09","note":"ฟอร์มจองละเอียดขึ้น: ผู้ดูแลหน้างาน เวลาทีมไปถึง จำนวนแขก ห้อง/ชั้น ที่จอดรถ ธีม โลโก้บนรูป ออกบิล"},{"n":26,"d":"2026-12-09","note":"ลงงาน: อ่านฟอร์มที่ลูกค้าตอบบรรทัดถัดไปได้"},{"n":27,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: เวลาทีมไปถึง ผู้ดูแลหน้างาน หมายเหตุ และปุ่มแผนที่/โทรลูกค้า"},{"n":28,"d":"2026-12-10","note":"iPhone: กดเปิดแผนที่/LINE แล้วกลับมาไม่จอขาว เปิดแอป Google Maps/LINE ตรงๆ"}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
@@ -10289,7 +10289,7 @@
     var tx = $('msgText').value;
     copyText(tx);
     followSent();
-    window.open('https://line.me/R/share?text=' + encodeURIComponent(tx), '_blank', 'noopener');
+    openOut('https://line.me/R/share?text=' + encodeURIComponent(tx));
     toast('เปิด LINE แล้ว: เลือกแชทลูกค้าแล้วกดส่ง (ข้อความถูกคัดลอกไว้ด้วย)');
   });
   $('msgShare').addEventListener('click', function () { if (navigator.share) navigator.share({ text: $('msgText').value }).then(followSent, function () {}); });
@@ -10414,7 +10414,7 @@
   $('sellCopy').addEventListener('click', function () { copyText($('sellText').value).then(function (ok) { toast(ok ? 'คัดลอกข้อความแล้ว: เปิดแชทลูกค้าแล้ววางได้เลย' : 'คัดลอกไม่ได้ ลองกดค้างที่ข้อความแล้วคัดลอกเอง'); }); });
   $('sellLine').addEventListener('click', function () {
     var tx = $('sellText').value; copyText(tx);
-    window.open('https://line.me/R/share?text=' + encodeURIComponent(tx), '_blank', 'noopener');
+    openOut('https://line.me/R/share?text=' + encodeURIComponent(tx));
     toast('เปิด LINE แล้ว: เลือกแชทลูกค้าแล้วกดส่ง (ข้อความถูกคัดลอกไว้ด้วย)');
   });
   $('sellShare').addEventListener('click', function () { if (navigator.share) navigator.share({ text: $('sellText').value }).catch(function () {}); });
@@ -10636,6 +10636,34 @@
   var SHARE_IC = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="ปุ่มแชร์"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
   function standalone() { return !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true); }
   function isIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  // iPhone home-screen app: a Google Maps / LINE link opened from the app shows in a browser sheet, the link jumps on to the Maps / LINE app
+  // and the sheet is left white when you come back (only its X closes it). Open those apps by their own address instead, so coming back
+  // lands on the same page of the app; when the app is not on the phone, fall back to the web link.
+  var MAPS_WEB = /^https:\/\/(?:www\.)?google\.[a-z.]+\/maps|^https:\/\/maps\.app\.goo\.gl\/|^https:\/\/goo\.gl\/maps|^https:\/\/maps\.google\.[a-z.]+/i;
+  function appLinkOf(url) {
+    var m;
+    if (MAPS_WEB.test(url)) return 'comgooglemapsurl://' + url.replace(/^https:\/\//i, '');
+    if ((m = /^https:\/\/line\.me\/R\/share\?text=(.*)$/i.exec(url))) return 'line://msg/text/' + m[1];
+    if (/^https:\/\/line\.me\/R\/\S+$/i.test(url)) return 'line://' + url.replace(/^https:\/\/line\.me\/R\//i, '');
+    return '';
+  }
+  function openOut(url) {
+    var app = isIOS() && standalone() ? appLinkOf(url) : '';
+    if (!app) { window.open(url, '_blank', 'noopener'); return; }
+    // left = the phone went to the other app (or showed its "open in ...?" question): then no web fallback
+    var left = false, onHide = function (e) { if (document.hidden || e.type !== 'visibilitychange') left = true; };
+    document.addEventListener('visibilitychange', onHide); window.addEventListener('pagehide', onHide); window.addEventListener('blur', onHide);
+    location.href = app;
+    setTimeout(function () {
+      document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', onHide); window.removeEventListener('blur', onHide);
+      if (!left && !document.hidden) window.open(url, '_blank', 'noopener');
+    }, 2500);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || !(isIOS() && standalone()) || !appLinkOf(a.href)) return;
+    e.preventDefault(); openOut(a.href);
+  }, true);
   function isAndroid() { return /Android/i.test(navigator.userAgent || ''); }
   function renderInstall() {
     var el = $('homeInstall'), off = lsGet(IKEY, 0);
@@ -10712,7 +10740,7 @@
   } else if (syncOn()) syncNow({ pull: true });
   if (window.__fromPro) setTimeout(function () { toast('นำข้อมูลจากบิล Pro ในเครื่องนี้มาให้แล้ว'); }, 400);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreview);
-  window.__billPro = { icsOf: function (j) { return icsOf(j); }, renderHome: function () { renderHome(); }, renderSettings: function () { renderSettings(); }, attAddFile: function (f) { return attAddFile(f); }, openShare: function () { openShare(); }, forgetLastJobs: function () { lastJobs = null; }, lbLoadStatus: function (f) { return lbLoadStatus(f); }, lbWake: function (d) { return lbWake(d); }, drafts: function () { return draftList(); }, afterSave: function () { afterSave(); }, renderDrafts: function () { renderDrafts(); }, saveS: function () { saveS(); }, renderCanvas: renderCanvas, S: function () { return S; }, state: function () { return state; },
+  window.__billPro = { appLinkOf: function (u) { return appLinkOf(u); }, icsOf: function (j) { return icsOf(j); }, renderHome: function () { renderHome(); }, renderSettings: function () { renderSettings(); }, attAddFile: function (f) { return attAddFile(f); }, openShare: function () { openShare(); }, forgetLastJobs: function () { lastJobs = null; }, lbLoadStatus: function (f) { return lbLoadStatus(f); }, lbWake: function (d) { return lbWake(d); }, drafts: function () { return draftList(); }, afterSave: function () { afterSave(); }, renderDrafts: function () { renderDrafts(); }, saveS: function () { saveS(); }, renderCanvas: renderCanvas, S: function () { return S; }, state: function () { return state; },
     sheetHTML: sheetHTML, applySheetVars: applySheetVars, fitA4: fitA4,
     goPage: goPage, openBillEntry: function (id) { openBillEntry(id); }, lockTick: function () { lockTick(); }, jobs: jobs, jobMoney: jobMoney, openJob: openJob, openPay: openPay,
     mergeSettings: mergeSettings, invite: function () { return INV; }, teamRaw: teamRaw, openDevice: openDevice, BUILD: function () { return BUILD; }, teamNames: teamNames, staffNames: staffNames, syncNow: syncNow, sync: function () { return { state: syncState, err: syncErr, SY: SY }; },
