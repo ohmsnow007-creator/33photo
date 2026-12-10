@@ -3094,6 +3094,19 @@
   function timeText(j) { return j.evStart && j.evEnd ? j.evStart + '–' + j.evEnd : j.evStart || ''; }
   function venueText(j) { return String(j.evVenue || '').replace(/https?:\/\/\S+/g, ' ').split('\n').map(str).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(); }
   function byDate(a, b) { var x = (a.evDate || '') + (a.evStart || ''), y = (b.evDate || '') + (b.evStart || ''); return x < y ? -1 : x > y ? 1 : 0; }
+  // the job note as the booking form leaves it: "เวลาให้ทีมไปถึง: 16:00", "ผู้ดูแลหน้างาน (ชื่อ-เบอร์): ..." and the rest
+  function noteBits(j) {
+    var r = { arrive: '', contact: '', rest: [] };
+    String(j.note || '').split('\n').map(str).filter(Boolean).forEach(function (l) {
+      var m = /^([^:：]{1,40})[:：]\s*(.*)$/.exec(l), k = m ? m[1] : '', v = m ? str(m[2]) : l;
+      if (m && /ไปถึง/.test(k)) { if (v) r.arrive = v; }
+      else if (m && /ผู้ดูแล|ประสาน|หน้างาน/.test(k)) { if (v) r.contact = v; }
+      else if (m && /บริการที่สนใจ/.test(k)) return;
+      else r.rest.push(l);
+    });
+    return r;
+  }
+  function telOf(s) { var d = String(s || '').replace(/[^\d+]/g, ''); return /^\+?\d{9,12}$/.test(d) ? 'tel:' + d : ''; }
   function staffOf(j) { return (Object.prototype.toString.call(j.staff) === '[object Array]' ? j.staff : []).map(str).filter(Boolean).join(', '); }
   function fill(t, shop) { return str(String(t == null ? '' : t).replace(/\{ร้าน\}/g, shop)); }
   function cut(s, n) { s = str(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
@@ -3121,7 +3134,8 @@
 
   // d = { jobs: jobs not cancelled, today: 'YYYY-MM-DD' (Bangkok), shop, link (app address, optional), now: 'HH:MM',
   //       todo: { deliv, team, missing, unpaid, pastOpen } (counts), offs: [lines about closed days], kindsOf(job) -> [service names],
-  //       icons: where the line icons live (optional; default <link>lc/ — they ship with the app in pro-src/lc) }
+  //       icons: where the line icons live (optional; default <link>lc/ — they ship with the app in pro-src/lc),
+  //       show: { phone, note } (the bot's "show phone / note" switches), mapOf(job) -> map link or '' (optional) }
   function morningCard(d, card) {
     var c = cardCfg(card), color = c.color, shop = str(d.shop) || 'ทีมงาน', today = d.today, tomorrow = isoAdd(today, 1);
     var link = /^https:\/\/[^\s?#]+$/.test(d.link || '') ? d.link : '';
@@ -3134,7 +3148,8 @@
     var inMonth = jobs.filter(function (j) { return String(j.evDate || '').slice(0, 7) === month; });
 
     // one line with a small line icon (emoji when the icons are not reachable)
-    var EMOJI = { clock: '🕐', pin: '📍', users: '👥', camera: '📸', user: '👤', cal: '📅', layers: '🎞️', image: '📷', alert: '📝', wallet: '💸', hourglass: '⏳', check: '✅' };
+    var show = d.show || {}, mapOf = typeof d.mapOf === 'function' ? d.mapOf : function () { return ''; };
+    var EMOJI = { car: '🚗', phone: '📞', note: '📝', clock: '🕐', pin: '📍', users: '👥', camera: '📸', user: '👤', cal: '📅', layers: '🎞️', image: '📷', alert: '📝', wallet: '💸', hourglass: '⏳', check: '✅' };
     function line(icon, tone, text, o) {
       o = assign({ size: 'sm', color: MUTED }, o);
       if (!icons) return T(EMOJI[icon] + ' ' + text, o);
@@ -3156,7 +3171,8 @@
     }
     function jobCard(j) {
       var name = cut(str(j.cName) || str(j.title) || '(ไม่มีชื่องาน)', 80), title = str(j.cName) && str(j.title) ? cut(j.title, 80) : '';
-      var team = staffOf(j), ven = cut(venueText(j), 120);
+      var team = staffOf(j), ven = cut(venueText(j), 120), nb = noteBits(j), map = str(mapOf(j)), tel = show.phone ? telOf(j.cPhone) : '';
+      var btns = [/^https?:\/\/\S+$/i.test(map) ? button('แผนที่', map) : null, tel ? button('โทรลูกค้า', tel) : null].filter(Boolean);
       return B('horizontal', [
         B('vertical', [
           T(j.evStart || '–', { size: 'lg', weight: 'bold', color: INK, align: 'center', wrap: false }),
@@ -3167,9 +3183,16 @@
           B('horizontal', [T(name, { size: 'md', weight: 'bold', color: INK, flex: 1 }), j.status === 'tentative' ? chip('รอยืนยัน', '#B45309', '#FEF3C7') : null], { spacing: 'sm', alignItems: 'center' }),
           title ? line('camera', 'g', title) : null,
           ven ? line('pin', 'g', ven, { maxLines: 2 }) : null,
-          team ? line('users', 'g', team) : null
+          nb.arrive ? line('car', 'g', 'ทีมไปถึง ' + cut(nb.arrive, 40)) : null,
+          show.phone && nb.contact ? line('phone', 'g', 'ผู้ดูแลหน้างาน: ' + cut(nb.contact, 80)) : null,
+          show.note && nb.rest.length ? line('note', 'g', cut(nb.rest.join(' · '), 160), { maxLines: 2 }) : null,
+          team ? line('users', 'g', team) : null,
+          btns.length ? B('horizontal', btns, { spacing: 'sm', margin: 'md' }) : null
         ], { flex: 1, spacing: 'xs', paddingStart: '12px' })
       ], { backgroundColor: SOFT, cornerRadius: '14px', paddingAll: '12px' });
+    }
+    function button(label, uri) {
+      return { type: 'button', style: 'secondary', height: 'sm', flex: 1, color: '#FFFFFF', action: { type: 'uri', label: label, uri: uri } };
     }
     function dayBlock(label, list, empty) {
       var out = [head(label, list.length)];
@@ -3297,7 +3320,7 @@
     }
     if (c.type === 'button') {
       st += 'display:flex;align-items:center;justify-content:center;height:' + (c.height === 'sm' ? 40 : 52) + 'px;border-radius:8px;font-size:16px;font-weight:700;' +
-        (c.style === 'primary' ? 'background:' + (col(c.color) || '#17c950') + ';color:#fff;' : 'color:' + (col(c.color) || '#42659a') + ';');
+        (c.style === 'primary' ? 'background:' + (col(c.color) || '#17c950') + ';color:#fff;' : c.style === 'secondary' ? 'background:' + (col(c.color) || '#DCDFE5') + ';color:#111;' : 'color:' + (col(c.color) || '#42659a') + ';');
       return '<div style="' + st + '">' + esc(c.action && c.action.label || '') + '</div>';
     }
     return '';
@@ -8833,6 +8856,7 @@
     return {
       jobs: live, today: today, shop: shopName() || 'ทีมงาน', link: location.protocol === 'https:' ? location.origin + location.pathname : 'https://example.com/',
       now: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), offs: [], icons: 'lc/', kindsOf: kindsOf,
+      show: { phone: !!c.showPhone, note: !!c.showNote }, mapOf: function (j) { return c.showMap === false ? '' : String(j.mapUrl || '').trim(); },
       todo: {
         deliv: c.deliv ? live.filter(function (j) { return j.deliv && j.deliv.due && j.deliv.stage !== 'sent' && j.deliv.due <= end; }).length : 0,
         team: c.showTeam ? near.filter(function (j) { return !(j.staff || []).some(function (s) { return String(s || '').trim(); }); }).length : 0,
@@ -9905,9 +9929,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'fd017cfc869f';
+  var BUILD = '2038d6515585';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":26,"d":"2026-12-09","log":[{"n":12,"d":"2026-12-09","note":"แชร์บิลเข้า LINE ไม่มีลิงก์ blob: แปลกๆ ติดไปด้วยแล้ว"},{"n":13,"d":"2026-12-09","note":"iPhone: ปุ่มบันทึก PDF/รูป เปิดหน้าแชร์แทน · แชร์เข้า LINE ไม่มีลิงก์ blob: ติดไปแล้ว"},{"n":14,"d":"2026-12-09","note":"ล็อกบิล: ถ้ามีคนเปิดแก้บิลอยู่ อีกเครื่องแก้ไม่ได้ชั่วคราว (ดูและส่งไฟล์ได้) · ปลดล็อกเองเมื่อออกจากบิล หรือ 3 นาทีถ้าปิดแอป"},{"n":15,"d":"2026-12-09","note":"จองเลขบิลออนไลน์: 2 เครื่องเริ่มบิลใหม่พร้อมกันจะไม่ได้เลขซ้ำ · หน้าบิลบอกสถานะ ขึ้นออนไลน์แล้ว / ยังไม่บันทึก / ไม่มีเน็ต"},{"n":16,"d":"2026-12-09","note":"หน้าบิลและประวัติบิลบอกว่า 🔒 บิลไหนกำลังแก้โดยใคร"},{"n":17,"d":"2026-12-09","note":"ล็อกงาน: ถ้ามีคนเปิดรายละเอียดงานหรือหน้ารับเงินอยู่ อีกเครื่องแก้และรับเงินงานนั้นไม่ได้ชั่วคราว · หน้างานบอก 🔒 กำลังแก้โดยใคร"},{"n":18,"d":"2026-12-09","note":"ป้าย 🔒 กำลังแก้ เห็นชัดขึ้น (แถบส้ม + ขอบส้มทั้งแถว)"},{"n":19,"d":"2026-12-09","note":"แยกชื่อร้านออกจากชื่อบนบิล · ย้ายโลโก้/ลายเซ็น/สีบิลไปหมวดบิล · ป้ายล็อกสีอ่อนลง"},{"n":20,"d":"2026-12-09","note":"เอาคำเตือน ยังไม่จัดทีม ออก · ทีมใส่หรือไม่ใส่ก็ได้"},{"n":21,"d":"2026-12-09","note":"เปิดช่องมอบหมายทีมในรายละเอียดงานกลับมา (ไม่ใส่ก็ได้)"},{"n":22,"d":"2026-12-09","note":"มอบหมายทีมแบบใหม่: แถวเดียว กดแล้วเลือกจากรายชื่อ (ไม่ใส่ก็ได้)"},{"n":23,"d":"2026-12-09","note":"ย้ายบริการ/แพ็กเกจไปอยู่หมวดบิลและเอกสาร"},{"n":24,"d":"2026-12-09","note":"บอท LINE ส่งเข้ากลุ่มทีมเท่านั้น ไม่ส่งหาทุกคนที่แอด"},{"n":25,"d":"2026-12-09","note":"ฟอร์มจองละเอียดขึ้น: ผู้ดูแลหน้างาน เวลาทีมไปถึง จำนวนแขก ห้อง/ชั้น ที่จอดรถ ธีม โลโก้บนรูป ออกบิล"},{"n":26,"d":"2026-12-09","note":"ลงงาน: อ่านฟอร์มที่ลูกค้าตอบบรรทัดถัดไปได้"}]}, LATEST = null;
+  var VER = {"n":27,"d":"2026-12-10","log":[{"n":13,"d":"2026-12-09","note":"iPhone: ปุ่มบันทึก PDF/รูป เปิดหน้าแชร์แทน · แชร์เข้า LINE ไม่มีลิงก์ blob: ติดไปแล้ว"},{"n":14,"d":"2026-12-09","note":"ล็อกบิล: ถ้ามีคนเปิดแก้บิลอยู่ อีกเครื่องแก้ไม่ได้ชั่วคราว (ดูและส่งไฟล์ได้) · ปลดล็อกเองเมื่อออกจากบิล หรือ 3 นาทีถ้าปิดแอป"},{"n":15,"d":"2026-12-09","note":"จองเลขบิลออนไลน์: 2 เครื่องเริ่มบิลใหม่พร้อมกันจะไม่ได้เลขซ้ำ · หน้าบิลบอกสถานะ ขึ้นออนไลน์แล้ว / ยังไม่บันทึก / ไม่มีเน็ต"},{"n":16,"d":"2026-12-09","note":"หน้าบิลและประวัติบิลบอกว่า 🔒 บิลไหนกำลังแก้โดยใคร"},{"n":17,"d":"2026-12-09","note":"ล็อกงาน: ถ้ามีคนเปิดรายละเอียดงานหรือหน้ารับเงินอยู่ อีกเครื่องแก้และรับเงินงานนั้นไม่ได้ชั่วคราว · หน้างานบอก 🔒 กำลังแก้โดยใคร"},{"n":18,"d":"2026-12-09","note":"ป้าย 🔒 กำลังแก้ เห็นชัดขึ้น (แถบส้ม + ขอบส้มทั้งแถว)"},{"n":19,"d":"2026-12-09","note":"แยกชื่อร้านออกจากชื่อบนบิล · ย้ายโลโก้/ลายเซ็น/สีบิลไปหมวดบิล · ป้ายล็อกสีอ่อนลง"},{"n":20,"d":"2026-12-09","note":"เอาคำเตือน ยังไม่จัดทีม ออก · ทีมใส่หรือไม่ใส่ก็ได้"},{"n":21,"d":"2026-12-09","note":"เปิดช่องมอบหมายทีมในรายละเอียดงานกลับมา (ไม่ใส่ก็ได้)"},{"n":22,"d":"2026-12-09","note":"มอบหมายทีมแบบใหม่: แถวเดียว กดแล้วเลือกจากรายชื่อ (ไม่ใส่ก็ได้)"},{"n":23,"d":"2026-12-09","note":"ย้ายบริการ/แพ็กเกจไปอยู่หมวดบิลและเอกสาร"},{"n":24,"d":"2026-12-09","note":"บอท LINE ส่งเข้ากลุ่มทีมเท่านั้น ไม่ส่งหาทุกคนที่แอด"},{"n":25,"d":"2026-12-09","note":"ฟอร์มจองละเอียดขึ้น: ผู้ดูแลหน้างาน เวลาทีมไปถึง จำนวนแขก ห้อง/ชั้น ที่จอดรถ ธีม โลโก้บนรูป ออกบิล"},{"n":26,"d":"2026-12-09","note":"ลงงาน: อ่านฟอร์มที่ลูกค้าตอบบรรทัดถัดไปได้"},{"n":27,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: เวลาทีมไปถึง ผู้ดูแลหน้างาน หมายเหตุ และปุ่มแผนที่/โทรลูกค้า"}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
