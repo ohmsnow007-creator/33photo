@@ -2843,7 +2843,7 @@
 
     <section class="card step" id="stSum">
       <h2><span class="step-n" aria-hidden="true">4</span><span data-l="secSum">สรุปยอด</span><small class="step-v" id="stSumV"></small></h2>
-      <div class="field"><label for="discount" data-l="fDisc">ส่วนลด (บาท)</label><input id="discount" class="num" type="text" inputmode="decimal" placeholder="0"><div class="disc-chips" id="discChips"><button type="button" class="qchip" data-dpct="5">ลด 5%</button><button type="button" class="qchip" data-dpct="10">ลด 10%</button><button type="button" class="qchip" data-dpct="0">ไม่มีส่วนลด</button></div></div>
+      <div class="field"><label for="discount" data-l="fDisc">ส่วนลด (บาท)</label><input id="discount" class="num" type="text" inputmode="decimal" placeholder="0"><div class="disc-chips" id="discChips"><button type="button" class="qchip" data-dpct="5">ลด 5%</button><button type="button" class="qchip" data-dpct="10">ลด 10%</button><button type="button" class="qchip" data-dpct="0">ไม่มีส่วนลด</button></div><div class="err-msg" id="discWarn" role="status" hidden>ส่วนลดมากกว่าราคา ยอดในบิลจะติดลบ ลองตรวจตัวเลขอีกครั้ง</div></div>
       <div class="cx-box" id="xlBox" hidden></div>
       <label class="toggle sw"><input type="checkbox" id="vat"> <span class="tg-tx"><span id="vatLbl">คิดภาษีมูลค่าเพิ่ม 7%</span><small id="vatAmt"></small></span></label>
       <label class="toggle sw"><input type="checkbox" id="depOn"> <span class="tg-tx"><span>หักเงินมัดจำที่รับแล้ว</span><small id="depHint">เปิดเพื่อแสดง หักเงินมัดจำ และยอดชำระ</small></span></label>
@@ -4993,6 +4993,7 @@
     $('stEvent').classList.toggle('done', !!state.evDate);
     $('stEventV').textContent = state.evDate ? thaiShort(state.evDate) + (state.evStart ? ' · ' + state.evStart : '') : 'ไม่บังคับ';
     $('stSum').classList.toggle('done', hasItem);
+    var dt = totals(state); $('discWarn').hidden = !(dt.disc > 0 && dt.sub > 0 && dt.base < 0);
     $('stSumV').textContent = $('barTotal') ? $('barTotal').textContent : '';
     $('stCustV').textContent = [String(state.cName || '').trim(), String(state.cPhone || '').trim()].filter(Boolean).join(' · ');
     if ($('billStat')) {
@@ -7145,6 +7146,9 @@
     }
     return (jbIdx[id] || []).slice();
   }
+  // a document that says money was received must not start as "not paid" / "deposit" just because the quotation was
+  function isPaidDoc(d) { return !!d && (d.id === 'cash' || d.id === 'receipt' || !!d.paid); }
+  function payNotFull(id) { var p = id !== OTHER && payById(id); return id === 'unpaid' || !!(p && num(p.dep)); }
   function paidOf(h) {
     if (h.draft) return 0;
     if (h.docType !== 'cash' && h.docType !== 'receipt' && !(docById(h.docType) || {}).paid) return 0;
@@ -8560,7 +8564,7 @@
       s.docType = d.id;
       if (prev && prev.state) {
         var ps = prev.state;
-        s.items = clone(ps.items); if (ps.netOn) { s.netOn = true; s.netAmt = ps.netAmt; } if (ps.pay) { s.pay = ps.pay; s.payCustom = ps.payCustom || ''; } s.discount = ps.discount || ''; s.vat = !!ps.vat; s.wht = !!ps.wht; s.lang = ps.lang === 'en' ? 'en' : 'th';
+        s.items = clone(ps.items); if (ps.netOn) { s.netOn = true; s.netAmt = ps.netAmt; } if (ps.pay && !(isPaidDoc(d) && payNotFull(ps.pay))) { s.pay = ps.pay; s.payCustom = ps.payCustom || ''; } s.discount = ps.discount || ''; s.vat = !!ps.vat; s.wht = !!ps.wht; s.lang = ps.lang === 'en' ? 'en' : 'th';
         if (ps.cx) s.cx = clone(ps.cx); if (ps.xl) s.xl = clone(ps.xl);
         if (d.id !== prev.docType) {
           var ref = fmt(S.sheetL.refNote, { doc: (docById(prev.docType) || {}).th || '', no: prev.no });
@@ -9243,14 +9247,20 @@
       return syncP;
     }
     syncing = true; setSync('busy');
-    var changed = [];
+    var changed = [], pullErr = null;
     var chain = Promise.resolve();
     // all files are downloaded at the same time (one round trip instead of six)
     var names = Object.keys(SYNC_KEYS);
     if (opt.only && !opt.first) names = names.filter(function (n) { return opt.only.indexOf(n) >= 0; });
     if (opt.pull || opt.first) chain = Promise.all(names.map(function (n) {
-      return pullKey(n, opt.first, opt.ref).then(function (c) { return c ? n : null; });
-    })).then(function (a) { a.forEach(function (n) { if (n) changed.push(n); }); });
+      return pullKey(n, opt.first, opt.ref).then(function (c) { if (c) changed.push(n); }, function (e) { pullErr = pullErr || e || new Error('sync'); });
+    })).then(function () {
+      if (!pullErr) return;
+      // one file failed: the others are already stored, so show them now (an old copy of the settings
+      // left in memory would be saved over the other device's change later)
+      if (changed.length) reloadFromStore(changed);
+      throw pullErr;
+    });
     syncP = chain.then(function () {
       lastPullChanged = changed.length > 0;
       if (changed.length) reloadFromStore(changed);
@@ -11096,9 +11106,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = 'ef0f3de74047';
+  var BUILD = '9cd2513cfba0';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":36,"d":"2026-12-22","log":[{"n":22,"d":"2026-12-09","note":"มอบหมายทีมแบบใหม่: แถวเดียว กดแล้วเลือกจากรายชื่อ (ไม่ใส่ก็ได้)"},{"n":23,"d":"2026-12-09","note":"ย้ายบริการ/แพ็กเกจไปอยู่หมวดบิลและเอกสาร"},{"n":24,"d":"2026-12-09","note":"บอท LINE ส่งเข้ากลุ่มทีมเท่านั้น ไม่ส่งหาทุกคนที่แอด"},{"n":25,"d":"2026-12-09","note":"ฟอร์มจองละเอียดขึ้น: ผู้ดูแลหน้างาน เวลาทีมไปถึง จำนวนแขก ห้อง/ชั้น ที่จอดรถ ธีม โลโก้บนรูป ออกบิล"},{"n":26,"d":"2026-12-09","note":"ลงงาน: อ่านฟอร์มที่ลูกค้าตอบบรรทัดถัดไปได้"},{"n":27,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: เวลาทีมไปถึง ผู้ดูแลหน้างาน หมายเหตุ และปุ่มแผนที่/โทรลูกค้า"},{"n":28,"d":"2026-12-10","note":"iPhone: กดเปิดแผนที่/LINE แล้วกลับมาไม่จอขาว เปิดแอป Google Maps/LINE ตรงๆ"},{"n":29,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: หมายเหตุโชว์ แขก · จอดรถ · ธีม · โลโก้ ก่อน ไม่โชว์ LINE ID/ข้อมูลออกบิล"},{"n":30,"d":"2026-12-22","note":"หน้าตาใหม่ · แก้หน้าตาบิลได้ทุกส่วน · แตะแก้ข้อความ · หักเงินมัดจำบนบิล · ข้อความอัตโนมัติในหมายเหตุ"},{"n":31,"d":"2026-12-22","note":"ป๊อปอัพรายละเอียดงานในหน้าหลัก (แก้ได้ที่หน้างานเท่านั้น) · ปุ่มดูบิลใหญ่ขึ้น · ซ่อนงานที่เสร็จแล้ว กดดูได้ · แอปเร็วขึ้นเมื่อข้อมูลเยอะ · ซิงก์โหลดเฉพาะที่เปลี่ยน"},{"n":32,"d":"2026-12-22","note":"แก้ยอดสุทธิเองได้ในสรุปยอด (มีปุ่มใช้ค่าในบิล) บิลแสดงบรรทัดปรับยอด"},{"n":33,"d":"2026-12-22","note":"บิลที่ยังกรอกไม่เสร็จ แสดงที่หน้าบิลเท่านั้น"},{"n":34,"d":"2026-12-22","note":"เอาการ์ดบิลค้างออกจากหน้ากรอกบิล ดูได้จากปุ่มดินสอด้านบน"},{"n":35,"d":"2026-12-22","note":"จัดหน้าให้เรียบร้อย: ตัดตัวกรองซ้ำ ซ่อนคำอธิบายสี รายงานแสดงเฉพาะเดือนที่มีข้อมูล ไอคอนแบบเดียวกัน ปุ่มบริการเห็นครบ"},{"n":36,"d":"2026-12-22","note":"แก้จากการตรวจระบบ: ซิงก์ปลอดภัยขึ้น (เครื่องเต็ม/ลบแล้วไม่กลับมา/ลองใหม่เอง) คัดลอกยอดแก้เอง กันพิมพ์ชื่อแอดมิน เร็วขึ้นเมื่อทีมเยอะ"}]}, LATEST = null;
+  var VER = {"n":37,"d":"2026-12-23","log":[{"n":23,"d":"2026-12-09","note":"ย้ายบริการ/แพ็กเกจไปอยู่หมวดบิลและเอกสาร"},{"n":24,"d":"2026-12-09","note":"บอท LINE ส่งเข้ากลุ่มทีมเท่านั้น ไม่ส่งหาทุกคนที่แอด"},{"n":25,"d":"2026-12-09","note":"ฟอร์มจองละเอียดขึ้น: ผู้ดูแลหน้างาน เวลาทีมไปถึง จำนวนแขก ห้อง/ชั้น ที่จอดรถ ธีม โลโก้บนรูป ออกบิล"},{"n":26,"d":"2026-12-09","note":"ลงงาน: อ่านฟอร์มที่ลูกค้าตอบบรรทัดถัดไปได้"},{"n":27,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: เวลาทีมไปถึง ผู้ดูแลหน้างาน หมายเหตุ และปุ่มแผนที่/โทรลูกค้า"},{"n":28,"d":"2026-12-10","note":"iPhone: กดเปิดแผนที่/LINE แล้วกลับมาไม่จอขาว เปิดแอป Google Maps/LINE ตรงๆ"},{"n":29,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: หมายเหตุโชว์ แขก · จอดรถ · ธีม · โลโก้ ก่อน ไม่โชว์ LINE ID/ข้อมูลออกบิล"},{"n":30,"d":"2026-12-22","note":"หน้าตาใหม่ · แก้หน้าตาบิลได้ทุกส่วน · แตะแก้ข้อความ · หักเงินมัดจำบนบิล · ข้อความอัตโนมัติในหมายเหตุ"},{"n":31,"d":"2026-12-22","note":"ป๊อปอัพรายละเอียดงานในหน้าหลัก (แก้ได้ที่หน้างานเท่านั้น) · ปุ่มดูบิลใหญ่ขึ้น · ซ่อนงานที่เสร็จแล้ว กดดูได้ · แอปเร็วขึ้นเมื่อข้อมูลเยอะ · ซิงก์โหลดเฉพาะที่เปลี่ยน"},{"n":32,"d":"2026-12-22","note":"แก้ยอดสุทธิเองได้ในสรุปยอด (มีปุ่มใช้ค่าในบิล) บิลแสดงบรรทัดปรับยอด"},{"n":33,"d":"2026-12-22","note":"บิลที่ยังกรอกไม่เสร็จ แสดงที่หน้าบิลเท่านั้น"},{"n":34,"d":"2026-12-22","note":"เอาการ์ดบิลค้างออกจากหน้ากรอกบิล ดูได้จากปุ่มดินสอด้านบน"},{"n":35,"d":"2026-12-22","note":"จัดหน้าให้เรียบร้อย: ตัดตัวกรองซ้ำ ซ่อนคำอธิบายสี รายงานแสดงเฉพาะเดือนที่มีข้อมูล ไอคอนแบบเดียวกัน ปุ่มบริการเห็นครบ"},{"n":36,"d":"2026-12-22","note":"แก้จากการตรวจระบบ: ซิงก์ปลอดภัยขึ้น (เครื่องเต็ม/ลบแล้วไม่กลับมา/ลองใหม่เอง) คัดลอกยอดแก้เอง กันพิมพ์ชื่อแอดมิน เร็วขึ้นเมื่อทีมเยอะ"},{"n":37,"d":"2026-12-23","note":"แก้วิธีชำระที่ติดมาจากใบเสนอราคา ตั้งค่าไม่ถูกของเก่าทับเมื่อเน็ตสะดุด และเตือนเมื่อส่วนลดเกินราคา"}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
