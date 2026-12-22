@@ -2485,6 +2485,9 @@
   .jv-r > div { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
   .jv-r b.due { color: var(--hl); }
   .jv-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+  .net-btn { width: 100%; min-height: 44px; margin-top: 8px; }
+  .net-now { font-size: 2rem; font-weight: 700; text-align: center; margin: 12px 0; }
+  #netEditBox .btn { width: 100%; min-height: 44px; margin-top: 8px; }
   .done-more { display: block; width: 100%; margin: 10px 0 4px; min-height: 44px; }
   .jv-hint { grid-column: 1 / -1; margin: 4px 0 0; text-align: center; font-size: .82rem; color: var(--muted, #777); }
   .jv-acts .btn { min-height: 50px; justify-content: center; }
@@ -2582,6 +2585,7 @@
 
 <div class="txe-bar" id="txeBar" role="region" aria-label="แก้ข้อความ" hidden><span id="txeTip">แตะข้อความที่อยากเปลี่ยน</span><button type="button" class="txe-b" id="txePause">ไปหน้าอื่น</button><button type="button" class="txe-b go" id="txeDone">เสร็จ</button></div>
 <div class="add-sheet txe-sheet" id="txeSheet" hidden><form class="add-in" role="dialog" aria-modal="true" aria-labelledby="txeT" id="txeForm" autocomplete="off"><h2 id="txeT">เปลี่ยนข้อความ</h2><p class="txe-old">เดิม: <span id="txeOld"></span></p><label class="sr" for="txeIn">ข้อความใหม่</label><textarea id="txeIn" rows="2"></textarea><p class="txe-note">เปลี่ยนทุกที่ที่ใช้คำนี้ และทุกเครื่องในร้าน</p><div class="txe-acts"><button class="btn" type="button" id="txeBack">ใช้คำเดิม</button><button class="btn" type="button" id="txeNo">ยกเลิก</button><button class="btn primary" type="submit">บันทึก</button></div></form></div>
+<div class="add-sheet" id="netSheet" hidden><div class="add-in net-in" role="dialog" aria-modal="true" aria-labelledby="netT"><div class="jv-head"><div><h2 id="netT">ยอดสุทธิ</h2><p id="netCalc"></p></div><button type="button" class="jv-x" id="netClose" aria-label="ปิด">✕</button></div><div class="net-now" id="netNow"></div><div class="field" id="netEditBox" hidden><label for="netIn">ยอดสุทธิใหม่ (บาท)</label><input id="netIn" class="num" type="text" inputmode="decimal"><button type="button" class="btn primary" data-net="save">บันทึกยอดนี้</button></div><div class="jv-acts"><button type="button" class="btn primary" data-net="edit">แก้ไข</button><button type="button" class="btn" data-net="calc" id="netReset">ใช้ค่าในบิล</button></div></div></div>
 <div class="add-sheet" id="jvSheet" hidden><div class="add-in jv-in" role="dialog" aria-modal="true" aria-labelledby="jvT"><div class="jv-head"><div><h2 id="jvT"></h2><p id="jvWhen"></p></div><button type="button" class="jv-x" id="jvClose" aria-label="ปิด">✕</button></div><div class="jv-body" id="jvBody"></div><div class="jv-acts" id="jvActs"></div></div></div>
 <div class="add-sheet" id="addSheet" hidden><div class="add-in" role="dialog" aria-modal="true" aria-labelledby="addT"><h2 id="addT">เพิ่มใหม่</h2><div class="add-list" id="addList"></div><button class="btn" type="button" id="addClose">ปิด</button></div></div>
 <main class="page" id="pageHome" hidden>
@@ -2843,6 +2847,7 @@
       <div class="field" id="depBox" hidden><label for="depAmt">เงินมัดจำ (บาท)</label><input id="depAmt" class="num" type="text" inputmode="decimal" placeholder="0"><div class="disc-chips" id="depChips"><button type="button" class="qchip" data-deppct="30">30%</button><button type="button" class="qchip" data-deppct="50">50%</button></div></div>
       <label class="toggle sw"><input type="checkbox" id="wht"> <span class="tg-tx"><span id="whtLbl">หักภาษี ณ ที่จ่าย 3%</span><small id="whtAmt"></small></span></label>
       <div class="bill-sum" id="billSum" aria-live="polite"></div>
+      <button type="button" class="btn net-btn" id="netBtn">แก้ยอดสุทธิ</button>
     </section>
 
     <details class="card more-opts" id="billMore">
@@ -3595,7 +3600,7 @@
     ['hourUnit', 'ชม.', 'hr'], ['minUnit', 'นาที', 'min'],
     ['words', 'จำนวนเงิน (ตัวอักษร)', 'Amount in words'], ['sub', 'รวมเป็นเงิน', 'Subtotal'], ['disc', 'ส่วนลด', 'Discount'],
     ['vat', 'ภาษีมูลค่าเพิ่ม {rate}%', 'VAT {rate}%'], ['wht', 'หักภาษี ณ ที่จ่าย {rate}%', 'Withholding tax {rate}%'],
-    ['dep', 'มัดจำ {pct}%', 'Deposit {pct}%'], ['remain', 'คงเหลือชำระ', 'Balance due'], ['grandAll', 'ยอดรวมทั้งสิ้น', 'Total'], ['depLess', 'หักเงินมัดจำ', 'Less deposit'], ['payDue', 'ยอดชำระ', 'Amount due'],
+    ['dep', 'มัดจำ {pct}%', 'Deposit {pct}%'], ['remain', 'คงเหลือชำระ', 'Balance due'], ['grandAll', 'ยอดรวมทั้งสิ้น', 'Total'], ['depLess', 'หักเงินมัดจำ', 'Less deposit'], ['payDue', 'ยอดชำระ', 'Amount due'], ['adj', 'ปรับยอด', 'Adjustment'],
     ['notes', 'หมายเหตุ', 'Notes'], ['signDate', 'วันที่', 'Date'],
     ['footerL', '{name} · โทร {phone}', '{name} · Tel. {phone}'], ['footerR', 'ขอบคุณที่ใช้บริการ', 'Thank you for your business'],
     ['refNote', 'อ้างอิง{doc} เลขที่ {no}', 'Ref. {doc} No. {no}']
@@ -4143,11 +4148,13 @@
     var disc = num(s.discount), base = sub - disc + xt;
     var vat = s.vat ? r2(base * num(S.tax.vatRate) / 100) : 0;
     var wht = s.wht ? r2(base * num(S.tax.whtRate) / 100) : 0;
-    var grand = r2(base + vat - wht + xn);
+    var grand = r2(base + vat - wht + xn), calc = grand, adj = 0;
+    // the net total typed by hand (สรุปยอด > แก้ยอดสุทธิ): the gap shows on the bill as its own line
+    if (s.netOn && String(s.netAmt == null ? '' : s.netAmt).trim() !== '') { grand = r2(num(s.netAmt)); adj = r2(grand - calc); }
     var p = s.pay !== OTHER && payById(s.pay);
     var depPct = p ? num(p.dep) : 0;
     var less = s.depOn ? Math.min(Math.max(num(s.depAmt), 0), grand) : 0; // deposit already received, taken off what is left to pay
-    return { sub: sub, disc: disc, base: base, vat: vat, wht: wht, grand: grand, depPct: depPct, deposit: depPct ? r2(grand * depPct / 100) : 0, less: less, due: r2(grand - less) };
+    return { sub: sub, disc: disc, base: base, vat: vat, wht: wht, grand: grand, depPct: depPct, deposit: depPct ? r2(grand * depPct / 100) : 0, less: less, due: r2(grand - less), calc: calc, adj: adj };
   }
 
   // ================= history & customers =================
@@ -4295,7 +4302,7 @@
         var dep = t.depPct && O.dep && !t.less, w = O.words ? '<div class="s-lbl" data-h="wordslbl">' + tx(L.words) + '</div><div class="s-words-v' + (en ? ' en' : '') + '">(' + tx(en ? bahtTextEn(t.less ? t.due : t.grand) : bahtText(t.less ? t.due : t.grand)) + ')</div>' : '';
         return '<div class="s-sum">' + (w || dep ? '<div class="s-words" data-h="words">' + w +
           (dep ? '<div class="s-dep" data-h="dep"><div><span>' + tx(fmt(L.dep, { pct: t.depPct })) + '</span><b>฿' + money(t.deposit) + '</b></div><div><span>' + tx(L.remain) + '</span><b>฿' + money(t.grand - t.deposit) + '</b></div></div>' : '') + '</div>' : '<div></div>') +
-          '<div class="s-tot" data-h="totals">' + tot + (t.less ? (t.grand === t.sub ? '' : '<div class="s-tot-row s-all" data-h="grandall"><span>' + tx(L.grandAll) + '</span><span>' + money(t.grand) + '</span></div>') + '<div class="s-tot-row s-less" data-h="depless"><span>' + tx(L.depLess) + '</span><span>-' + money(t.less) + '</span></div><div class="s-grand" data-h="paydue"><span>' + tx(L.payDue) + '</span><span>฿' + money(t.due) + '</span></div>'
+          '<div class="s-tot" data-h="totals">' + tot + (t.adj ? '<div class="s-tot-row s-adj" data-h="adj"><span>' + tx(L.adj) + '</span><span>' + (t.adj < 0 ? '-' : '+') + money(Math.abs(t.adj)) + '</span></div>' : '') + (t.less ? (t.grand === t.sub ? '' : '<div class="s-tot-row s-all" data-h="grandall"><span>' + tx(L.grandAll) + '</span><span>' + money(t.grand) + '</span></div>') + '<div class="s-tot-row s-less" data-h="depless"><span>' + tx(L.depLess) + '</span><span>-' + money(t.less) + '</span></div><div class="s-grand" data-h="paydue"><span>' + tx(L.payDue) + '</span><span>฿' + money(t.due) + '</span></div>'
             : '<div class="s-grand" data-h="grand"><span>' + tx(docGrand(d, en)) + '</span><span>฿' + money(t.grand) + '</span></div>') + '</div></div>';
       },
       bank: function () {
@@ -4887,11 +4894,37 @@
     if (t.vat) h += row('ภาษีมูลค่าเพิ่ม ' + num(S.tax.vatRate) + '%', '฿' + money(t.vat));
     if (t.wht) h += row('หัก ณ ที่จ่าย ' + num(S.tax.whtRate) + '%', '−฿' + money(t.wht));
     h += xs.filter(function (x) { return !x.d.tax; }).map(xr).join('');
-    h += row('ยอดสุทธิ', '฿' + money(t.grand), 'grand');
+    if (t.adj) h += row('ยอดที่คำนวณได้', '฿' + money(t.calc)) + row(esc(S.sheetL.adj || 'ปรับยอด'), (t.adj < 0 ? '−' : '+') + '฿' + money(Math.abs(t.adj)));
+    h += row('ยอดสุทธิ' + (t.adj ? ' (แก้เอง)' : ''), '฿' + money(t.grand), 'grand');
     if (t.less) h += row(esc(S.sheetL.depLess || 'หักเงินมัดจำ'), '−฿' + money(t.less)) + row(esc(S.sheetL.payDue || 'ยอดชำระ'), '฿' + money(t.due), 'grand');
     else if (t.depPct) h += row('มัดจำ ' + t.depPct + '%', '฿' + money(t.deposit)) + row('คงเหลือ', '฿' + money(r2(t.grand - t.deposit)), 'left');
     $('billSum').innerHTML = h;
+    $('netBtn').textContent = t.adj || state.netOn ? 'แก้ยอดสุทธิ (แก้เองอยู่)' : 'แก้ยอดสุทธิ';
   }
+  // ---------- net total typed by hand ----------
+  function openNet() {
+    var t = totals();
+    $('netNow').textContent = '฿' + money(t.grand);
+    $('netCalc').textContent = state.netOn ? 'ยอดที่ระบบคำนวณจากรายการ ฿' + money(t.calc) : 'ยอดนี้ระบบคำนวณจากรายการ ส่วนลด และภาษี';
+    $('netEditBox').hidden = true; $('netIn').value = String(t.grand);
+    $('netSheet').hidden = false; document.body.style.overflow = 'hidden';
+  }
+  function closeNet() { $('netSheet').hidden = true; document.body.style.overflow = ''; }
+  $('netBtn').addEventListener('click', openNet);
+  $('netSheet').addEventListener('click', function (e) {
+    if (e.target === this || e.target.closest('#netClose')) { closeNet(); return; }
+    var b = e.target.closest('[data-net]'); if (!b) return;
+    var k = b.getAttribute('data-net');
+    if (k === 'edit') { $('netEditBox').hidden = false; var i = $('netIn'); i.focus(); i.select(); return; }
+    if (k === 'save') {
+      var v = String($('netIn').value).replace(/[,\s฿]/g, '');
+      if (!/^\d+(\.\d{1,2})?$/.test(v)) { toast('ใส่ตัวเลขยอดเงิน เช่น 4500'); return; }
+      state.netOn = true; state.netAmt = v;
+      persist(); draw(); closeNet(); toast('แก้ยอดสุทธิเป็น ฿' + money(num(v)) + ' แล้ว'); return;
+    }
+    if (k === 'calc') { delete state.netOn; delete state.netAmt; persist(); draw(); closeNet(); toast('ใช้ยอดที่คำนวณจากบิลแล้ว'); }
+  });
+  $('netIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('netSheet').querySelector('[data-net=save]').click(); } });
   $('pkgChips').addEventListener('click', function (e) {
     var b = e.target.closest('[data-pkg]'), pk = b && pkgs()[+b.getAttribute('data-pkg')];
     if (!pk) return;
@@ -6115,7 +6148,7 @@
       case 'event': return beList('ev') + beLbl([['evTimeUnit', 'หน่วยเวลา']]) + '<p class="set-note">ส่วนนี้ขึ้นเมื่อบิลมีวันงาน เวลา หรือสถานที่</p>';
       case 'items': return beList('cols') + '<div class="grid2">' + fText('จำนวนแถวขั้นต่ำ', 'layout.minRows', { mode: 'numeric' }) + '<div></div></div>' + fCheck('พื้นสีสลับแถว', 'bill.o.stripe');
       case 'sum': return sub('บรรทัดยอดเงินของร้าน') + beList('lines') + sub('แสดงอะไรบ้าง') + fCheck('รวมเป็นเงิน', 'bill.o.sub') + fCheck('จำนวนเงินตัวอักษร', 'bill.o.words') + fCheck('มัดจำและคงเหลือ', 'bill.o.dep') + '<p class="set-note">ส่วนลดและภาษีขึ้นเองเมื่อบิลมียอดนั้น เพื่อให้ตัวเลขบวกกันตรง</p>' +
-        sub('ข้อความ') + beLbl([['sub', 'รวมเป็นเงิน'], ['disc', 'ส่วนลด'], ['vat', 'VAT ({rate} = เปอร์เซ็นต์)'], ['wht', 'หัก ณ ที่จ่าย'], ['words', 'จำนวนเงินตัวอักษร'], ['dep', 'มัดจำ ({pct} = เปอร์เซ็นต์)'], ['remain', 'คงเหลือ'], ['grandAll', 'ยอดรวม (เมื่อหักมัดจำ)'], ['depLess', 'หักเงินมัดจำ'], ['payDue', 'ยอดชำระ (หลังหักมัดจำ)']]) + '<button type="button" class="btn" data-be="tab" data-id="docs">แก้ป้ายยอดรวมของแต่ละเอกสาร</button>';
+        sub('ข้อความ') + beLbl([['sub', 'รวมเป็นเงิน'], ['disc', 'ส่วนลด'], ['vat', 'VAT ({rate} = เปอร์เซ็นต์)'], ['wht', 'หัก ณ ที่จ่าย'], ['words', 'จำนวนเงินตัวอักษร'], ['dep', 'มัดจำ ({pct} = เปอร์เซ็นต์)'], ['remain', 'คงเหลือ'], ['grandAll', 'ยอดรวม (เมื่อหักมัดจำ)'], ['adj', 'ปรับยอด (เมื่อแก้ยอดสุทธิเอง)'], ['depLess', 'หักเงินมัดจำ'], ['payDue', 'ยอดชำระ (หลังหักมัดจำ)']]) + '<button type="button" class="btn" data-be="tab" data-id="docs">แก้ป้ายยอดรวมของแต่ละเอกสาร</button>';
       case 'bank': return '<div class="grid2">' + fText('หัวข้อ', 'bill.bank.title') + fText('หัวข้อ (English)', 'bill.bank.titleEn') + '</div>' + '<div class="grid2">' + fText('ธนาคาร', 'bill.bank.name', { ph: 'เช่น กสิกรไทย' }) + fText('เลขที่บัญชี', 'bill.bank.no', { mode: 'numeric' }) + '</div>' + fText('ชื่อบัญชี', 'bill.bank.acc') + fText('ข้อความเพิ่มเติม', 'bill.bank.note', { area: true, rows: 2, ph: 'เช่น โอนแล้วส่งสลิปทาง LINE' });
       case 'notes': return beLbl([['notes', 'หัวข้อ']]) + sub('ข้อความอัตโนมัติ') + '<p class="set-note">ขึ้นท้ายหมายเหตุของบิลใหม่ทุกใบ ปิดเป็นรายใบได้ที่หน้าบิล · ใช้ได้: {depPct} {deposit} {remain} {total} {bank} {accNo} {accName} · บรรทัดขีด ---- เป็นเส้นคั่น · เว้น 2 ช่องเพื่อจัดตัวเลขไปทางขวา</p>' +
           fText('ข้อความ', 'bill.an.th', { area: true, rows: 9 }) + fText('ข้อความ (English)', 'bill.an.en', { area: true, rows: 6 }) +
@@ -6562,7 +6595,7 @@
     else if (/^(row-|qty|det|table|thead)/.test(h)) id = 'items';
     else if (/^(k(cust|addr|phone|tax)|meta)/.test(h) || el.classList.contains('s-box')) { id = 'cust'; row = { kcust: 'name', kaddr: 'addr', kphone: 'phone', ktax: 'tax', metano: 'no', metadate: 'date', metavalid: 'valid', metapay: 'pay' }[h] || ''; }
     else if (/^ev/.test(h)) id = 'event';
-    else if (/^(sub|disc|vat|wht|words|dep|totals|grand)/.test(h) || el.classList.contains('s-sum')) id = 'sum';
+    else if (/^(sub|disc|vat|wht|words|dep|totals|grand|adj)/.test(h) || el.classList.contains('s-sum')) id = 'sum';
     else if (/^sign/.test(h)) id = 'sign'; else if (/^notes/.test(h)) id = 'notes'; else if (/^foot/.test(h)) id = 'foot'; else if (/^(top|logo|title)/.test(h)) id = 'head';
     else if (/^(coname|addr|tel)/.test(h) || el.classList.contains('s-co')) id = 'co'; else if (h === 'bank') id = 'bank';
     if (!id) return;
@@ -11028,9 +11061,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '848a3b0e981b';
+  var BUILD = 'b53287f1a5ab';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":31,"d":"2026-12-22","log":[{"n":17,"d":"2026-12-09","note":"ล็อกงาน: ถ้ามีคนเปิดรายละเอียดงานหรือหน้ารับเงินอยู่ อีกเครื่องแก้และรับเงินงานนั้นไม่ได้ชั่วคราว · หน้างานบอก 🔒 กำลังแก้โดยใคร"},{"n":18,"d":"2026-12-09","note":"ป้าย 🔒 กำลังแก้ เห็นชัดขึ้น (แถบส้ม + ขอบส้มทั้งแถว)"},{"n":19,"d":"2026-12-09","note":"แยกชื่อร้านออกจากชื่อบนบิล · ย้ายโลโก้/ลายเซ็น/สีบิลไปหมวดบิล · ป้ายล็อกสีอ่อนลง"},{"n":20,"d":"2026-12-09","note":"เอาคำเตือน ยังไม่จัดทีม ออก · ทีมใส่หรือไม่ใส่ก็ได้"},{"n":21,"d":"2026-12-09","note":"เปิดช่องมอบหมายทีมในรายละเอียดงานกลับมา (ไม่ใส่ก็ได้)"},{"n":22,"d":"2026-12-09","note":"มอบหมายทีมแบบใหม่: แถวเดียว กดแล้วเลือกจากรายชื่อ (ไม่ใส่ก็ได้)"},{"n":23,"d":"2026-12-09","note":"ย้ายบริการ/แพ็กเกจไปอยู่หมวดบิลและเอกสาร"},{"n":24,"d":"2026-12-09","note":"บอท LINE ส่งเข้ากลุ่มทีมเท่านั้น ไม่ส่งหาทุกคนที่แอด"},{"n":25,"d":"2026-12-09","note":"ฟอร์มจองละเอียดขึ้น: ผู้ดูแลหน้างาน เวลาทีมไปถึง จำนวนแขก ห้อง/ชั้น ที่จอดรถ ธีม โลโก้บนรูป ออกบิล"},{"n":26,"d":"2026-12-09","note":"ลงงาน: อ่านฟอร์มที่ลูกค้าตอบบรรทัดถัดไปได้"},{"n":27,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: เวลาทีมไปถึง ผู้ดูแลหน้างาน หมายเหตุ และปุ่มแผนที่/โทรลูกค้า"},{"n":28,"d":"2026-12-10","note":"iPhone: กดเปิดแผนที่/LINE แล้วกลับมาไม่จอขาว เปิดแอป Google Maps/LINE ตรงๆ"},{"n":29,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: หมายเหตุโชว์ แขก · จอดรถ · ธีม · โลโก้ ก่อน ไม่โชว์ LINE ID/ข้อมูลออกบิล"},{"n":30,"d":"2026-12-22","note":"หน้าตาใหม่ · แก้หน้าตาบิลได้ทุกส่วน · แตะแก้ข้อความ · หักเงินมัดจำบนบิล · ข้อความอัตโนมัติในหมายเหตุ"},{"n":31,"d":"2026-12-22","note":"ป๊อปอัพรายละเอียดงานในหน้าหลัก (แก้ได้ที่หน้างานเท่านั้น) · ปุ่มดูบิลใหญ่ขึ้น · ซ่อนงานที่เสร็จแล้ว กดดูได้ · แอปเร็วขึ้นเมื่อข้อมูลเยอะ · ซิงก์โหลดเฉพาะที่เปลี่ยน"}]}, LATEST = null;
+  var VER = {"n":32,"d":"2026-12-22","log":[{"n":18,"d":"2026-12-09","note":"ป้าย 🔒 กำลังแก้ เห็นชัดขึ้น (แถบส้ม + ขอบส้มทั้งแถว)"},{"n":19,"d":"2026-12-09","note":"แยกชื่อร้านออกจากชื่อบนบิล · ย้ายโลโก้/ลายเซ็น/สีบิลไปหมวดบิล · ป้ายล็อกสีอ่อนลง"},{"n":20,"d":"2026-12-09","note":"เอาคำเตือน ยังไม่จัดทีม ออก · ทีมใส่หรือไม่ใส่ก็ได้"},{"n":21,"d":"2026-12-09","note":"เปิดช่องมอบหมายทีมในรายละเอียดงานกลับมา (ไม่ใส่ก็ได้)"},{"n":22,"d":"2026-12-09","note":"มอบหมายทีมแบบใหม่: แถวเดียว กดแล้วเลือกจากรายชื่อ (ไม่ใส่ก็ได้)"},{"n":23,"d":"2026-12-09","note":"ย้ายบริการ/แพ็กเกจไปอยู่หมวดบิลและเอกสาร"},{"n":24,"d":"2026-12-09","note":"บอท LINE ส่งเข้ากลุ่มทีมเท่านั้น ไม่ส่งหาทุกคนที่แอด"},{"n":25,"d":"2026-12-09","note":"ฟอร์มจองละเอียดขึ้น: ผู้ดูแลหน้างาน เวลาทีมไปถึง จำนวนแขก ห้อง/ชั้น ที่จอดรถ ธีม โลโก้บนรูป ออกบิล"},{"n":26,"d":"2026-12-09","note":"ลงงาน: อ่านฟอร์มที่ลูกค้าตอบบรรทัดถัดไปได้"},{"n":27,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: เวลาทีมไปถึง ผู้ดูแลหน้างาน หมายเหตุ และปุ่มแผนที่/โทรลูกค้า"},{"n":28,"d":"2026-12-10","note":"iPhone: กดเปิดแผนที่/LINE แล้วกลับมาไม่จอขาว เปิดแอป Google Maps/LINE ตรงๆ"},{"n":29,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: หมายเหตุโชว์ แขก · จอดรถ · ธีม · โลโก้ ก่อน ไม่โชว์ LINE ID/ข้อมูลออกบิล"},{"n":30,"d":"2026-12-22","note":"หน้าตาใหม่ · แก้หน้าตาบิลได้ทุกส่วน · แตะแก้ข้อความ · หักเงินมัดจำบนบิล · ข้อความอัตโนมัติในหมายเหตุ"},{"n":31,"d":"2026-12-22","note":"ป๊อปอัพรายละเอียดงานในหน้าหลัก (แก้ได้ที่หน้างานเท่านั้น) · ปุ่มดูบิลใหญ่ขึ้น · ซ่อนงานที่เสร็จแล้ว กดดูได้ · แอปเร็วขึ้นเมื่อข้อมูลเยอะ · ซิงก์โหลดเฉพาะที่เปลี่ยน"},{"n":32,"d":"2026-12-22","note":"แก้ยอดสุทธิเองได้ในสรุปยอด (มีปุ่มใช้ค่าในบิล) บิลแสดงบรรทัดปรับยอด"}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
