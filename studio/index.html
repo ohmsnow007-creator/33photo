@@ -3818,7 +3818,7 @@
   }
   function lsGet(k, d) { try { var v = JSON.parse(lsRaw(k)); return v == null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) {
-    jbIdx = null;
+    jbIdx = null; tmMemo = null;
     if (typeof KICKED !== 'undefined' && KICKED) return false;
     try {
       var nv = JSON.stringify(v);
@@ -5207,7 +5207,7 @@
     if (!name) { toast('กรอกชื่อลูกค้าก่อน'); return; }
     var arr = custs(), i = custIndex(name);
     if (i >= 0) { arr.splice(i, 1); toast('ลบออกจากลูกค้าที่ใช้บ่อยแล้ว'); }
-    else { arr.unshift({ name: name, addr: state.cAddr, phone: state.cPhone, tax: state.cTax }); toast('บันทึก "' + name + '" แล้ว'); }
+    else { arr.unshift({ name: name, addr: state.cAddr, phone: state.cPhone, tax: state.cTax, ts: Date.now() }); toast('บันทึก "' + name + '" แล้ว'); }
     lsSet(CKEY, arr);
     renderCustomers();
   });
@@ -6840,7 +6840,7 @@
   });
   setBody.addEventListener('change', function (e) {
     var cq = e.target.getAttribute('data-cset');
-    if (cq) { cq = cq.split(':'); var cA = custs(); if (!cA[+cq[0]] || (cq[1] === 'name' && !e.target.value.trim())) { renderSettings(); return; } cA[+cq[0]][cq[1]] = e.target.value.trim(); lsSet(CKEY, cA); renderCustomers(); flashSaved(); renderSettings(); return; }
+    if (cq) { cq = cq.split(':'); var cA = custs(); if (!cA[+cq[0]] || (cq[1] === 'name' && !e.target.value.trim())) { renderSettings(); return; } cA[+cq[0]][cq[1]] = e.target.value.trim(); cA[+cq[0]].ts = Date.now(); lsSet(CKEY, cA); renderCustomers(); flashSaved(); renderSettings(); return; }
     if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') e.target.dispatchEvent(new Event('input', { bubbles: true }));
   });
   var lastSummaryTap = 0;
@@ -7763,7 +7763,7 @@
       if (!j) { j = jobFromState(s, e.docType === 'quote' ? 'tentative' : 'booked'); arr.unshift(j); made++; }
       else if (e.docType !== 'quote' && j.status === 'tentative') j.status = 'booked';
       if (dayDiff(j.evDate) < 0 && j.status === 'booked') j.status = 'done';
-      e.jobId = j.id; s.jobId = j.id;
+      e.jobId = j.id; s.jobId = j.id; e.ts = Date.now();
     });
     jobsSave(arr); histSave(h);
     if (state.evDate && !state.jobId) { var cj = findJobFor(arr, state); if (cj) { state.jobId = cj.id; persist(); } }
@@ -8171,7 +8171,7 @@
       }
       if (e.bills && e.bills.length) {
         var h = hist(), ch = false;
-        h.forEach(function (b) { if (e.bills.indexOf(b.id) >= 0 && !jobIdOf(b)) { b.jobId = e.data.id; if (b.state) b.state.jobId = e.data.id; ch = true; } });
+        h.forEach(function (b) { if (e.bills.indexOf(b.id) >= 0 && !jobIdOf(b)) { b.jobId = e.data.id; if (b.state) b.state.jobId = e.data.id; b.ts = Date.now(); ch = true; } });
         if (ch) histSave(h);
       }
       msg = 'กู้คืนงานแล้ว ✓';
@@ -8397,7 +8397,7 @@
     confirmBox('ลบงานนี้?', 'ลบ "' + jobName(j) + '" ออกจากหน้างาน' + (n ? ' บิล ' + n + ' ใบของงานนี้ยังอยู่ในประวัติบิล' : '') + ' · ถ้าลบผิด กู้คืนได้จากถังขยะภายใน 30 วัน', 'ลบงาน', function () {
       var saved = jobById(j.id) || j, h = hist(), linked = [];
       jobsSave(jobs().filter(function (x) { return x.id !== j.id; }));
-      h.forEach(function (e) { if (jobIdOf(e) === j.id) { linked.push(e.id); e.jobId = ''; if (e.state) e.state.jobId = ''; } });
+      h.forEach(function (e) { if (jobIdOf(e) === j.id) { linked.push(e.id); e.jobId = ''; if (e.state) e.state.jobId = ''; e.ts = Date.now(); } });
       histSave(h);
       trashPut('job', saved, jobName(saved) + (saved.title && saved.cName ? ' · ' + saved.cName : ''), linked.length ? { bills: linked } : null);
       if (state.jobId === j.id) { state.jobId = ''; persist(); }
@@ -8560,7 +8560,7 @@
       s.docType = d.id;
       if (prev && prev.state) {
         var ps = prev.state;
-        s.items = clone(ps.items); s.discount = ps.discount || ''; s.vat = !!ps.vat; s.wht = !!ps.wht; s.lang = ps.lang === 'en' ? 'en' : 'th';
+        s.items = clone(ps.items); if (ps.netOn) { s.netOn = true; s.netAmt = ps.netAmt; } if (ps.pay) { s.pay = ps.pay; s.payCustom = ps.payCustom || ''; } s.discount = ps.discount || ''; s.vat = !!ps.vat; s.wht = !!ps.wht; s.lang = ps.lang === 'en' ? 'en' : 'th';
         if (ps.cx) s.cx = clone(ps.cx); if (ps.xl) s.xl = clone(ps.xl);
         if (d.id !== prev.docType) {
           var ref = fmt(S.sheetL.refNote, { doc: (docById(prev.docType) || {}).th || '', no: prev.no });
@@ -8615,7 +8615,7 @@
     arr.unshift(j); jobsSave(arr);
     state.jobId = j.id; persist();
     var no = curNo(), h = hist(), ch = false;
-    h.forEach(function (e) { if (!jobIdOf(e) && e.docType === state.docType && e.no === no) { e.jobId = j.id; if (e.state) e.state.jobId = j.id; ch = true; } });
+    h.forEach(function (e) { if (!jobIdOf(e) && e.docType === state.docType && e.no === no) { e.jobId = j.id; if (e.state) e.state.jobId = j.id; e.ts = Date.now(); ch = true; } });
     if (ch) histSave(h);
     renderJobSel(); refreshPages();
     toast('ลงเป็นงานแล้ว' + (j.evDate ? ' วันที่ ' + thaiShort(j.evDate) : '') + ' ✓');
@@ -8642,7 +8642,7 @@
   function syncOn() { return !!(SY.cfg && SY.cfg.owner && SY.cfg.repo && SY.cfg.token); }
   var KICKED = false;
   function sySave() { if (KICKED) return; try { localStorage.setItem(YKEY, JSON.stringify(SY)); } catch (e) {} }
-  function rawSet(k, v) { if (KICKED) return; jbIdx = null; try { lsPut(k, JSON.stringify(v)); } catch (e) { toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม'); } }
+  function rawSet(k, v) { if (KICKED) return; jbIdx = null; tmMemo = null; try { lsPut(k, JSON.stringify(v)); return true; } catch (e) { toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม'); return false; } }
   function markDirty(name) {
     if (!syncOn()) return;
     SY.dirty[name] = (SY.dirty[name] || 0) + 1; sySave();
@@ -9161,17 +9161,18 @@
       }
       else {
         var rem = Array.isArray(r.data) ? r.data : [];
-        val = (dirty || first) && Array.isArray(local) && local.length ? merge3(name, local, rem, first ? {} : (SY.base[name] || {})) : rem;
+        val = Array.isArray(local) && (first ? local.length > 0 : dirty) ? merge3(name, local, rem, first ? {} : (SY.base[name] || {})) : rem;
       }
+      var changed = JSON.stringify(val) !== JSON.stringify(local);
+      // phone storage full: keep the old commit id so this phone can never push its old copy over the new one
+      if (changed && rawSet(SYNC_KEYS[name], val) === false) { var fe = new Error('พื้นที่เก็บข้อมูลในเครื่องเต็ม'); fe.status = 507; throw fe; }
       SY.sha[name] = r.sha; SY.base[name] = baseOf(name, r.data);
       if (name === 'jobs') setLastJobs(Array.isArray(r.data) ? r.data : null);
       SY.dirty[name] = JSON.stringify(val) === JSON.stringify(r.data) ? 0 : Math.max(1, SY.dirty[name] || 0);
-      var changed = JSON.stringify(val) !== JSON.stringify(local);
       if (changed && name === 'jobs' && !first) noteJobChanges(Array.isArray(local) ? local : [], val);
       if (changed && name === 'history' && !first) noteBillChanges(Array.isArray(local) ? local : [], val);
       if (changed && name === 'team') setTimeout(lockTick, 0);
       if (changed && name === 'team' && !first) { noteTeamJoins(Array.isArray(local) ? local : [], val); noteTeamAlerts(Array.isArray(local) ? local : [], val); }
-      if (changed) rawSet(SYNC_KEYS[name], val);
       sySave();
       return changed;
     });
@@ -9270,7 +9271,15 @@
     });
     return syncP;
   }
+  var teamSigLast = null;
   function reloadFromStore(names) {
+    if (names.length === 1 && names[0] === 'team') {
+      var sg = teamSig(teamRaw());
+      if (checkKicked()) return;
+      applyRemoteRole();
+      if (sg === teamSigLast) { updateNavDot(); return; }
+      teamSigLast = sg;
+    }
     if (names.indexOf('settings') >= 0) {
       S = merge(DEFAULTS, lsGet(SKEY, {}));
       if (!docById(state.docType) || !docById(state.docType).on) state.docType = docList()[0].id;
@@ -9448,7 +9457,7 @@
       [[1, '1 คน'], [3, '3 คน'], [5, '5 คน'], [0, 'ไม่จำกัด']].map(function (o) { return '<button type="button" data-max="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
   }
   function usedHTML() {
-    var u = INV.used || [], max = INV.max;
+    var u = INV.used || [], max = Number(INV.max) || 0;
     return '<div class="inv-used" id="invUsed"><div class="hd"><span><i class="live-dot"></i>เข้าร้านด้วยลิงก์นี้แล้ว</span><span>' + u.length + (max ? ' / ' + max : '') + ' คน</span></div>' +
       (max ? '<div class="bar"><i style="width:' + Math.min(100, Math.round(u.length / max * 100)) + '%"></i></div>' : '') +
       (u.length ? '<div class="who">' + u.map(function (x) { var d = new Date(x.at); return '<span>✓ ' + esc(x.name || '?') + ' · ' + esc(x.kind || '') + ' · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '</span>'; }).join('') + '</div>' : '<div class="empty">ยังไม่มีใครเข้า · หน้านี้อัปเดตเองเมื่อมีคนเข้าร้าน</div>') + '</div>';
@@ -9456,7 +9465,7 @@
   function renderInvite() {
     devMax = INV.max || 0;
     if (invFull(INV)) {
-      $('devBody').innerHTML = '<div class="inv-full"><span class="big">✅</span><b>ลิงก์นี้มีคนเข้าครบ ' + INV.max + ' คนแล้ว</b><span class="set-note">ลิงก์และ QR นี้ปิดแล้ว ใครสแกนตอนนี้จะเข้าไม่ได้</span></div>' + usedHTML() +
+      $('devBody').innerHTML = '<div class="inv-full"><span class="big">✅</span><b>ลิงก์นี้มีคนเข้าครบ ' + (Number(INV.max) || 0) + ' คนแล้ว</b><span class="set-note">ลิงก์และ QR นี้ปิดแล้ว ใครสแกนตอนนี้จะเข้าไม่ได้</span></div>' + usedHTML() +
         limitSeg(devMax || 1) + '<button class="btn primary" type="button" id="devNext">➕ สร้าง QR ใหม่สำหรับคนต่อไป</button>';
       return;
     }
@@ -9708,7 +9717,13 @@
       return out;
     }).catch(function () { return null; });
   }
+  var retryN = 0, retryAt = 0;
   function pollTick() {
+    if (syncState === 'ok') retryN = 0;
+    if (syncOn() && !document.hidden && !syncing && anyDirty() && (syncState === 'error' || syncState === 'offline') && Date.now() >= retryAt) {
+      retryAt = Date.now() + Math.min(300000, 10000 * Math.pow(2, retryN++));
+      syncNow({ pull: true }); return;
+    }
     if (!syncOn() || document.hidden || syncing || anyDirty()) return;
     pollN++;
     if (Date.now() < slowUntil && pollN % 4) return;
@@ -9739,7 +9754,12 @@
   function devId() { return devInfo().id; }
   function meRaw() { return devInfo().name || ''; }
   function meName() { return meRaw() || device(); }
-  function setMe(v) { var d = devInfo(); d.name = String(v || '').trim().slice(0, 30); rawSet(DKEY, d); }
+  function setMe(v) {
+    var d = devInfo(), n = String(v || '').trim().slice(0, 30);
+    // a view-only / no-settings device can't take the 👑 admin's name (that would unlock everything)
+    if ((d.role === 'view' || d.role === 'noset') && isCrownName(n) && !isCrownName(d.name)) { toast('ชื่อนี้เป็นของแอดมินหลัก ใช้ชื่ออื่นนะครับ'); return; }
+    d.name = n; rawSet(DKEY, d);
+  }
   function unseen() { var a = lsGet(UKEY, []); return Array.isArray(a) ? a : []; }
   function unseenOf(id) { var a = unseen(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
   function unseenChip(id) { var u = unseenOf(id); if (!u) return ''; var c = KIND_CHIP[u.kind] || KIND_CHIP.edit; return jc(c[0], c[1]); }
@@ -10830,7 +10850,19 @@
   // ================= every connected person is in the team list =================
   // Team list: data/team.json, one entry per device ({id: device id}) or per added name ({id: 'n:' + name}).
   // Each device only writes its own entry, so devices never overwrite each other. Removing = hide:true.
-  function teamRaw() { var a = lsGet(TKEY, []); return Array.isArray(a) ? a : []; }
+  // read once per screen update: every job row asks for the team (locks, names) and parsing it each time made big lists slow
+  var tmMemo = null;
+  function teamRaw() {
+    if (!tmMemo) { var a = lsGet(TKEY, []); tmMemo = Array.isArray(a) ? a : []; setTimeout(function () { tmMemo = null; }, 0); }
+    return tmMemo.slice();
+  }
+  // what matters on screen from the team file (not the "last seen" / lock-renew times that change every minute)
+  function teamSig(a) {
+    return JSON.stringify((Array.isArray(a) ? a : []).map(function (e) {
+      if (!e || typeof e !== 'object') return e;
+      var o = {}; Object.keys(e).sort().forEach(function (k) { if (k !== 'seen' && k !== 'ts' && k !== 'until' && k !== 'at') o[k] = e[k]; }); return o;
+    }));
+  }
   function teamHidden() {
     var vis = {}, hid = {}, kk = kickedIds();
     teamRaw().forEach(function (e) { if (!e || !e.name || e.kick) return; if (e.hide || kk[e.id]) hid[e.name] = 1; else vis[e.name] = 1; });
@@ -10898,7 +10930,7 @@
   // at once, the one that opened it first keeps it. The other sees the bill read-only and gets the latest copy when it is free.
   var LOCK_FOR = 3 * 60000, LOCK_EVERY = 60000, billLockOn = '', lockSig = '', lockTs = 0;
   function lockId() { return 'l:' + devId(); }
-  function lockMine() { return teamRaw().filter(function (e) { return e && e.id === lockId(); })[0] || null; }
+  function lockMine() { var me = lockId(); return teamRaw().filter(function (e) { return e && e.id === me; })[0] || null; }
   // f = the field: 'lock' (a bill's history id) or 'jlock' (a job id); each has its own start time ('since' / 'jsince')
   function lockBefore(a, b, sf) { sf = sf || 'since'; return (a[sf] || 0) < (b[sf] || 0) || ((a[sf] || 0) === (b[sf] || 0) && a.id < b.id); }
   function lockHolder(hid, f) {
@@ -11064,9 +11096,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '3d2391a3b2fe';
+  var BUILD = 'ef0f3de74047';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":35,"d":"2026-12-22","log":[{"n":21,"d":"2026-12-09","note":"เปิดช่องมอบหมายทีมในรายละเอียดงานกลับมา (ไม่ใส่ก็ได้)"},{"n":22,"d":"2026-12-09","note":"มอบหมายทีมแบบใหม่: แถวเดียว กดแล้วเลือกจากรายชื่อ (ไม่ใส่ก็ได้)"},{"n":23,"d":"2026-12-09","note":"ย้ายบริการ/แพ็กเกจไปอยู่หมวดบิลและเอกสาร"},{"n":24,"d":"2026-12-09","note":"บอท LINE ส่งเข้ากลุ่มทีมเท่านั้น ไม่ส่งหาทุกคนที่แอด"},{"n":25,"d":"2026-12-09","note":"ฟอร์มจองละเอียดขึ้น: ผู้ดูแลหน้างาน เวลาทีมไปถึง จำนวนแขก ห้อง/ชั้น ที่จอดรถ ธีม โลโก้บนรูป ออกบิล"},{"n":26,"d":"2026-12-09","note":"ลงงาน: อ่านฟอร์มที่ลูกค้าตอบบรรทัดถัดไปได้"},{"n":27,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: เวลาทีมไปถึง ผู้ดูแลหน้างาน หมายเหตุ และปุ่มแผนที่/โทรลูกค้า"},{"n":28,"d":"2026-12-10","note":"iPhone: กดเปิดแผนที่/LINE แล้วกลับมาไม่จอขาว เปิดแอป Google Maps/LINE ตรงๆ"},{"n":29,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: หมายเหตุโชว์ แขก · จอดรถ · ธีม · โลโก้ ก่อน ไม่โชว์ LINE ID/ข้อมูลออกบิล"},{"n":30,"d":"2026-12-22","note":"หน้าตาใหม่ · แก้หน้าตาบิลได้ทุกส่วน · แตะแก้ข้อความ · หักเงินมัดจำบนบิล · ข้อความอัตโนมัติในหมายเหตุ"},{"n":31,"d":"2026-12-22","note":"ป๊อปอัพรายละเอียดงานในหน้าหลัก (แก้ได้ที่หน้างานเท่านั้น) · ปุ่มดูบิลใหญ่ขึ้น · ซ่อนงานที่เสร็จแล้ว กดดูได้ · แอปเร็วขึ้นเมื่อข้อมูลเยอะ · ซิงก์โหลดเฉพาะที่เปลี่ยน"},{"n":32,"d":"2026-12-22","note":"แก้ยอดสุทธิเองได้ในสรุปยอด (มีปุ่มใช้ค่าในบิล) บิลแสดงบรรทัดปรับยอด"},{"n":33,"d":"2026-12-22","note":"บิลที่ยังกรอกไม่เสร็จ แสดงที่หน้าบิลเท่านั้น"},{"n":34,"d":"2026-12-22","note":"เอาการ์ดบิลค้างออกจากหน้ากรอกบิล ดูได้จากปุ่มดินสอด้านบน"},{"n":35,"d":"2026-12-22","note":"จัดหน้าให้เรียบร้อย: ตัดตัวกรองซ้ำ ซ่อนคำอธิบายสี รายงานแสดงเฉพาะเดือนที่มีข้อมูล ไอคอนแบบเดียวกัน ปุ่มบริการเห็นครบ"}]}, LATEST = null;
+  var VER = {"n":36,"d":"2026-12-22","log":[{"n":22,"d":"2026-12-09","note":"มอบหมายทีมแบบใหม่: แถวเดียว กดแล้วเลือกจากรายชื่อ (ไม่ใส่ก็ได้)"},{"n":23,"d":"2026-12-09","note":"ย้ายบริการ/แพ็กเกจไปอยู่หมวดบิลและเอกสาร"},{"n":24,"d":"2026-12-09","note":"บอท LINE ส่งเข้ากลุ่มทีมเท่านั้น ไม่ส่งหาทุกคนที่แอด"},{"n":25,"d":"2026-12-09","note":"ฟอร์มจองละเอียดขึ้น: ผู้ดูแลหน้างาน เวลาทีมไปถึง จำนวนแขก ห้อง/ชั้น ที่จอดรถ ธีม โลโก้บนรูป ออกบิล"},{"n":26,"d":"2026-12-09","note":"ลงงาน: อ่านฟอร์มที่ลูกค้าตอบบรรทัดถัดไปได้"},{"n":27,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: เวลาทีมไปถึง ผู้ดูแลหน้างาน หมายเหตุ และปุ่มแผนที่/โทรลูกค้า"},{"n":28,"d":"2026-12-10","note":"iPhone: กดเปิดแผนที่/LINE แล้วกลับมาไม่จอขาว เปิดแอป Google Maps/LINE ตรงๆ"},{"n":29,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: หมายเหตุโชว์ แขก · จอดรถ · ธีม · โลโก้ ก่อน ไม่โชว์ LINE ID/ข้อมูลออกบิล"},{"n":30,"d":"2026-12-22","note":"หน้าตาใหม่ · แก้หน้าตาบิลได้ทุกส่วน · แตะแก้ข้อความ · หักเงินมัดจำบนบิล · ข้อความอัตโนมัติในหมายเหตุ"},{"n":31,"d":"2026-12-22","note":"ป๊อปอัพรายละเอียดงานในหน้าหลัก (แก้ได้ที่หน้างานเท่านั้น) · ปุ่มดูบิลใหญ่ขึ้น · ซ่อนงานที่เสร็จแล้ว กดดูได้ · แอปเร็วขึ้นเมื่อข้อมูลเยอะ · ซิงก์โหลดเฉพาะที่เปลี่ยน"},{"n":32,"d":"2026-12-22","note":"แก้ยอดสุทธิเองได้ในสรุปยอด (มีปุ่มใช้ค่าในบิล) บิลแสดงบรรทัดปรับยอด"},{"n":33,"d":"2026-12-22","note":"บิลที่ยังกรอกไม่เสร็จ แสดงที่หน้าบิลเท่านั้น"},{"n":34,"d":"2026-12-22","note":"เอาการ์ดบิลค้างออกจากหน้ากรอกบิล ดูได้จากปุ่มดินสอด้านบน"},{"n":35,"d":"2026-12-22","note":"จัดหน้าให้เรียบร้อย: ตัดตัวกรองซ้ำ ซ่อนคำอธิบายสี รายงานแสดงเฉพาะเดือนที่มีข้อมูล ไอคอนแบบเดียวกัน ปุ่มบริการเห็นครบ"},{"n":36,"d":"2026-12-22","note":"แก้จากการตรวจระบบ: ซิงก์ปลอดภัยขึ้น (เครื่องเต็ม/ลบแล้วไม่กลับมา/ลองใหม่เอง) คัดลอกยอดแก้เอง กันพิมพ์ชื่อแอดมิน เร็วขึ้นเมื่อทีมเยอะ"}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
