@@ -534,7 +534,8 @@
   /* one bottom bar: the total is also the "ดูบิล" switch on a phone */
   .savebar-total { font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 4px 0; cursor: pointer; display: block; }
   .savebar-total small { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .bar-go { font-family: var(--font-display); font-size: 0.74rem; color: var(--hl); border: 1px solid currentColor; border-radius: 10px; padding: 0 7px; line-height: 1.5; }
+  .bar-go { font-family: var(--font-display); font-size: 0.86rem; font-weight: 600; color: #fff; background: var(--hl); border-radius: 12px; padding: 7px 14px; line-height: 1.2; min-height: 36px; display: inline-flex; align-items: center; }
+  .savebar-total { min-height: 48px; padding: 2px 0; }
   .savebar-total.pv #barLabel { display: none; }
   .more-opts { display: block; }
   @media (min-width: 960px) { .savebar-total { cursor: default; } .bar-go { display: none; } }
@@ -565,7 +566,8 @@
   .savebar-in .btn:not(.primary) { min-height: 50px; }
   .savebar-in .btn { padding: 0 14px; }
   @media (max-width: 520px) { #pngBtn { display: none; } }
-  @media (max-width: 380px) { .savebar-total b { font-size: 1.1rem; } .savebar-in { gap: 8px; } }
+  @media (max-width: 380px) { .savebar-total b { font-size: 1.05rem; } .savebar-in { gap: 6px; } #barLabel { display: none; } .savebar-total { min-width: 0; flex: 1 1 auto; } .savebar-in .btn { padding: 0 10px; } }
+  .jv-acts a.btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: inherit; }
   .share-body { padding: 14px 16px 4px; display: grid; gap: 10px; overflow-y: auto; }
   .share-body textarea { min-height: 150px; font-size: 16px; }
   .share-status { font-size: 0.82rem; color: var(--muted); min-height: 1.3em; overflow-wrap: anywhere; }
@@ -2470,6 +2472,22 @@
   .add-sheet { position: fixed; inset: 0; z-index: 95; background: rgba(15,17,24,.5); display: grid; align-items: end; justify-items: center; }
   .add-in { width: min(520px, 100%); background: var(--surface); border-radius: 26px 26px 0 0; padding: 20px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; max-height: 88vh; overflow: auto; animation: addUp .22s cubic-bezier(.2,.8,.3,1); }
   @keyframes addUp { from { transform: translateY(40px); opacity: .4; } }
+  .jv-in { gap: 14px; }
+  .jv-head { display: flex; gap: 12px; align-items: flex-start; }
+  .jv-head > div { flex: 1; min-width: 0; }
+  .jv-head p { margin: 4px 4px 0; color: var(--muted); font-size: .92rem; }
+  .jv-x { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--field); color: inherit; font-size: 1rem; cursor: pointer; }
+  .jv-body { display: grid; gap: 10px; }
+  .jv-box { border: 1px solid var(--border); border-radius: 16px; padding: 4px 14px; background: var(--field); }
+  .jv-r { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: .95rem; }
+  .jv-r:last-child { border-bottom: 0; }
+  .jv-r > span { color: var(--muted); font-size: .86rem; padding-top: 1px; }
+  .jv-r > div { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .jv-r b.due { color: var(--hl); }
+  .jv-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+  .done-more { display: block; width: 100%; margin: 10px 0 4px; min-height: 44px; }
+  .jv-hint { grid-column: 1 / -1; margin: 4px 0 0; text-align: center; font-size: .82rem; color: var(--muted, #777); }
+  .jv-acts .btn { min-height: 50px; justify-content: center; }
   .add-in h2 { margin: 0 4px; font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; }
   .add-list { display: grid; gap: 8px; }
   .add-it { display: flex; align-items: center; gap: 14px; min-height: 62px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -2564,6 +2582,7 @@
 
 <div class="txe-bar" id="txeBar" role="region" aria-label="แก้ข้อความ" hidden><span id="txeTip">แตะข้อความที่อยากเปลี่ยน</span><button type="button" class="txe-b" id="txePause">ไปหน้าอื่น</button><button type="button" class="txe-b go" id="txeDone">เสร็จ</button></div>
 <div class="add-sheet txe-sheet" id="txeSheet" hidden><form class="add-in" role="dialog" aria-modal="true" aria-labelledby="txeT" id="txeForm" autocomplete="off"><h2 id="txeT">เปลี่ยนข้อความ</h2><p class="txe-old">เดิม: <span id="txeOld"></span></p><label class="sr" for="txeIn">ข้อความใหม่</label><textarea id="txeIn" rows="2"></textarea><p class="txe-note">เปลี่ยนทุกที่ที่ใช้คำนี้ และทุกเครื่องในร้าน</p><div class="txe-acts"><button class="btn" type="button" id="txeBack">ใช้คำเดิม</button><button class="btn" type="button" id="txeNo">ยกเลิก</button><button class="btn primary" type="submit">บันทึก</button></div></form></div>
+<div class="add-sheet" id="jvSheet" hidden><div class="add-in jv-in" role="dialog" aria-modal="true" aria-labelledby="jvT"><div class="jv-head"><div><h2 id="jvT"></h2><p id="jvWhen"></p></div><button type="button" class="jv-x" id="jvClose" aria-label="ปิด">✕</button></div><div class="jv-body" id="jvBody"></div><div class="jv-acts" id="jvActs"></div></div></div>
 <div class="add-sheet" id="addSheet" hidden><div class="add-in" role="dialog" aria-modal="true" aria-labelledby="addT"><h2 id="addT">เพิ่มใหม่</h2><div class="add-list" id="addList"></div><button class="btn" type="button" id="addClose">ปิด</button></div></div>
 <main class="page" id="pageHome" hidden>
   <section class="hero">
@@ -3733,17 +3752,78 @@
     el.addEventListener('click', close);
     setTimeout(close, ms);
   }
-  function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  // Big lists (a busy shop's bill history) are packed before going into the phone's storage, which only holds ~5 MB.
+  // Only this phone's copy is packed: GitHub and backups keep plain JSON. Small data is stored exactly as before.
+  var LZ_TAG = 'LZ1:', LZ_MIN = 600000, LZ_CAP = 0x6FFF, lzMemo = {};
+  function lzPack(s) {
+    // dictionary kept as a tree of characters (fast on phones)
+    var root = new Map(), next = 1, node = null, out = [], i, u, ch;
+    var code = function (v) { out.push(String.fromCharCode(v + 0x20)); };
+    for (i = 0; i < s.length; i++) {
+      u = s.charCodeAt(i);
+      if (!root.has(u)) {
+        if (node) code(node.c);
+        code(0); out.push(String.fromCharCode((u >> 8) + 0x20, (u & 255) + 0x20));
+        if (next < LZ_CAP) root.set(u, { c: next++, k: null });
+        node = null; continue;
+      }
+      if (!node) { node = root.get(u); continue; }
+      ch = node.k && node.k.get(u);
+      if (ch) { node = ch; continue; }
+      code(node.c);
+      if (next < LZ_CAP) { if (!node.k) node.k = new Map(); node.k.set(u, { c: next++, k: null }); }
+      node = root.get(u);
+    }
+    if (node) code(node.c);
+    return LZ_TAG + out.join('');
+  }
+  function lzUnpack(z) {
+    var D = [''], out = [], prev = null, i = LZ_TAG.length, v, e;
+    while (i < z.length) {
+      v = z.charCodeAt(i++) - 0x20;
+      if (v === 0) {
+        e = String.fromCharCode(((z.charCodeAt(i) - 0x20) << 8) | (z.charCodeAt(i + 1) - 0x20)); i += 2;
+        if (D.length < LZ_CAP) D.push(e);
+        out.push(e); prev = null; continue;
+      }
+      if (v < D.length) e = D[v];
+      else if (v === D.length && prev !== null) e = prev + prev.charAt(0);
+      else throw new Error('bad pack');
+      if (prev !== null && D.length < LZ_CAP) D.push(prev + e.charAt(0));
+      out.push(e); prev = e;
+    }
+    return out.join('');
+  }
+  function lsRaw(k) {
+    var r = localStorage.getItem(k);
+    if (r == null || r.slice(0, 4) !== LZ_TAG) return r;
+    var m = lzMemo[k];
+    if (m && m.z === r) return m.p;
+    var p = lzUnpack(r); lzMemo[k] = { z: r, p: p }; return p;
+  }
+  // packed only when it unpacks back to exactly the same text; otherwise stored plain as before
+  function lsPut(k, nv) {
+    if (nv.length >= LZ_MIN) {
+      try { var z = lzPack(nv); if (lzUnpack(z) === nv) { localStorage.setItem(k, z); lzMemo[k] = { z: z, p: nv }; return; } } catch (x) {}
+    }
+    localStorage.setItem(k, nv); delete lzMemo[k];
+  }
+  function lsGet(k, d) { try { var v = JSON.parse(lsRaw(k)); return v == null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) {
+    jbIdx = null;
     if (typeof KICKED !== 'undefined' && KICKED) return false;
     try {
       var nv = JSON.stringify(v);
-      if (SYNC_OF[k] && localStorage.getItem(k) === nv) return true;
-      localStorage.setItem(k, nv); if (SYNC_OF[k]) markDirty(SYNC_OF[k]); return true;
+      if (SYNC_OF[k] && lsRaw(k) === nv) return true;
+      lsPut(k, nv); if (SYNC_OF[k]) markDirty(SYNC_OF[k]); return true;
     }
     catch (e) { toast('พื้นที่เก็บข้อมูลเต็ม ลองสำรองข้อมูลแล้วล้างประวัติเก่า'); return false; }
   }
 
+  // pack big lists already in storage once (shops that grew before packing existed)
+  ['bill33suite.history', 'bill33suite.jobs', 'bill33suite.lastJobs', 'bill33suite.trash'].forEach(function (k) {
+    try { var r = localStorage.getItem(k); if (r && r.length >= LZ_MIN && r.slice(0, 4) !== LZ_TAG) lsPut(k, r); } catch (x) {}
+  });
   var S = merge(DEFAULTS, lsGet(SKEY, {}));
   if (S.lineBot && S.lineBot.tplJob === '📸 {งาน}\n📅 {วัน} · {เวลา}\n📍 {สถานที่}\n👥 ทีม: {ทีม}\n📞 {เบอร์}\n📝 {หมายเหตุ}\n⏳ {สถานะ}\n✍️ เพิ่มโดย {คนเพิ่ม}') S.lineBot.tplJob = DEFAULTS.lineBot.tplJob; // old default order -> customer, phone, time, venue
   if (!S.docs.some(function (d) { return d.on; })) S.docs[0].on = true;
@@ -4072,7 +4152,7 @@
 
   // ================= history & customers =================
   function hist() { return lsGet(HKEY, []); }
-  function histSave(arr) { lsSet(HKEY, arr); updateHistBadge(); }
+  function histSave(arr) { jbIdx = null; lsSet(HKEY, arr); updateHistBadge(); }
   function histHas(doc, no) { return hist().some(function (h) { return h.docType === doc && h.no === no; }); }
   function nextFree(doc, from) {
     var arr = hist(), rs = resvOthers(doc), n = from, guard = 0;
@@ -7018,7 +7098,17 @@
   function jobsSave(a) { lsSet(JKEY, a); }
   function jobById(id) { var a = jobs(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
   function jobIdOf(h) { return h.jobId || (h.state && h.state.jobId) || ''; }
-  function jobBills(id) { return id ? hist().filter(function (h) { return jobIdOf(h) === id; }) : []; }
+  // bills grouped by job, built once per screen update (reading the whole history for every job made big shops slow)
+  var jbIdx = null;
+  function jobBills(id) {
+    if (!id) return [];
+    if (!jbIdx) {
+      jbIdx = {};
+      hist().forEach(function (h) { var k = jobIdOf(h); if (k) (jbIdx[k] = jbIdx[k] || []).push(h); });
+      setTimeout(function () { jbIdx = null; }, 0);
+    }
+    return (jbIdx[id] || []).slice();
+  }
   function paidOf(h) {
     if (h.draft) return 0;
     if (h.docType !== 'cash' && h.docType !== 'receipt' && !(docById(h.docType) || {}).paid) return 0;
@@ -7136,6 +7226,7 @@
   var PAGES = ['home', 'jobs', 'bill', 'report', 'cal'], page = 'home';
   function goPage(p) {
     if (PAGES.indexOf(p) < 0 || (viewOnly() && (p === 'bill' || p === 'report'))) p = 'home';
+    if (p !== page) doneOn = false;
     page = p;
     document.body.setAttribute('data-page', p);
     if (p !== 'bill') { document.body.classList.remove('bst-on'); $('billStart').hidden = true; }
@@ -7165,7 +7256,7 @@
       return;
     }
     var r = e.target.closest('[data-job]');
-    if (r && !e.target.closest('#jobModal') && !e.target.closest('#custModal')) openJob(r.getAttribute('data-job'));
+    if (r && !e.target.closest('#jobModal') && !e.target.closest('#custModal')) { if (page === 'home') openJobView(r.getAttribute('data-job')); else openJob(r.getAttribute('data-job')); }
   });
   // ================= bill page start: choose a new bill or open an old one =================
   var BST_IC = {
@@ -7448,6 +7539,38 @@
     var b = e.target.closest('[data-heromap]'); if (!b) return;
     var j = jobById(b.getAttribute('data-heromap')), u = j && calMap(j); if (u) openOut(u);
   });
+  // ---------- job details popup (home page): read only, editing happens on the jobs page ----------
+  var jvId = '';
+  function openJobView(id) {
+    var j = jobById(id); if (!j) return;
+    jvId = id;
+    var m = jobMoney(j), st = JSTAT.filter(function (x) { return x[0] === j.status; })[0];
+    var row = function (l, v) { return v ? '<div class="jv-r"><span>' + l + '</span><div>' + v + '</div></div>' : ''; };
+    var ph = String(j.cPhone || '').replace(/[^0-9+]/g, ''), ks = kindsOf(j), bills = jobBills(j.id);
+    $('jvT').innerHTML = esc(jobName(j)) + (st ? ' <span class="job-chips">' + jc(st[1], st[2]) + '</span>' : '');
+    $('jvWhen').textContent = [j.evDate ? thaiDate(j.evDate) : 'ยังไม่ได้ลงวัน', j.evStart ? j.evStart + (j.evEnd ? ' – ' + j.evEnd : '') + ' น.' : ''].filter(Boolean).join(' · ');
+    var h = '<div class="jv-box">' + row('ลูกค้า', esc(j.cName || '')) + row('เบอร์โทร', ph ? '<a href="tel:' + esc(ph) + '">' + esc(j.cPhone) + '</a>' : '') +
+      row('ที่อยู่ลูกค้า', esc(j.cAddr || '')) + '</div>';
+    h += '<div class="jv-box">' + row('สถานที่', esc(j.evVenue || '')) + row('บริการ', esc(ks.join(', '))) + row('ทีมงาน', esc((j.staff || []).join(', '))) + row('หมายเหตุ', esc(j.note || '')) + '</div>';
+    h += '<div class="jv-box">' + row('ยอดงาน', m.total ? '฿' + money(m.total) : '') + row('รับแล้ว', m.paid ? '฿' + money(m.paid) : '') +
+      row('ค้างเก็บ', m.due > 0 ? '<b class="due">฿' + money(m.due) + '</b>' : (m.total ? 'ครบแล้ว' : '')) +
+      row('เอกสาร', bills.map(function (b) { var d = docById(b.docType); return esc((d ? d.th : b.docType) + ' ' + (b.no || '')) + (b.grand ? ' · ฿' + money(num(b.grand)) : ''); }).join('\n')) +
+      row('ส่งรูป', j.deliv || j.status === 'done' ? esc(delivText(j)) : '') + '</div>';
+    $('jvBody').innerHTML = h.replace(/<div class="jv-box"><\/div>/g, '');
+    $('jvActs').innerHTML = (calMap(j) ? '<button type="button" class="btn" data-jv="map">' + hico('pin', 18) + 'แผนที่</button>' : '') +
+      (ph ? '<a class="btn" href="tel:' + esc(ph) + '">' + hico('msg', 18) + 'โทร</a>' : '') +
+      '<p class="jv-hint">ถ้าจะแก้งานนี้ ไปที่หน้า "งาน" แล้วกดเข้างาน</p>';
+    $('jvSheet').hidden = false; document.body.style.overflow = 'hidden';
+    if (j.id && unseenOf(j.id)) markSeen(j.id);
+  }
+  function closeJobView() { $('jvSheet').hidden = true; document.body.style.overflow = ''; }
+  $('jvSheet').addEventListener('click', function (e) {
+    if (e.target === this || e.target.closest('#jvClose')) { closeJobView(); return; }
+    var b = e.target.closest('[data-jv]'); if (!b) return;
+    var j = jobById(jvId), k = b.getAttribute('data-jv');
+    if (k === 'map') { var u = j && calMap(j); if (u) openOut(u); return; }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('jvSheet').hidden) closeJobView(); });
   // ---------- "+ เพิ่ม" in the bottom menu ----------
   function openAdd() {
     var r = function (attr, ic, t, sm) { return '<button type="button" class="add-it" ' + attr + '><span class="add-ic">' + ic + '</span><span><b>' + t + '</b><small>' + sm + '</small></span></button>'; };
@@ -7619,6 +7742,8 @@
   document.addEventListener('click', function (e) { if (e.target.closest('[data-newjob]')) openJob(null); });
 
   // ---------- jobs page ----------
+  // finished jobs stay folded until the button is pressed (long lists made the page slow); leaving the page folds them again
+  var doneOn = false;
   var jobsF = 'up', jobsV = lsGet('bill33suite.jview', 'list') === 'cal' ? 'cal' : 'list', calM = todayISO().slice(0, 7), calSel = todayISO();
   function renderJobs() {
     renderNoti(); paintTrashBtns();
@@ -7642,12 +7767,17 @@
       if (jobsF === 'past') return j.evDate && j.evDate < today;
       return true;
     }).sort(byDate);
+    // the "เสร็จแล้ว" filter is itself a tap to see finished jobs
+    var showDone = doneOn || fSt === 'done', doneN = 0;
+    if (!showDone) arr = arr.filter(function (j) { if (j.status === 'done') { doneN++; return false; } return true; });
+    var doneBtn = doneN ? '<button class="btn dashed done-more" type="button" data-showdone="1">ดูงานที่เสร็จแล้ว ' + doneN + ' งาน</button>'
+      : doneOn && fSt !== 'done' ? '<button class="btn dashed done-more" type="button" data-showdone="0">ซ่อนงานที่เสร็จแล้ว</button>' : '';
     if (jobsF === 'past') arr.reverse();
     if (jobsF === 'deliv') arr.sort(function (a, b) { return delivOf(a).due < delivOf(b).due ? -1 : 1; });
     $('jobsCount').textContent = 'ทั้งหมด ' + all.length + ' งาน';
     if (!arr.length) {
       $('jobsList').innerHTML = '<div class="list-empty">' + (jobsF === 'deliv' && !q ? '<span class="big">🎉</span>ส่งรูปครบทุกงานแล้ว' : mineOn && !q ? 'ยังไม่มีงานที่มอบหมายให้ ' + esc(meRaw()) + ' ในช่วงนี้<br><small>เปิดงานแล้วกดชื่อในช่อง "ทีมงาน" เพื่อมอบหมาย</small>' : q ? 'ไม่พบงานที่ค้นหา' : all.length ? 'ไม่มีงานในช่วงนี้' : 'ยังไม่มีงาน<br><small>เพิ่มงานเอง หรือบันทึกบิลที่ใส่วันงาน ระบบจะสร้างงานให้</small>') +
-        (all.length && !q ? '' : '<br><button class="btn" type="button" data-newjob="1" style="margin-top:8px">+ งานใหม่</button>') + '</div>';
+        (all.length && !q ? '' : '<br><button class="btn" type="button" data-newjob="1" style="margin-top:8px">+ งานใหม่</button>') + '</div>' + doneBtn;
       return;
     }
     var html = '', last = null;
@@ -7660,9 +7790,13 @@
       }
       html += jobRow(j);
     });
-    $('jobsList').innerHTML = html;
+    $('jobsList').innerHTML = html + doneBtn;
   }
   $('jobsQ').addEventListener('input', renderJobs);
+  $('jobsList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-showdone]'); if (!b) return;
+    doneOn = b.getAttribute('data-showdone') === '1'; renderJobs();
+  });
   function renderJobsSum(all) {
     var c = { all: 0, tentative: 0, booked: 0, done: 0 }, cur = $('jfSt').value;
     all.forEach(function (j) { if (j.status === 'cancel') return; c.all++; if (c[j.status || 'booked'] != null) c[j.status || 'booked']++; });
@@ -8472,7 +8606,7 @@
   function syncOn() { return !!(SY.cfg && SY.cfg.owner && SY.cfg.repo && SY.cfg.token); }
   var KICKED = false;
   function sySave() { if (KICKED) return; try { localStorage.setItem(YKEY, JSON.stringify(SY)); } catch (e) {} }
-  function rawSet(k, v) { if (KICKED) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม'); } }
+  function rawSet(k, v) { if (KICKED) return; jbIdx = null; try { lsPut(k, JSON.stringify(v)); } catch (e) { toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม'); } }
   function markDirty(name) {
     if (!syncOn()) return;
     SY.dirty[name] = (SY.dirty[name] || 0) + 1; sySave();
@@ -9015,8 +9149,8 @@
   // last jobs.json known to be on GitHub (memory only): lets the label say which upcoming jobs were cancelled, deleted or moved
   // kept in localStorage so a reload doesn't lose it (an unchanged jobs.json answers 304 and is not downloaded again)
   var LJ_KEY = 'bill33suite.lastJobs', lastJobs = null;
-  function setLastJobs(v) { lastJobs = v; try { if (v) localStorage.setItem(LJ_KEY, JSON.stringify(v)); else localStorage.removeItem(LJ_KEY); } catch (x) {} }
-  function getLastJobs() { if (lastJobs === null) { try { lastJobs = JSON.parse(localStorage.getItem(LJ_KEY) || 'null'); } catch (x) { lastJobs = null; } } return lastJobs; }
+  function setLastJobs(v) { lastJobs = v; try { if (v) lsPut(LJ_KEY, JSON.stringify(v)); else localStorage.removeItem(LJ_KEY); } catch (x) {} }
+  function getLastJobs() { if (lastJobs === null) { try { lastJobs = JSON.parse(lsRaw(LJ_KEY) || 'null'); } catch (x) { lastJobs = null; } } return lastJobs; }
   function jobChangeCounts(val) {
     getLastJobs();
     var c = { cancel: 0, move: 0 }, today = todayISO(), up = function (j) { return !j.evDate || j.evDate >= today; };
@@ -9065,12 +9199,19 @@
     if (!syncOn() || restoring) return Promise.resolve();
     // a commit id is only safe while this device has not pushed anything newer since it was read
     if (opt.ref && (opt.seq !== pushSeq || anyDirty())) { opt = { pull: opt.pull, first: opt.first }; }
-    if (syncing) { syncAgain = syncAgain && syncAgain.pull ? syncAgain : opt; return syncP; }
+    if (syncing) {
+      // two waiting requests: keep the wider one (a full download wins over "only these files")
+      if (syncAgain && syncAgain.pull && opt.pull) syncAgain = { pull: true, first: syncAgain.first || opt.first, only: syncAgain.only && opt.only ? syncAgain.only.concat(opt.only) : null };
+      else syncAgain = syncAgain && syncAgain.pull ? syncAgain : opt;
+      return syncP;
+    }
     syncing = true; setSync('busy');
     var changed = [];
     var chain = Promise.resolve();
     // all files are downloaded at the same time (one round trip instead of six)
-    if (opt.pull || opt.first) chain = Promise.all(Object.keys(SYNC_KEYS).map(function (n) {
+    var names = Object.keys(SYNC_KEYS);
+    if (opt.only && !opt.first) names = names.filter(function (n) { return opt.only.indexOf(n) >= 0; });
+    if (opt.pull || opt.first) chain = Promise.all(names.map(function (n) {
       return pullKey(n, opt.first, opt.ref).then(function (c) { return c ? n : null; });
     })).then(function (a) { a.forEach(function (n) { if (n) changed.push(n); }); });
     syncP = chain.then(function () {
@@ -9517,6 +9658,20 @@
       });
     });
   }
+  // which data files changed between the commit we have and the newest one: download only those
+  // (each phone used to download every file, bill history included, whenever anyone saved anything)
+  function changedFiles(from, to) {
+    if (!from || !to || from === to) return Promise.resolve(null);
+    return ghReq('GET', '/compare/' + encodeURIComponent(from) + '...' + encodeURIComponent(to) + '?per_page=100').then(function (j) {
+      if (!j || !Array.isArray(j.files) || j.files.length >= 300 || j.status === 'diverged' || j.status === 'behind') return null;
+      var out = [];
+      j.files.forEach(function (f) {
+        var m = /^data\/([a-z]+)\.json$/.exec(f.filename || '') || /^data\/([a-z]+)\.json$/.exec(f.previous_filename || '');
+        if (m && SYNC_KEYS[m[1]] && out.indexOf(m[1]) < 0) out.push(m[1]);
+      });
+      return out;
+    }).catch(function () { return null; });
+  }
   function pollTick() {
     if (!syncOn() || document.hidden || syncing || anyDirty()) return;
     pollN++;
@@ -9526,7 +9681,9 @@
     checkHead().then(function (sha) {
       if (!sha) return;
       pendingHead = sha;
-      return syncNow({ pull: true, ref: sha, seq: seq }).then(function () {
+      return changedFiles(headSha, sha).then(function (only) {
+        return syncNow({ pull: true, ref: sha, seq: seq, only: only });
+      }).then(function () {
         if (syncState === 'ok' || syncState === 'pending' || ++headTries >= 2) { headSha = sha; pendingHead = ''; headTries = 0; }
       });
     }).catch(function () {});
@@ -9613,7 +9770,7 @@
     var id = r.getAttribute('data-nid');
     if (r.getAttribute('data-nkind') === 'bill') { markSeen(id); openBillEntry(id); return; }
     if (r.getAttribute('data-nkind') === 'del' || !jobById(id)) { markSeen(id); return; }
-    openJob(id);
+    if (page === 'home') openJobView(id); else openJob(id);
   });
   setBody.addEventListener('input', function (e) { if (e.target.id === 'syMe' || e.target.id === 'stMe') setMe(e.target.value); });
   setBody.addEventListener('change', function (e) { if ((e.target.id === 'syMe' || e.target.id === 'stMe') && ensureStaff(meRaw())) { openSecs = {}; openSecs[curSec] = true; renderSettings(); } });
@@ -10871,9 +11028,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '0a5df449087a';
+  var BUILD = '848a3b0e981b';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":30,"d":"2026-12-22","log":[{"n":16,"d":"2026-12-09","note":"หน้าบิลและประวัติบิลบอกว่า 🔒 บิลไหนกำลังแก้โดยใคร"},{"n":17,"d":"2026-12-09","note":"ล็อกงาน: ถ้ามีคนเปิดรายละเอียดงานหรือหน้ารับเงินอยู่ อีกเครื่องแก้และรับเงินงานนั้นไม่ได้ชั่วคราว · หน้างานบอก 🔒 กำลังแก้โดยใคร"},{"n":18,"d":"2026-12-09","note":"ป้าย 🔒 กำลังแก้ เห็นชัดขึ้น (แถบส้ม + ขอบส้มทั้งแถว)"},{"n":19,"d":"2026-12-09","note":"แยกชื่อร้านออกจากชื่อบนบิล · ย้ายโลโก้/ลายเซ็น/สีบิลไปหมวดบิล · ป้ายล็อกสีอ่อนลง"},{"n":20,"d":"2026-12-09","note":"เอาคำเตือน ยังไม่จัดทีม ออก · ทีมใส่หรือไม่ใส่ก็ได้"},{"n":21,"d":"2026-12-09","note":"เปิดช่องมอบหมายทีมในรายละเอียดงานกลับมา (ไม่ใส่ก็ได้)"},{"n":22,"d":"2026-12-09","note":"มอบหมายทีมแบบใหม่: แถวเดียว กดแล้วเลือกจากรายชื่อ (ไม่ใส่ก็ได้)"},{"n":23,"d":"2026-12-09","note":"ย้ายบริการ/แพ็กเกจไปอยู่หมวดบิลและเอกสาร"},{"n":24,"d":"2026-12-09","note":"บอท LINE ส่งเข้ากลุ่มทีมเท่านั้น ไม่ส่งหาทุกคนที่แอด"},{"n":25,"d":"2026-12-09","note":"ฟอร์มจองละเอียดขึ้น: ผู้ดูแลหน้างาน เวลาทีมไปถึง จำนวนแขก ห้อง/ชั้น ที่จอดรถ ธีม โลโก้บนรูป ออกบิล"},{"n":26,"d":"2026-12-09","note":"ลงงาน: อ่านฟอร์มที่ลูกค้าตอบบรรทัดถัดไปได้"},{"n":27,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: เวลาทีมไปถึง ผู้ดูแลหน้างาน หมายเหตุ และปุ่มแผนที่/โทรลูกค้า"},{"n":28,"d":"2026-12-10","note":"iPhone: กดเปิดแผนที่/LINE แล้วกลับมาไม่จอขาว เปิดแอป Google Maps/LINE ตรงๆ"},{"n":29,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: หมายเหตุโชว์ แขก · จอดรถ · ธีม · โลโก้ ก่อน ไม่โชว์ LINE ID/ข้อมูลออกบิล"},{"n":30,"d":"2026-12-22","note":"หน้าตาใหม่ · แก้หน้าตาบิลได้ทุกส่วน · แตะแก้ข้อความ · หักเงินมัดจำบนบิล · ข้อความอัตโนมัติในหมายเหตุ"}]}, LATEST = null;
+  var VER = {"n":31,"d":"2026-12-22","log":[{"n":17,"d":"2026-12-09","note":"ล็อกงาน: ถ้ามีคนเปิดรายละเอียดงานหรือหน้ารับเงินอยู่ อีกเครื่องแก้และรับเงินงานนั้นไม่ได้ชั่วคราว · หน้างานบอก 🔒 กำลังแก้โดยใคร"},{"n":18,"d":"2026-12-09","note":"ป้าย 🔒 กำลังแก้ เห็นชัดขึ้น (แถบส้ม + ขอบส้มทั้งแถว)"},{"n":19,"d":"2026-12-09","note":"แยกชื่อร้านออกจากชื่อบนบิล · ย้ายโลโก้/ลายเซ็น/สีบิลไปหมวดบิล · ป้ายล็อกสีอ่อนลง"},{"n":20,"d":"2026-12-09","note":"เอาคำเตือน ยังไม่จัดทีม ออก · ทีมใส่หรือไม่ใส่ก็ได้"},{"n":21,"d":"2026-12-09","note":"เปิดช่องมอบหมายทีมในรายละเอียดงานกลับมา (ไม่ใส่ก็ได้)"},{"n":22,"d":"2026-12-09","note":"มอบหมายทีมแบบใหม่: แถวเดียว กดแล้วเลือกจากรายชื่อ (ไม่ใส่ก็ได้)"},{"n":23,"d":"2026-12-09","note":"ย้ายบริการ/แพ็กเกจไปอยู่หมวดบิลและเอกสาร"},{"n":24,"d":"2026-12-09","note":"บอท LINE ส่งเข้ากลุ่มทีมเท่านั้น ไม่ส่งหาทุกคนที่แอด"},{"n":25,"d":"2026-12-09","note":"ฟอร์มจองละเอียดขึ้น: ผู้ดูแลหน้างาน เวลาทีมไปถึง จำนวนแขก ห้อง/ชั้น ที่จอดรถ ธีม โลโก้บนรูป ออกบิล"},{"n":26,"d":"2026-12-09","note":"ลงงาน: อ่านฟอร์มที่ลูกค้าตอบบรรทัดถัดไปได้"},{"n":27,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: เวลาทีมไปถึง ผู้ดูแลหน้างาน หมายเหตุ และปุ่มแผนที่/โทรลูกค้า"},{"n":28,"d":"2026-12-10","note":"iPhone: กดเปิดแผนที่/LINE แล้วกลับมาไม่จอขาว เปิดแอป Google Maps/LINE ตรงๆ"},{"n":29,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: หมายเหตุโชว์ แขก · จอดรถ · ธีม · โลโก้ ก่อน ไม่โชว์ LINE ID/ข้อมูลออกบิล"},{"n":30,"d":"2026-12-22","note":"หน้าตาใหม่ · แก้หน้าตาบิลได้ทุกส่วน · แตะแก้ข้อความ · หักเงินมัดจำบนบิล · ข้อความอัตโนมัติในหมายเหตุ"},{"n":31,"d":"2026-12-22","note":"ป๊อปอัพรายละเอียดงานในหน้าหลัก (แก้ได้ที่หน้างานเท่านั้น) · ปุ่มดูบิลใหญ่ขึ้น · ซ่อนงานที่เสร็จแล้ว กดดูได้ · แอปเร็วขึ้นเมื่อข้อมูลเยอะ · ซิงก์โหลดเฉพาะที่เปลี่ยน"}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
