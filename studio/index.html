@@ -537,6 +537,8 @@
   .bar-go { font-family: var(--font-display); font-size: 0.86rem; font-weight: 600; color: #fff; background: var(--hl); border-radius: 12px; padding: 7px 14px; line-height: 1.2; min-height: 36px; display: inline-flex; align-items: center; }
   .savebar-total { min-height: 48px; padding: 2px 0; }
   .savebar-total.pv #barLabel { display: none; }
+  @media (max-width: 640px) { .savebar-total b { white-space: nowrap; } .savebar-total b.long { font-size: .98rem; } .savebar-in { gap: 8px; } .savebar-in .btn, .savebar .btn.primary { padding: 0 12px; white-space: nowrap; } }
+  @media (min-width: 960px) { .preview-col { top: calc(var(--tn-h, 56px) + 12px); } } /* its buttons used to slide under the menu */
   .more-opts { display: block; }
   @media (min-width: 960px) { .savebar-total { cursor: default; } .bar-go { display: none; } }
   @media (prefers-reduced-motion: reduce) { .form-col .toggle.sw input, .form-col .toggle.sw input::after { transition: none; } }
@@ -566,7 +568,7 @@
   .savebar-in .btn:not(.primary) { min-height: 50px; }
   .savebar-in .btn { padding: 0 14px; }
   @media (max-width: 520px) { #pngBtn { display: none; } }
-  @media (max-width: 380px) { .savebar-total b { font-size: 1.05rem; } .savebar-in { gap: 6px; } #barLabel { display: none; } .savebar-total { min-width: 0; flex: 1 1 auto; } .savebar-in .btn { padding: 0 10px; } }
+  @media (max-width: 380px) { .savebar-total b { font-size: 1.05rem; } .savebar-total b.long { font-size: .84rem; } .savebar-in { gap: 6px; } #barLabel { display: none; } .savebar-total { min-width: 0; flex: 1 1 auto; } .savebar-in .btn { padding: 0 10px; } }
   .jv-acts a.btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: inherit; }
   .share-body { padding: 14px 16px 4px; display: grid; gap: 10px; overflow-y: auto; }
   .share-body textarea { min-height: 150px; font-size: 16px; }
@@ -1627,7 +1629,7 @@
   .cu-stats small { font-size: 0.72rem; color: var(--muted); }
   .cu-stats b { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
   .cu-sec { font-family: var(--font-display); font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; margin-top: 4px; }
-  .cust-link { font: inherit; font-size: 0.8rem; color: #7048c6; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+  .cust-link { font: inherit; font-size: 0.8rem; color: #7048c6; background: none; border: 0; padding: 10px 0; cursor: pointer; text-align: left; }
   .cust-link:hover { text-decoration: underline; }
   /* ===== view-only devices ===== */
   body.viewonly .nav-btn[data-go="bill"], body.viewonly .nav-btn[data-go="report"], body.viewonly .home-acts, body.viewonly #jobsNew,
@@ -2126,6 +2128,7 @@
   @media (max-width: 640px) {
     .jobs-head-acts { width: 100%; flex-wrap: nowrap; }
     .jobs-head-acts .seg { flex: 1; min-width: 0; }
+    @media (max-width: 350px) { .jobs-head-acts { flex-wrap: wrap; } .jobs-head-acts .seg { flex: 1 1 100%; } }
     #jobsNew { position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 20; min-height: 54px; padding: 0 22px; border-radius: 27px; font-size: 1rem; box-shadow: 0 10px 26px rgba(0,0,0,.35); }
     body[data-page="jobs"] .page { padding-bottom: 96px; }
     #pageJobs .home-head { align-items: stretch; }
@@ -2533,6 +2536,10 @@
     .toasts { top: auto; bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; }
     @keyframes tstInM { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
   }
+  /* a window is open: messages go to the top, one at a time, and taps go through them (they used to sit on the save button) */
+  body:has(.hist-modal:not([hidden]), .modal:not([hidden]), .add-sheet:not([hidden])) .toasts { left: 50%; right: auto; transform: translateX(-50%); top: calc(8px + env(safe-area-inset-top, 0px)); bottom: auto !important; pointer-events: none; }
+  body:has(.hist-modal:not([hidden]), .modal:not([hidden]), .add-sheet:not([hidden])) .toasts .tst { pointer-events: none; }
+  body:has(.hist-modal:not([hidden]), .modal:not([hidden]), .add-sheet:not([hidden])) .toasts .tst:not(:last-child) { display: none; }
   .an-pv { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--field); border: 1px dashed var(--border); }
   .an-pv pre { margin: 0; font: inherit; font-size: .88rem; white-space: pre-wrap; color: var(--muted); }
   .an-pv .mini { justify-self: start; }
@@ -4204,9 +4211,11 @@
     var no = curNo(), me = devId(), c = hist().filter(function (h) { return h.docType === state.docType && h.no === no && h.id !== state.hid && h.byId && h.byId !== me; })[0];
     if (!c) return;
     state.nos[state.docType] = nextFree(state.docType, nextNo(no));
-    persist(); fillForm(); draw();
+    renumbered();
     toast('เลขที่ ' + no + ' ถูกใช้แล้วโดย ' + (c.by || 'อีกเครื่อง') + ': เปลี่ยนบิลนี้เป็นเลขที่ ' + curNo() + ' ให้แล้ว');
   }
+  // a new number while someone is typing: only the number changes, the form must not redraw or fold under their fingers
+  function renumbered() { persist(); renderDoc(); foldKey = foldNow(); draw(); }
   function updateHistBadge() {
     var n = hist().length, el = $('histCount');
     el.textContent = n; el.hidden = !n;
@@ -4247,7 +4256,7 @@
       rows += '<tr data-h="row-' + i + '">' + cols.map(function (c) { return colCell(c, it, i, name, detHTML); }).join('') + '</tr>';
     });
     var fill = cols.map(function (c) { return c.id === 'desc' ? '<td></td>' : '<td class="' + ({ no: 'c-no', qty: 'c-qty', price: 'c-price' }[c.id] || 'c-x') + '"></td>'; }).join('');
-    for (var k = s.items.length + extra; k < num(S.layout.minRows); k++) rows += '<tr class="s-fill">' + fill + '</tr>';
+    for (var k = s.items.length + extra; k < Math.min(60, num(S.layout.minRows)); k++) rows += '<tr class="s-fill">' + fill + '</tr>';
     var thead = cols.map(function (c) {
       if (c.id === 'no') return '<th class="c-no">' + tx(L.thNo) + '</th>';
       if (c.id === 'desc') return '<th>' + tx(L.thDesc) + '</th>';
@@ -4396,6 +4405,7 @@
       fitA4(previewSheet);
       fitPreview();
       var bt = totals(); $('barTotal').textContent = '฿' + money(bt.less ? bt.due : bt.grand);
+      $('barTotal').classList.toggle('long', $('barTotal').textContent.length > 11);
       renderDraftRow(); renderTaxAmt();
       var no = curNo();
       $('noHint').hidden = !(no && histHas(state.docType, no));
@@ -4822,8 +4832,9 @@
     sec.classList.toggle('folded', on);
     var h = sec.querySelector('h2'); if (h) h.setAttribute('aria-expanded', String(!on));
   }
+  function foldNow() { return (state.hid || '') + '|' + state.docType + '|' + (state.nos && state.nos[state.docType]); }
   function autoFold() {
-    var key = (state.hid || '') + '|' + state.docType + '|' + (state.nos && state.nos[state.docType]);
+    var key = foldNow();
     if (key === foldKey) return; foldKey = key; custOpen = false; renderCustMore();
     ['stCust', 'stItems', 'stEvent'].forEach(function (id) { var el = $(id); if (el) setFold(el, id === 'stEvent' || stepDone(id)); }); // the event is optional: one line until it is needed
     if ($('stSum')) setFold($('stSum'), false);
@@ -8020,6 +8031,15 @@
     if (!j.id) setTimeout(function () { $('j_title').focus(); }, 50);
     setTimeout(lockTick, 0);
   }
+  // double tap: the first tap closes (or opens) a window, the second must not press whatever lies at that spot in the other layer
+  var tapL = null, tapT = 0, tapX = 0, tapY = 0;
+  document.addEventListener('click', function (e) {
+    if (!e.isTrusted || !(e.clientX || e.clientY)) return; // keyboard and scripts
+    var l = e.target.closest && e.target.closest('.hist-modal, .modal, .add-sheet, .settings') || document.body, now = Date.now();
+    var ghost = l !== tapL && now - tapT < 350 && Math.abs(e.clientX - tapX) < 14 && Math.abs(e.clientY - tapY) < 14;
+    if (ghost) { e.preventDefault(); e.stopPropagation(); return; }
+    tapL = l; tapT = now; tapX = e.clientX; tapY = e.clientY;
+  }, true);
   function closeJob() { $('staffSheet').hidden = true; $('jobModal').hidden = true; document.body.style.overflow = ''; jEdit = null; setTimeout(lockTick, 0); }
   function readJob() {
     JF.forEach(function (k) { jEdit[k] = $('j_' + k).value; });
@@ -8409,6 +8429,7 @@
     });
   });
   $('jDocs').addEventListener('click', function (e) {
+    if (!jEdit) return; // second tap of a double tap
     if (e.target.closest('[data-openpay]')) {
       var sj = saveJob();
       if (!sj) return;
@@ -8525,11 +8546,10 @@
   }
   function finishDraft() {
     if (lockedNow()) return;
+    ensureFreeNo(); // two devices can start the same number seconds apart
     delete state.draft;
-    var arr = hist(), ch = false;
-    arr.forEach(function (h) { if (h.id === state.hid && h.draft) { delete h.draft; if (h.state) delete h.state.draft; h.ts = Date.now(); ch = true; } });
-    if (ch) histSave(arr);
-    persist(); draw(); renderDrafts();
+    syncJob(); recordHistory(); updateHistBadge(); updateNavDot(); // keep what was typed after the first save too
+    draw(); renderDrafts();
     toast('ทำเครื่องหมายว่ากรอกครบแล้ว');
   }
   function goDraft(id) {
@@ -10989,7 +11009,7 @@
       var c = resvList(rv.doc).filter(function (e) { return e.resNo === rv.no && ((e.resSince || 0) < mySince || ((e.resSince || 0) === mySince && e.id < lockId())); })[0];
       if (c) {
         state.nos[rv.doc] = nextFree(rv.doc, nextNo(rv.no));
-        persist(); fillForm(); draw();
+        renumbered();
         toast('เลขที่ ' + rv.no + ' ' + (c.by || 'อีกเครื่อง') + ' ใช้อยู่ · เปลี่ยนบิลนี้เป็นเลขที่ ' + curNo() + ' ให้แล้ว');
         rv = resvWanted();
       }
@@ -11112,9 +11132,9 @@
   }, 2500);
 
   // ================= auto-update (home-screen apps can't be refreshed by hand) =================
-  var BUILD = '0897a60b4eb5';
+  var BUILD = '64b86e3d7f3d';
   // version number the owner sees (เวอร์ชัน 1, 2, 3 …) + short history, put in by the build from release.json
-  var VER = {"n":38,"d":"2026-12-23","log":[{"n":24,"d":"2026-12-09","note":"บอท LINE ส่งเข้ากลุ่มทีมเท่านั้น ไม่ส่งหาทุกคนที่แอด"},{"n":25,"d":"2026-12-09","note":"ฟอร์มจองละเอียดขึ้น: ผู้ดูแลหน้างาน เวลาทีมไปถึง จำนวนแขก ห้อง/ชั้น ที่จอดรถ ธีม โลโก้บนรูป ออกบิล"},{"n":26,"d":"2026-12-09","note":"ลงงาน: อ่านฟอร์มที่ลูกค้าตอบบรรทัดถัดไปได้"},{"n":27,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: เวลาทีมไปถึง ผู้ดูแลหน้างาน หมายเหตุ และปุ่มแผนที่/โทรลูกค้า"},{"n":28,"d":"2026-12-10","note":"iPhone: กดเปิดแผนที่/LINE แล้วกลับมาไม่จอขาว เปิดแอป Google Maps/LINE ตรงๆ"},{"n":29,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: หมายเหตุโชว์ แขก · จอดรถ · ธีม · โลโก้ ก่อน ไม่โชว์ LINE ID/ข้อมูลออกบิล"},{"n":30,"d":"2026-12-22","note":"หน้าตาใหม่ · แก้หน้าตาบิลได้ทุกส่วน · แตะแก้ข้อความ · หักเงินมัดจำบนบิล · ข้อความอัตโนมัติในหมายเหตุ"},{"n":31,"d":"2026-12-22","note":"ป๊อปอัพรายละเอียดงานในหน้าหลัก (แก้ได้ที่หน้างานเท่านั้น) · ปุ่มดูบิลใหญ่ขึ้น · ซ่อนงานที่เสร็จแล้ว กดดูได้ · แอปเร็วขึ้นเมื่อข้อมูลเยอะ · ซิงก์โหลดเฉพาะที่เปลี่ยน"},{"n":32,"d":"2026-12-22","note":"แก้ยอดสุทธิเองได้ในสรุปยอด (มีปุ่มใช้ค่าในบิล) บิลแสดงบรรทัดปรับยอด"},{"n":33,"d":"2026-12-22","note":"บิลที่ยังกรอกไม่เสร็จ แสดงที่หน้าบิลเท่านั้น"},{"n":34,"d":"2026-12-22","note":"เอาการ์ดบิลค้างออกจากหน้ากรอกบิล ดูได้จากปุ่มดินสอด้านบน"},{"n":35,"d":"2026-12-22","note":"จัดหน้าให้เรียบร้อย: ตัดตัวกรองซ้ำ ซ่อนคำอธิบายสี รายงานแสดงเฉพาะเดือนที่มีข้อมูล ไอคอนแบบเดียวกัน ปุ่มบริการเห็นครบ"},{"n":36,"d":"2026-12-22","note":"แก้จากการตรวจระบบ: ซิงก์ปลอดภัยขึ้น (เครื่องเต็ม/ลบแล้วไม่กลับมา/ลองใหม่เอง) คัดลอกยอดแก้เอง กันพิมพ์ชื่อแอดมิน เร็วขึ้นเมื่อทีมเยอะ"},{"n":37,"d":"2026-12-23","note":"แก้วิธีชำระที่ติดมาจากใบเสนอราคา ตั้งค่าไม่ถูกของเก่าทับเมื่อเน็ตสะดุด และเตือนเมื่อส่วนลดเกินราคา"},{"n":38,"d":"2026-12-23","note":"ช่องเลือกงานในหน้าบิลแบ่งกลุ่ม งานใกล้ถึงขึ้นก่อน"}]}, LATEST = null;
+  var VER = {"n":39,"d":"2026-12-23","log":[{"n":25,"d":"2026-12-09","note":"ฟอร์มจองละเอียดขึ้น: ผู้ดูแลหน้างาน เวลาทีมไปถึง จำนวนแขก ห้อง/ชั้น ที่จอดรถ ธีม โลโก้บนรูป ออกบิล"},{"n":26,"d":"2026-12-09","note":"ลงงาน: อ่านฟอร์มที่ลูกค้าตอบบรรทัดถัดไปได้"},{"n":27,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: เวลาทีมไปถึง ผู้ดูแลหน้างาน หมายเหตุ และปุ่มแผนที่/โทรลูกค้า"},{"n":28,"d":"2026-12-10","note":"iPhone: กดเปิดแผนที่/LINE แล้วกลับมาไม่จอขาว เปิดแอป Google Maps/LINE ตรงๆ"},{"n":29,"d":"2026-12-10","note":"การ์ด LINE ตอนเช้า: หมายเหตุโชว์ แขก · จอดรถ · ธีม · โลโก้ ก่อน ไม่โชว์ LINE ID/ข้อมูลออกบิล"},{"n":30,"d":"2026-12-22","note":"หน้าตาใหม่ · แก้หน้าตาบิลได้ทุกส่วน · แตะแก้ข้อความ · หักเงินมัดจำบนบิล · ข้อความอัตโนมัติในหมายเหตุ"},{"n":31,"d":"2026-12-22","note":"ป๊อปอัพรายละเอียดงานในหน้าหลัก (แก้ได้ที่หน้างานเท่านั้น) · ปุ่มดูบิลใหญ่ขึ้น · ซ่อนงานที่เสร็จแล้ว กดดูได้ · แอปเร็วขึ้นเมื่อข้อมูลเยอะ · ซิงก์โหลดเฉพาะที่เปลี่ยน"},{"n":32,"d":"2026-12-22","note":"แก้ยอดสุทธิเองได้ในสรุปยอด (มีปุ่มใช้ค่าในบิล) บิลแสดงบรรทัดปรับยอด"},{"n":33,"d":"2026-12-22","note":"บิลที่ยังกรอกไม่เสร็จ แสดงที่หน้าบิลเท่านั้น"},{"n":34,"d":"2026-12-22","note":"เอาการ์ดบิลค้างออกจากหน้ากรอกบิล ดูได้จากปุ่มดินสอด้านบน"},{"n":35,"d":"2026-12-22","note":"จัดหน้าให้เรียบร้อย: ตัดตัวกรองซ้ำ ซ่อนคำอธิบายสี รายงานแสดงเฉพาะเดือนที่มีข้อมูล ไอคอนแบบเดียวกัน ปุ่มบริการเห็นครบ"},{"n":36,"d":"2026-12-22","note":"แก้จากการตรวจระบบ: ซิงก์ปลอดภัยขึ้น (เครื่องเต็ม/ลบแล้วไม่กลับมา/ลองใหม่เอง) คัดลอกยอดแก้เอง กันพิมพ์ชื่อแอดมิน เร็วขึ้นเมื่อทีมเยอะ"},{"n":37,"d":"2026-12-23","note":"แก้วิธีชำระที่ติดมาจากใบเสนอราคา ตั้งค่าไม่ถูกของเก่าทับเมื่อเน็ตสะดุด และเตือนเมื่อส่วนลดเกินราคา"},{"n":38,"d":"2026-12-23","note":"ช่องเลือกงานในหน้าบิลแบ่งกลุ่ม งานใกล้ถึงขึ้นก่อน"},{"n":39,"d":"2026-12-23","note":"แก้บิลที่แก้ราคาแล้วประวัติยังเก็บยอดเก่า · กันเลขที่บิลซ้ำ · งานที่กรอกค้างไม่หาย · แก้ปุ่มทับกันทั้งมือถือและคอม · กดเบิ้ลไม่ทะลุ"}]}, LATEST = null;
   function verNo() { return VER && VER.n ? VER.n : 0; }
   function verLabel(n) { return n ? 'เวอร์ชัน ' + n : 'เวอร์ชันทดสอบ'; }
   function safeToReload() {
@@ -11339,12 +11359,18 @@
     $('custBody').innerHTML = html;
   }
   $('custClose').addEventListener('click', closeCust);
+  // a half-filled job form sits under this window: never throw it away without asking
+  function jobKeep() {
+    if ($('jobModal').hidden || !jobDirty()) return false;
+    toast('บันทึกหรือยกเลิกงานที่แก้ค้างไว้ก่อน'); return true;
+  }
   $('custModal').addEventListener('click', function (e) {
     if (e.target === this) { nudge(this.firstElementChild); return; }
     var b = e.target.closest('[data-cbill]');
-    if (b) { var id = b.getAttribute('data-cbill'); closeCust(); if (!$('jobModal').hidden) closeJob(); openBillEntry(id); return; }
+    if (b) { if (jobKeep()) return; var id = b.getAttribute('data-cbill'); closeCust(); if (!$('jobModal').hidden) closeJob(); openBillEntry(id); return; }
     if (e.target.closest('[data-cnewjob]')) {
-      var c = custOf(custName); closeCust();
+      var c = custOf(custName); if (!c || jobKeep()) return;
+      closeCust();
       if (!$('jobModal').hidden) closeJob();
       openJob(null, { cName: c.name, cPhone: c.phone || '', cAddr: c.addr || '', cTax: c.tax || '' });
       return;
